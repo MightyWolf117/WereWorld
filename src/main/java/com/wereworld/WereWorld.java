@@ -61,7 +61,7 @@ public class WereWorld {
         event.put(ModEntities.WEREWOLF.get(), com.wereworld.entity.WerewolfEntity.createAttributes().build());
         event.put(ModEntities.ALPHA_WEREWOLF.get(), com.wereworld.entity.AlphaWerewolfEntity.createAlphaAttributes().build());
         event.put(ModEntities.HUNTER.get(), com.wereworld.entity.HunterEntity.createAttributes().build());
-        event.put(ModEntities.NYXAR_BOSS.get(), com.wereworld.entity.NyxarBossEntity.createAttributes().build());
+        event.put(ModEntities.NYXAR_BOSS.get(), com.wereworld.entity.NyxarBossEntity.createNyxarAttributes().build());
     }
 
     private void registerSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
@@ -98,11 +98,22 @@ public class WereWorld {
                 com.wereworld.network.SyncRpgStatsPayload.STREAM_CODEC,
                 com.wereworld.network.SyncRpgStatsPayload::handle
         );
+        registrar.playToClient(
+                com.wereworld.network.SyncExplorationJournalPayload.TYPE,
+                com.wereworld.network.SyncExplorationJournalPayload.STREAM_CODEC,
+                com.wereworld.network.SyncExplorationJournalPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.DamageIndicatorPayload.TYPE,
+                com.wereworld.network.DamageIndicatorPayload.STREAM_CODEC,
+                com.wereworld.network.DamageIndicatorPayload::handle
+        );
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(ModBlocks.CHARCOAL_BLOCK.get());
+            event.accept(ModBlocks.SYNTHETIC_SLIME_BLOCK.get());
             event.accept(ModBlocks.RAW_SILVER_BLOCK.get());
             event.accept(ModBlocks.SILVER_BLOCK.get());
             event.accept(ModBlocks.RAW_LEAD_BLOCK.get());

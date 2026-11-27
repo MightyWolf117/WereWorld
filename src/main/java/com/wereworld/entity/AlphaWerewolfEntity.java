@@ -28,7 +28,7 @@ public class AlphaWerewolfEntity extends WerewolfEntity {
     }
 
     @Override
-    protected void applyDifficultyScaling(Difficulty diff) {
+    public void applyDifficultyScaling(Difficulty diff) {
         switch (diff) {
             case EASY -> {
                 this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(30.0D);

@@ -54,9 +54,7 @@ public class LycanthropeHudOverlay {
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
 
-        // 0. Telemetría de saturación sobre la barra de hambre (función general para todos los jugadores)
-        renderSaturationHud(g, font, mc, player, screenWidth, screenHeight);
-
+        // 0. Telemetría de saturación integrada ahora en RpgPlayerHudOverlay (barra RPG de hambre)
         // Mostrar solo si el jugador es licántropo o está transformado
         if (!ClientLycanthropyData.isLycanthrope && !ClientLycanthropyData.isTransformed) {
             return;
@@ -508,6 +506,10 @@ public class LycanthropeHudOverlay {
                 || stack.is(ModItems.RAW_SWEET_BREAD_ROLL.get()) || stack.is(ModItems.RAW_TASTY_BREAD_ROLL.get())
                 || stack.is(ModItems.RAW_CHOCOLATE.get())) {
             tooltip.add(Component.translatable("tooltip.wereworld.acquire.raw_bakery"));
+        } else if (stack.is(ModItems.WEREWOLF_LEATHER.get())) {
+            tooltip.add(Component.translatable("tooltip.wereworld.acquire.werewolf_leather"));
+        } else if (com.wereworld.event.SpecialGearHandler.isWerewolfLightArmorPiece(stack)) {
+            tooltip.add(Component.translatable("tooltip.wereworld.werewolf_light_armor"));
         }
     }
 }

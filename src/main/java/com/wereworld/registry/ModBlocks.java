@@ -40,6 +40,17 @@ public class ModBlocks {
                     .strength(5.0F, 6.0F)
                     .sound(SoundType.STONE));
 
+    // ==========================================
+    // BLOQUE DE SLIME SINTÉTICO (4 BOLAS DE SLIME)
+    // ==========================================
+    public static final DeferredBlock<net.minecraft.world.level.block.SlimeBlock> SYNTHETIC_SLIME_BLOCK = registerBlockWithItem("synthetic_slime_block",
+            net.minecraft.world.level.block.SlimeBlock::new,
+            props -> props
+                    .mapColor(MapColor.GRASS)
+                    .friction(0.8F)
+                    .sound(SoundType.SLIME_BLOCK)
+                    .noOcclusion());
+
     static {
         ModItems.ITEMS.registerItem("charcoal_block", props -> new BlockItem(
                 CHARCOAL_BLOCK.get(),

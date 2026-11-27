@@ -195,8 +195,21 @@ public class ModItems {
     public static final DeferredItem<Item> COOKED_WEREWOLF_MEAT = ITEMS.registerItem("cooked_werewolf_meat",
             props -> new com.wereworld.item.WerewolfMeatItem(props, true, false));
     public static final DeferredItem<Item> WEREWOLF_REMAINS = ITEMS.registerSimpleItem("werewolf_remains");
+    public static final DeferredItem<Item> WEREWOLF_LEATHER = ITEMS.registerSimpleItem("werewolf_leather");
     public static final DeferredItem<Item> WEREWOLF_BLOOD_VIAL = ITEMS.registerItem("werewolf_blood_vial",
             props -> new Item(props.stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+    // ==========================================
+    // BLINDAJE LIGERO DE LICÁNTROPO (EQUIPABLE EN FORMA LICÁNTROPA)
+    // ==========================================
+    public static final DeferredItem<Item> WEREWOLF_LIGHT_HELMET = ITEMS.registerItem("werewolf_light_helmet",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.WEREWOLF_LIGHT, net.minecraft.world.item.equipment.ArmorType.HELMET).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> WEREWOLF_LIGHT_CHESTPLATE = ITEMS.registerItem("werewolf_light_chestplate",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.WEREWOLF_LIGHT, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> WEREWOLF_LIGHT_LEGGINGS = ITEMS.registerItem("werewolf_light_leggings",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.WEREWOLF_LIGHT, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> WEREWOLF_LIGHT_BOOTS = ITEMS.registerItem("werewolf_light_boots",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.WEREWOLF_LIGHT, net.minecraft.world.item.equipment.ArmorType.BOOTS).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     // ==========================================
     // SPAWN EGGS DE LICÁNTROPOS

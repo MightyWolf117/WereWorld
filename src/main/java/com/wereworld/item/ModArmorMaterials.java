@@ -20,11 +20,13 @@ public class ModArmorMaterials {
     public static final ResourceKey<EquipmentAsset> STEEL_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "steel"));
     public static final ResourceKey<EquipmentAsset> WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "wolfite"));
     public static final ResourceKey<EquipmentAsset> TRUE_WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "true_wolfite"));
+    public static final ResourceKey<EquipmentAsset> WEREWOLF_LIGHT_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "werewolf_light"));
 
     public static final TagKey<Item> SILVER_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/silver"));
     public static final TagKey<Item> STEEL_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/steel"));
     public static final TagKey<Item> WOLFITE_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/wolfite"));
     public static final TagKey<Item> TRUE_WOLFITE_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/true_wolfite"));
+    public static final TagKey<Item> WEREWOLF_LIGHT_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath(WereWorld.MODID, "werewolf_leather_repair"));
 
     private static Map<ArmorType, Integer> makeDefense(int boots, int leggings, int chestplate, int helmet, int body) {
         return Map.of(
@@ -78,5 +80,16 @@ public class ModArmorMaterials {
             0.2F,
             TRUE_WOLFITE_REPAIR,
             TRUE_WOLFITE_ASSET
+    );
+
+    public static final ArmorMaterial WEREWOLF_LIGHT = new ArmorMaterial(
+            15,
+            makeDefense(1, 3, 5, 2, 7), // Misma armadura plana que la armadura de Oro (11 total)
+            25,
+            SoundEvents.ARMOR_EQUIP_LEATHER,
+            0.0F,
+            0.0F,
+            WEREWOLF_LIGHT_REPAIR,
+            WEREWOLF_LIGHT_ASSET
     );
 }

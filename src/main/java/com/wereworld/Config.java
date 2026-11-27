@@ -59,6 +59,10 @@ public class Config {
     public static final ModConfigSpec.IntValue HUD_STATS_Y;
     public static final ModConfigSpec.ConfigValue<String> HUNTER_BANNER_MODE;
     public static final ModConfigSpec.IntValue HUNTER_BANNER_Y;
+    public static final ModConfigSpec.BooleanValue VITAL_HUD_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> VITAL_HUD_ANCHOR;
+    public static final ModConfigSpec.IntValue VITAL_HUD_OFFSET_X;
+    public static final ModConfigSpec.IntValue VITAL_HUD_OFFSET_Y;
 
     static {
         BUILDER.push("spawning");
@@ -161,6 +165,18 @@ public class Config {
         HUNTER_BANNER_Y = BUILDER
                 .comment("Y position for the Olfato Feral banner when not docked below stats")
                 .defineInRange("hunterBannerY", 4, 0, 2000);
+        VITAL_HUD_ENABLED = BUILDER
+                .comment("Enable custom numeric RPG Health, Armor, and Food bars replacing vanilla icons")
+                .define("vitalHudEnabled", true);
+        VITAL_HUD_ANCHOR = BUILDER
+                .comment("Anchor preset for RPG Vital Bars: BOTTOM_CENTER, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, or CUSTOM")
+                .define("vitalHudAnchor", "BOTTOM_CENTER");
+        VITAL_HUD_OFFSET_X = BUILDER
+                .comment("Horizontal offset in pixels (or exact X when vitalHudAnchor=CUSTOM) for the RPG Vital Bars")
+                .defineInRange("vitalHudOffsetX", 0, -2000, 2000);
+        VITAL_HUD_OFFSET_Y = BUILDER
+                .comment("Vertical offset in pixels (or exact Y when vitalHudAnchor=CUSTOM) for the RPG Vital Bars")
+                .defineInRange("vitalHudOffsetY", 0, -2000, 2000);
         BUILDER.pop();
     }
 

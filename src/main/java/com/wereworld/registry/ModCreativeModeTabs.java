@@ -178,6 +178,11 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.ALPHA_WEREWOLF_MEAT.get());
                         output.accept(ModItems.COOKED_ALPHA_WEREWOLF_MEAT.get());
                         output.accept(ModItems.WEREWOLF_REMAINS.get());
+                        output.accept(ModItems.WEREWOLF_LEATHER.get());
+                        output.accept(ModItems.WEREWOLF_LIGHT_HELMET.get());
+                        output.accept(ModItems.WEREWOLF_LIGHT_CHESTPLATE.get());
+                        output.accept(ModItems.WEREWOLF_LIGHT_LEGGINGS.get());
+                        output.accept(ModItems.WEREWOLF_LIGHT_BOOTS.get());
                         output.accept(ModItems.WEREWOLF_BLOOD_VIAL.get());
 
                         // Pociones Alquímicas de la Mesa de Extracción

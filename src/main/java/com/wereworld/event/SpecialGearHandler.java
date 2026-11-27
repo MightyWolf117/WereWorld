@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
@@ -53,7 +54,7 @@ public class SpecialGearHandler {
                 && player.getPersistentData().getBooleanOr("wereworld_transformed", false)) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack armor = player.getItemBySlot(slot);
-                if (!armor.isEmpty() && !isWolfiteArmor(armor)) {
+                if (!armor.isEmpty() && !isWolfiteArmor(armor) && !isWerewolfLightArmorPiece(armor)) {
                     player.setItemSlot(slot, ItemStack.EMPTY);
                     if (!player.getInventory().add(armor) && player.level() instanceof ServerLevel sl) {
                         player.spawnAtLocation(sl, armor);
@@ -198,6 +199,17 @@ public class SpecialGearHandler {
         return false;
     }
 
+    @SubscribeEvent
+    public static void onLivingChangeTarget(LivingChangeTargetEvent event) {
+        if (event.getEntity() instanceof com.wereworld.entity.WerewolfEntity werewolf
+                && !(werewolf instanceof com.wereworld.entity.NyxarBossEntity)
+                && event.getNewAboutToBeSetTarget() instanceof Player player
+                && hasFullWerewolfLightArmor(player)
+                && werewolf.getLastHurtByMob() != player) {
+            event.setCanceled(true);
+        }
+    }
+
     private static int countSilverArmorPieces(Player player) {
         int count = 0;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -258,5 +270,27 @@ public class SpecialGearHandler {
                 && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.WOLFITE_CHESTPLATE.get())
                 && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.WOLFITE_LEGGINGS.get())
                 && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.WOLFITE_BOOTS.get());
+    }
+
+    public static boolean isWerewolfLightArmorPiece(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        return stack.is(ModItems.WEREWOLF_LIGHT_HELMET.get())
+                || stack.is(ModItems.WEREWOLF_LIGHT_CHESTPLATE.get())
+                || stack.is(ModItems.WEREWOLF_LIGHT_LEGGINGS.get())
+                || stack.is(ModItems.WEREWOLF_LIGHT_BOOTS.get());
+    }
+
+    public static int countWerewolfLightArmorPieces(Player player) {
+        int count = 0;
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (isWerewolfLightArmorPiece(player.getItemBySlot(slot))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static boolean hasFullWerewolfLightArmor(Player player) {
+        return countWerewolfLightArmorPieces(player) == 4;
     }
 }

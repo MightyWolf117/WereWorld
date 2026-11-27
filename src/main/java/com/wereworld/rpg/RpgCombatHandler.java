@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.wereworld.WereWorld;
 import com.wereworld.effect.ApexPredatorEffect;
+import com.wereworld.network.DamageIndicatorPayload;
 import com.wereworld.registry.ModMobEffects;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,6 +49,7 @@ public class RpgCombatHandler {
     private static final long FORTRESS_COOLDOWN_TICKS = 12000L; // 10 minutos
     private static final long OKAMI_COOLDOWN_TICKS = 108000L;   // 90 minutos
     private static final long OKAMI_LIFESTEAL_TICKS = 1200L;    // 1 minuto
+    private static final java.util.Map<java.util.UUID, Boolean> PENDING_CRIT_MAP = new java.util.concurrent.ConcurrentHashMap<>();
 
     // =========================================================================
     // 1. CRÍTICOS POR PROBABILIDAD + DEPREDADOR APEX
@@ -76,6 +78,7 @@ public class RpgCombatHandler {
         if (critChance > 0.0 && player.getRandom().nextDouble() * 100.0 < critChance) {
             event.setCriticalHit(true);
             event.setDamageMultiplier(1.0F + (float) (critDamage / 100.0));
+            PENDING_CRIT_MAP.put(player.getUUID(), Boolean.TRUE);
             if (profile.hasApexPassive) {
                 profile.consecutiveCrits++;
             }
@@ -86,9 +89,12 @@ public class RpgCombatHandler {
                         target.getZ(), 10, 0.25, 0.25, 0.25, 0.15);
                 sl.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9F, 1.05F);
             }
-        } else if (profile.hasApexPassive) {
-            // Se reinicia si un golpe no hace crítico
-            profile.consecutiveCrits = 0;
+        } else {
+            PENDING_CRIT_MAP.remove(player.getUUID());
+            if (profile.hasApexPassive) {
+                // Se reinicia si un golpe no hace crítico
+                profile.consecutiveCrits = 0;
+            }
         }
     }
 
@@ -272,8 +278,13 @@ public class RpgCombatHandler {
             }
         }
 
-        // Robo de vida temporal +50% de Ōkami no kami (almacena excedente sobre MaxHP)
+        // Robo de vida temporal +50% de Ōkami no kami (almacena excedente sobre MaxHP) e indicador de daño flotante
         if (event.getSource().getEntity() instanceof ServerPlayer attackerPlayer) {
+            boolean wasCrit = Boolean.TRUE.equals(PENDING_CRIT_MAP.remove(attackerPlayer.getUUID()));
+            LivingEntity victim = event.getEntity();
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(attackerPlayer,
+                    new DamageIndicatorPayload(victim.getX(), victim.getY() + victim.getBbHeight() * 0.75, victim.getZ(), dmg, wasCrit));
+
             ServerLevel sl = (ServerLevel) attackerPlayer.level();
             RpgStatsProfile p = RpgStatsManager.getProfile(attackerPlayer);
             long now = RpgStatsManager.getWorldNow(sl);

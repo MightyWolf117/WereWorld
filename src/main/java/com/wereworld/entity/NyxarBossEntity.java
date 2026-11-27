@@ -89,7 +89,7 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
     }
 
     @Override
-    protected void applyDifficultyScaling(Difficulty diff) {
+    public void applyDifficultyScaling(Difficulty diff) {
         switch (diff) {
             case EASY -> {
                 this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(160.0D);

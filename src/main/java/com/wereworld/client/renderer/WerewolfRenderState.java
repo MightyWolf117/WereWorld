@@ -16,4 +16,5 @@ public class WerewolfRenderState extends LivingEntityRenderState {
     public float verticalVelocity;
     public int specialAnimId;
     public float specialAnimProgress;
+    public boolean isFestive;
 }

@@ -256,4 +256,28 @@ public class RpgStatsProfile {
         return Math.max(0.0, (DEFAULT_CRIT_DAMAGE + this.flatCritDamage + this.gearFlatCritDamage + this.skillFlatCritDamage)
                 * (1.0 + (this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats) / 100.0) + critOverflow);
     }
+
+    public double getFlatBonusMaxHealth() { return this.flatMaxHealth + this.gearFlatMaxHealth + this.skillFlatMaxHealth; }
+    public double getPctBonusMaxHealth() { return this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats; }
+
+    public double getFlatBonusDefense() { return this.flatDefense + this.gearFlatDefense + this.skillFlatDefense + this.spiritMagicDefense; }
+    public double getPctBonusDefense() { return this.pctDefense + this.gearPctDefense + this.skillPctDefense + (this.fortressDefenseStacks * 0.8) + this.skillPctAllStats; }
+
+    public double getFlatBonusAttack() { return this.flatAttack + this.gearFlatAttack + this.skillFlatAttack; }
+    public double getPctBonusAttack() {
+        double consecutivePct = this.hasApexPassive ? (this.consecutiveCrits * 10.0) : 0.0;
+        return this.pctAttack + this.gearPctAttack + consecutivePct + this.skillPctAllStats;
+    }
+
+    public double getFlatBonusResistance() { return this.flatResistance + this.gearFlatResistance + this.skillFlatResistance + this.spiritMagicResistance; }
+    public double getPctBonusResistance() { return this.pctResistance + this.gearPctResistance + this.skillPctAllStats; }
+
+    public double getFlatBonusPiercing() { return this.flatPiercing + this.gearFlatPiercing; }
+    public double getPctBonusPiercing() { return this.pctPiercing + this.gearPctPiercing + this.skillPctAllStats; }
+
+    public double getFlatBonusCritChance() { return this.flatCritChance + this.gearFlatCritChance + this.skillFlatCritChance; }
+    public double getPctBonusCritChance() { return this.pctCritChance + this.gearPctCritChance + this.skillPctAllStats; }
+
+    public double getFlatBonusCritDamage() { return this.flatCritDamage + this.gearFlatCritDamage + this.skillFlatCritDamage; }
+    public double getPctBonusCritDamage() { return this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats; }
 }

@@ -4,6 +4,38 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+## [1.4] - 2026-11-27
+
+### Mejoras de Calidad de Vida, Recetario Completo y Blindaje Ligero de Licántropo
+- **Ajuste de ventanas y ajuste de texto (`WereWorldCodexScreen.java`, `RpgSkillTreeScreen.java`, `RpgClientHandler.java`)**:
+  - Ampliado el **Códice / Bestiario** de `310px` a ancho adaptable hasta `404px` con ajuste automático de línea (`font.split`) para evitar que cualquier texto sobresalga o flote fuera del panel.
+  - Añadido ajuste de línea en el panel de Pasivas Definitivas de `RpgSkillTreeScreen` y ampliado el panel lateral de Stats RPG en el inventario (`166px -> 180px`).
+- **Recetario completo en el Códice (`WereWorldCodexScreen.java`)**:
+  - Ampliada la pestaña de Recetario a **7 páginas** (ES/EN) cubriendo todo el mod: equipamiento especial, blindaje ligero y Wolfita Verdadera, Fundidora/metales/carbón vegetal, alimentos/panadería/cocina, levaduras/bebidas/destilación, alquimia/pociones/elixires míticos y los 10 minerales encantados.
+- **Cuero de Licántropo y Blindaje Ligero de Licántropo (`ModItems.java`, `ModArmorMaterials.java`, `SpecialGearHandler.java`, `RpgGearManager.java`, `WerewolfEntity.java`)**:
+  - **`werewolf_leather`**: se craftea con **9 Restos de Licántropo** (`3x3` en Mesa de Crafteo).
+  - **Blindaje Ligero de Licántropo** (`werewolf_light_helmet`, `chestplate`, `leggings`, `boots`): armadura plana equivalente a la armadura de Oro (`11` total, `15` durabilidad base), **equipable en forma licántropa**, otorga **`+10%` de Resistencia por pieza (`+40%` set completo)** y concede **tregua con licántropos** (normales y Alfas no atacan al portador del set completo salvo que el jugador los ataque primero).
+- **Diario de Exploración (`ExplorationJournalData.java`, `ExplorationJournalScreen.java`, `SyncExplorationJournalPayload.java`, `RpgClientHandler.java`)**:
+  - Botón `[Diario]` / `[Journal]` en el grid sobre el inventario junto a `[Bestiario]`.
+  - Registra por jugador cada mob eliminado y muestra su vista previa 3D (`extractRenderState`), estadísticas escaladas a la dificultad actual (`HP`, `Atq`, `Def`, `Vel`), Perforación RPG y rasgos/pasivas relevantes con localización completa ES/EN.
+- **Atributos reales de Nyxar (`WereWorld.java`, `WerewolfEntity.java`, `AlphaWerewolfEntity.java`, `NyxarBossEntity.java`, `ExplorationJournalScreen.java`)**:
+  - Corregido el registro de atributos de `NYXAR_BOSS` para usar `NyxarBossEntity.createNyxarAttributes()` (`240` HP base, `22` Atq, `12` Armadura, `0.40` Vel, `1.0` Resistencia al empuje) en lugar de `createAttributes()`.
+  - Aplicado `applyDifficultyScaling(difficulty)` en la vista previa del Diario de Exploración para que licántropos, Alfas y Nyxar muestren sus estadísticas exactas según la dificultad activa (`Easy`/`Normal`/`Hard`).
+- **Slime Sintético (`ModBlocks.java`, recetas `slime_ball_synthetic.json`, `synthetic_slime_block.json`, `slime_balls_from_synthetic_slime_block.json`)**:
+  - Crafteo de `minecraft:slime_ball`: Frasco de Miel + Alga/Alga Seca + Bola de Nieve/Polvo de Hueso.
+  - Nuevo `wereworld:synthetic_slime_block` (comportamiento idéntico al bloque vanilla de slime) crafteado con Bloque de Miel + Bloque de Alga Seca + Bloque de Nieve/Hueso; al descraftearlo otorga **4 bolas de slime**.
+- **Variante Navideña del Licántropo (`WerewolfEntity.java`, `WerewolfModel.java`, `WerewolfRenderer.java`, `werewolf_festive.png`)**:
+  - Skin variante decembrina sin camisa, con pantalón rojo navideño, pelaje negro en los pies simulando botas de Santa y gorro navideño 3D.
+- **Skin Renovada de Nyxar (`nyxar_boss.png`)**:
+  - Rediseñada siguiendo el arte conceptual oficial manteniendo las proporciones base: pelaje oscuro, corona/yelmo dorado con gema arcana, peto y hombreras de acero oscuro con ribetes dorados, correas de cuero, grebas y runas violeta-azuladas brillantes.
+- **Nuevo HUD Principal RPG, Números de Daño y Desglose de Stats (`RpgPlayerHudOverlay.java`, `DamageIndicatorPayload.java`, `RpgClientHandler.java`, `SyncRpgStatsPayload.java`)**:
+  - Reemplazadas las barras vanilla de Vida, Armadura, Hambre y **Oxígeno** (`AIR_LEVEL`) por barras RPG numéricas exactas (`❤ HP / Max`, `🛡 Armadura | Resistencia%`, `Hambre/20 ⚡Saturación`, `O₂ %`), con separación central para el nivel de XP y opciones libres de posición en `wereworld-common.toml` (`vitalHudEnabled`, `vitalHudAnchor`, `vitalHudOffsetX`, `vitalHudOffsetY`).
+  - **Regeneración forzada (`RpgStatsManager.java`)**: cuando el jugador está herido, cura `0.5` corazones (`1.0` HP) cada `0.5s` consumiendo `1` de saturación; al agotarse la saturación, cura `0.5` corazones cada `1s` consumiendo `2` de hambre (eficiencia `0.5x`).
+  - Añadidos indicadores flotantes de daño al golpear: en **blanco** para daño normal y en **dorado brillante** (`✦ X!`) para golpes críticos.
+  - Ampliada la ventana de Stats RPG en el inventario (`228px`) para mostrar en cada estadística: **Valor Total** junto con su **Aumento Plano (`+X`)** y **Aumento Porcentual (`+Y%`)**.
+- **Evento Invernal Efímero de 1 Día (`WinterStormManager.java`)**:
+  - Aleatoriamente en la superficie, cae nieve en un radio de `15` chunks (`240` bloques) alrededor del jugador, genera capa de nieve nivel `1` y congela fuentes de agua; tras **1 día de juego (`24,000` ticks)** se eliminan gradualmente la nieve y el hielo generados, restaurando el bioma normal.
+
 ## [1.3.3] - 2026-11-26
 
 ### Corrección de Fauna Silvestre y Compatibilidad con Farmer's Delight

@@ -164,15 +164,22 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
         g.text(this.font, summary1, x + 14, y + 78, 0xFFE0E6ED, false);
         g.text(this.font, summary2, x + 14, y + 92, 0xFFAAB4C0, false);
 
-        // Panel inferior de Pasiva Definitiva
+        // Panel inferior de Pasiva Definitiva (con ajuste de línea para evitar desbordes)
         g.fill(x + 8, y + 142, x + 276, y + 205, 0xFF1D1528);
         String ultTitleKey = "gui.wereworld.skill.ult_title_" + this.currentTab;
         String ultCostKey = "gui.wereworld.skill.ult_cost_" + this.currentTab;
         boolean hasUlt = hasUlt(this.currentTab);
-        g.text(this.font, Component.translatable(ultTitleKey), x + 14, y + 148, hasUlt ? 0xFF66FF66 : 0xFFE1BEE7, true);
-        g.text(this.font, Component.translatable(ultCostKey), x + 14, y + 160, 0xFFFFCA28, false);
-        if (hasUlt) {
-            g.text(this.font, Component.translatable("gui.wereworld.skill.ult_owned"), x + 14, y + 172, 0xFF55FF55, true);
+        int textY = y + 147;
+        for (var line : this.font.split(Component.translatable(ultTitleKey), 256)) {
+            g.text(this.font, line, x + 14, textY, hasUlt ? 0xFF66FF66 : 0xFFE1BEE7, true);
+            textY += 10;
+        }
+        for (var line : this.font.split(Component.translatable(ultCostKey), 256)) {
+            g.text(this.font, line, x + 14, textY, 0xFFFFCA28, false);
+            textY += 10;
+        }
+        if (hasUlt && textY <= y + 195) {
+            g.text(this.font, Component.translatable("gui.wereworld.skill.ult_owned"), x + 14, textY, 0xFF55FF55, true);
         }
     }
 

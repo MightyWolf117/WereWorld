@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "minecraft:honey_block",
+    "minecraft:dried_kelp_block",
+    [
+      "minecraft:snow_block",
+      "minecraft:bone_block"
+    ]
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:synthetic_slime_block"
+  }
+}

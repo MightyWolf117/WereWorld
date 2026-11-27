@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wereworld:werewolf_light"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wereworld:werewolf_light"
+      }
+    ]
+  }
+}

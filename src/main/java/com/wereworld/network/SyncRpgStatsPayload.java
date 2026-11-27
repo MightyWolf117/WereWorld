@@ -23,6 +23,13 @@ public record SyncRpgStatsPayload(
         double finalCritDamage,
         double finalLuck,
         double finalLifesteal,
+        double flatHealth, double pctHealth,
+        double flatDefense, double pctDefense,
+        double flatAttack, double pctAttack,
+        double flatResistance, double pctResistance,
+        double flatPiercing, double pctPiercing,
+        double flatCritChance, double pctCritChance,
+        double flatCritDamage, double pctCritDamage,
         int predationSteps,
         int mysticismSteps,
         int duskSteps,
@@ -39,24 +46,20 @@ public record SyncRpgStatsPayload(
         @Override
         public SyncRpgStatsPayload decode(ByteBuf buf) {
             return new SyncRpgStatsPayload(
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf)
             );
         }
@@ -75,6 +78,20 @@ public record SyncRpgStatsPayload(
             ByteBufCodecs.DOUBLE.encode(buf, p.finalCritDamage);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalLuck);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalLifesteal);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatHealth);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctHealth);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatDefense);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctDefense);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatAttack);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctAttack);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatResistance);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctResistance);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatPiercing);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctPiercing);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatCritChance);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctCritChance);
+            ByteBufCodecs.DOUBLE.encode(buf, p.flatCritDamage);
+            ByteBufCodecs.DOUBLE.encode(buf, p.pctCritDamage);
             ByteBufCodecs.VAR_INT.encode(buf, p.predationSteps);
             ByteBufCodecs.VAR_INT.encode(buf, p.mysticismSteps);
             ByteBufCodecs.VAR_INT.encode(buf, p.duskSteps);
@@ -104,6 +121,20 @@ public record SyncRpgStatsPayload(
             ClientRpgStatsData.finalCritDamage = payload.finalCritDamage();
             ClientRpgStatsData.finalLuck = payload.finalLuck();
             ClientRpgStatsData.finalLifesteal = payload.finalLifesteal();
+            ClientRpgStatsData.flatHealth = payload.flatHealth();
+            ClientRpgStatsData.pctHealth = payload.pctHealth();
+            ClientRpgStatsData.flatDefense = payload.flatDefense();
+            ClientRpgStatsData.pctDefense = payload.pctDefense();
+            ClientRpgStatsData.flatAttack = payload.flatAttack();
+            ClientRpgStatsData.pctAttack = payload.pctAttack();
+            ClientRpgStatsData.flatResistance = payload.flatResistance();
+            ClientRpgStatsData.pctResistance = payload.pctResistance();
+            ClientRpgStatsData.flatPiercing = payload.flatPiercing();
+            ClientRpgStatsData.pctPiercing = payload.pctPiercing();
+            ClientRpgStatsData.flatCritChance = payload.flatCritChance();
+            ClientRpgStatsData.pctCritChance = payload.pctCritChance();
+            ClientRpgStatsData.flatCritDamage = payload.flatCritDamage();
+            ClientRpgStatsData.pctCritDamage = payload.pctCritDamage();
             ClientRpgStatsData.predationSteps = payload.predationSteps();
             ClientRpgStatsData.mysticismSteps = payload.mysticismSteps();
             ClientRpgStatsData.duskSteps = payload.duskSteps();

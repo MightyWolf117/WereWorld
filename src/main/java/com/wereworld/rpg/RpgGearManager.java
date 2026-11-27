@@ -144,6 +144,11 @@ public class RpgGearManager {
         profile.gearPctCritChance = 0.0;
         profile.gearPctCritDamage = 0.0;
 
+        int lightPieces = com.wereworld.event.SpecialGearHandler.countWerewolfLightArmorPieces(player);
+        if (lightPieces > 0) {
+            profile.gearFlatResistance += lightPieces * 10.0; // +10% resistencia por pieza (+40% set completo)
+        }
+
         NonNullList<ItemStack> slots = getData((ServerLevel) player.level()).getSlots(player.getUUID());
         for (ItemStack stack : slots) {
             if (stack.isEmpty() || !(stack.getItem() instanceof RpgAccessoryItem acc)) {

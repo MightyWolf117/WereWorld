@@ -18,6 +18,7 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
     private final ModelPart body;
     private final ModelPart chest;
     private final ModelPart head;
+    private final ModelPart santaHat;
     private final ModelPart jaw;
     private final ModelPart rightEar;
     private final ModelPart leftEar;
@@ -41,6 +42,7 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.body = root.getChild("body");
         this.chest = this.body.getChild("chest");
         this.head = this.chest.getChild("head");
+        this.santaHat = this.head.getChild("santa_hat");
         this.jaw = this.head.getChild("jaw");
         this.rightEar = this.head.getChild("right_ear");
         this.leftEar = this.head.getChild("left_ear");
@@ -90,6 +92,14 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
                         .texOffs(34, 0).addBox(-6.0F, -2.5F, -5.5F, 12.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
                         .texOffs(70, 0).addBox(-2.5F, -2.0F, -12.5F, 5.0F, 4.0F, 6.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, -11.5F, -5.0F, -0.24F, 0.0F, 0.0F));
+
+        head.addOrReplaceChild("santa_hat",
+                CubeListBuilder.create()
+                        .texOffs(100, 0).addBox(-5.0F, -7.2F, -7.0F, 10.0F, 2.0F, 9.0F, new CubeDeformation(0.0F))
+                        .texOffs(100, 11).addBox(-3.5F, -11.0F, -5.5F, 7.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                        .texOffs(100, 21).addBox(-2.0F, -13.5F, -3.5F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
+                        .texOffs(116, 21).addBox(-1.5F, -14.5F, -1.5F, 3.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)),
+                PartPose.ZERO);
 
         head.addOrReplaceChild("jaw",
                 CubeListBuilder.create()
@@ -205,6 +215,7 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
     @Override
     public void setupAnim(WerewolfRenderState state) {
         super.setupAnim(state);
+        this.santaHat.visible = state.isFestive;
 
         float limbSwing = state.walkAnimationPos;
         float limbSwingAmount = state.walkAnimationSpeed;

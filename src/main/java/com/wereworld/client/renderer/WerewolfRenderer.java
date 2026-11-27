@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class WerewolfRenderer extends MobRenderer<WerewolfEntity, WerewolfRenderState, WerewolfModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf.png");
+    private static final Identifier FESTIVE_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf_festive.png");
 
     public WerewolfRenderer(EntityRendererProvider.Context context) {
         super(context, new WerewolfModel(context.bakeLayer(com.wereworld.client.ModModelLayers.WEREWOLF)), 1.1F);
@@ -60,10 +61,11 @@ public class WerewolfRenderer extends MobRenderer<WerewolfEntity, WerewolfRender
         state.hurtProgress = entity.hurtTime > 0 ? Math.max(0.0F, (entity.hurtTime - partialTick) / 10.0F) : 0.0F;
         state.isOnGround = entity.onGround();
         state.verticalVelocity = (float) entity.getDeltaMovement().y;
+        state.isFestive = entity.isFestive();
     }
 
     @Override
     public Identifier getTextureLocation(WerewolfRenderState state) {
-        return TEXTURE;
+        return state.isFestive ? FESTIVE_TEXTURE : TEXTURE;
     }
 }

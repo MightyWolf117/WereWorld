@@ -94,6 +94,16 @@ public class RpgClientHandler {
                 .bounds(left + 12, top - 32, 60, 14)
                 .build();
         event.addListener(codexBtn);
+
+        Button journalBtn = Button.builder(Component.translatable("gui.wereworld.journal_button"), b -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc != null && mc.gui != null) {
+                        mc.gui.setScreen(new com.wereworld.client.gui.ExplorationJournalScreen());
+                    }
+                })
+                .bounds(left + 76, top - 32, 60, 14)
+                .build();
+        event.addListener(journalBtn);
     }
 
     @SubscribeEvent
@@ -111,12 +121,17 @@ public class RpgClientHandler {
             } catch (Exception ignored) {}
         }
 
-        int panelW = 166;
+        int panelW = 198;
         int panelH = 228;
         int px = left - panelW - 4;
-        // Si el libro de recetas desplazó el inventario hacia la derecha, ubicar Stats a la derecha
+        // Si el libro de recetas desplazó el inventario o no cabe a la izquierda, colocar a la derecha sin solapar el inventario
         if (left > (inv.width - 176) / 2 + 10 || px < 4) {
-            px = left + 176 + 4;
+            int rightPx = left + 176 + 4;
+            if (rightPx + panelW <= inv.width - 4) {
+                px = rightPx;
+            } else {
+                px = Math.max(4, left - panelW - 4);
+            }
         }
         int py = Math.max(4, top - 12);
 
@@ -136,31 +151,31 @@ public class RpgClientHandler {
         int y = py + 22;
         int step = 14;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.max_health"),
-                String.format(Locale.ROOT, "%.1f", ClientRpgStatsData.finalMaxHealth), 0xFFFF5555);
+                formatStatBonus(ClientRpgStatsData.finalMaxHealth, ClientRpgStatsData.flatHealth, ClientRpgStatsData.pctHealth, false), 0xFFFF5555);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.defense"),
-                String.format(Locale.ROOT, "%.1f", ClientRpgStatsData.finalDefense), 0xFF55CCFF);
+                formatStatBonus(ClientRpgStatsData.finalDefense, ClientRpgStatsData.flatDefense, ClientRpgStatsData.pctDefense, false), 0xFF55CCFF);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.attack"),
-                String.format(Locale.ROOT, "%.1f", ClientRpgStatsData.finalAttack), 0xFFFF9800);
+                formatStatBonus(ClientRpgStatsData.finalAttack, ClientRpgStatsData.flatAttack, ClientRpgStatsData.pctAttack, false), 0xFFFF9800);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.resistance"),
-                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalResistance), 0xFF66BB6A);
+                formatStatBonus(ClientRpgStatsData.finalResistance, ClientRpgStatsData.flatResistance, ClientRpgStatsData.pctResistance, true), 0xFF66BB6A);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.piercing"),
-                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalPiercing), 0xFFCE93D8);
+                formatStatBonus(ClientRpgStatsData.finalPiercing, ClientRpgStatsData.flatPiercing, ClientRpgStatsData.pctPiercing, true), 0xFFCE93D8);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_chance"),
-                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalCritChance), 0xFFFFEE58);
+                formatStatBonus(ClientRpgStatsData.finalCritChance, ClientRpgStatsData.flatCritChance, ClientRpgStatsData.pctCritChance, true), 0xFFFFEE58);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_damage"),
-                String.format(Locale.ROOT, "+%.0f%%", ClientRpgStatsData.finalCritDamage), 0xFFFF5252);
+                formatStatBonus(ClientRpgStatsData.finalCritDamage, ClientRpgStatsData.flatCritDamage, ClientRpgStatsData.pctCritDamage, true), 0xFFFF5252);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.luck"),
-                String.format(Locale.ROOT, "%.1f", ClientRpgStatsData.finalLuck), 0xFF66FF99);
+                formatStatBonus(ClientRpgStatsData.finalLuck, ClientRpgStatsData.finalLuck, 0.0, false), 0xFF66FF99);
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.lifesteal"),
-                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalLifesteal), 0xFFFF7096);
+                formatStatBonus(ClientRpgStatsData.finalLifesteal, ClientRpgStatsData.finalLifesteal, 0.0, true), 0xFFFF7096);
 
         // Sección de Habilidades Adquiridas y Cooldowns
         y += step + 2;
@@ -180,6 +195,16 @@ public class RpgClientHandler {
         y += 12;
         drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_okami"),
                 ClientRpgStatsData.hasOkamiGod, ClientRpgStatsData.okamiCooldownTicks);
+    }
+
+    private static String formatStatBonus(double total, double flat, double pct, boolean isPercent) {
+        String totalStr = isPercent
+                ? String.format(Locale.ROOT, "%.1f%%", total)
+                : String.format(Locale.ROOT, "%.1f", total);
+        String flatStr = Math.abs(flat - Math.rint(flat)) < 0.05
+                ? String.format(Locale.ROOT, "+%.0f", flat)
+                : String.format(Locale.ROOT, "+%.1f", flat);
+        return String.format(Locale.ROOT, "%s §7(%s|+%.0f%%)", totalStr, flatStr, pct);
     }
 
     private static void drawStatRow(GuiGraphicsExtractor g, Font font, int px, int panelW, int y, Component label, String value, int valColor) {

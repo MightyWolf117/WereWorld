@@ -69,47 +69,47 @@ public class RpgStatsManager {
         public RpgStatsSavedData(List<RpgStatsProfile> list) {
             for (RpgStatsProfile p : list) {
                 this.profiles.put(p.playerUuid, p);
+                }
             }
-        }
 
         public RpgStatsProfile getOrCreate(UUID playerId) {
             String key = playerId.toString();
             return this.profiles.computeIfAbsent(key, k -> {
                 this.setDirty();
                 return new RpgStatsProfile(k);
-            });
+                });
+            }
         }
-    }
 
     public static ServerLevel getOverworld(ServerLevel anyLevel) {
         ServerLevel overworld = anyLevel.getServer().overworld();
         return overworld != null ? overworld : anyLevel;
-    }
+        }
 
     public static RpgStatsSavedData getData(ServerLevel anyLevel) {
         return getOverworld(anyLevel).getDataStorage().computeIfAbsent(RpgStatsSavedData.TYPE);
-    }
+        }
 
     public static RpgStatsProfile getProfile(ServerPlayer player) {
         return getData((ServerLevel) player.level()).getOrCreate(player.getUUID());
-    }
+        }
 
     public static long getWorldNow(ServerLevel anyLevel) {
         return getOverworld(anyLevel).getGameTime();
-    }
+        }
 
     public static double getMobPiercingPercent(Level level) {
         if (level.getLevelData().isHardcore()) {
             return 40.0;
-        }
+            }
         Difficulty diff = level.getDifficulty();
         return switch (diff) {
             case PEACEFUL -> 0.0;
             case EASY -> 10.0;
             case NORMAL -> 25.0;
             case HARD -> 40.0;
-        };
-    }
+            };
+        }
 
     /**
      * Recalcula los valores originales (limpiando primero cualquier modificador RPG),
@@ -144,7 +144,7 @@ public class RpgStatsManager {
         profile.baseAttack = rawAtk;
         if (changed) {
             data.setDirty();
-        }
+            }
 
         // 2. Recalcular bonos de árbol de habilidades + 6 accesorios equipados
         profile.recomputeSkillBranchTotals();
@@ -154,7 +154,7 @@ public class RpgStatsManager {
         double okamiLuck = profile.hasOkamiGod ? 30.0 : 0.0;
         if (luckAttr != null && okamiLuck > 0.0) {
             luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, okamiLuck, AttributeModifier.Operation.ADD_VALUE));
-        }
+            }
         profile.finalLuck = luckAttr != null ? luckAttr.getValue() : okamiLuck;
 
         double lifesteal = 0.0;
@@ -174,17 +174,17 @@ public class RpgStatsManager {
 
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
-        }
+            }
 
         syncToClient(player, profile, now);
-    }
+        }
 
     private static void applyDeltaModifier(AttributeInstance attr, Identifier id, double delta) {
         if (attr == null) return;
         if (Math.abs(delta) > 0.0001) {
             attr.addTransientModifier(new AttributeModifier(id, delta, AttributeModifier.Operation.ADD_VALUE));
+            }
         }
-    }
 
     public static void syncToClient(ServerPlayer player, RpgStatsProfile p, long now) {
         int flags = (p.hasApexPassive ? 1 : 0)
@@ -200,31 +200,38 @@ public class RpgStatsManager {
                 p.getFinalResistance(), p.getFinalPiercing(),
                 p.getFinalCritChance(), p.getFinalCritDamage(),
                 p.finalLuck, p.finalLifestealPct,
+                p.getFlatBonusMaxHealth(), p.getPctBonusMaxHealth(),
+                p.getFlatBonusDefense(), p.getPctBonusDefense(),
+                p.getFlatBonusAttack(), p.getPctBonusAttack(),
+                p.getFlatBonusResistance(), p.getPctBonusResistance(),
+                p.getFlatBonusPiercing(), p.getPctBonusPiercing(),
+                p.getFlatBonusCritChance(), p.getPctBonusCritChance(),
+                p.getFlatBonusCritDamage(), p.getPctBonusCritDamage(),
                 p.predationSteps, p.mysticismSteps, p.duskSteps, p.okamiSteps,
                 flags, fortCd, okamiCd
         ));
-    }
+        }
 
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             recalculateAndApply(sp);
+            }
         }
-    }
 
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             recalculateAndApply(sp);
+            }
         }
-    }
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             recalculateAndApply(sp);
+            }
         }
-    }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -240,20 +247,20 @@ public class RpgStatsManager {
                 if (!sp.hasEffect(ModMobEffects.FORTRESS)) {
                     sp.addEffect(new MobEffectInstance(ModMobEffects.FORTRESS, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
                     p.fortressDefenseStacks = 0;
-                }
-            } else if (!sp.hasEffect(ModMobEffects.FORTRESS)) {
+                    }
+                } else if (!sp.hasEffect(ModMobEffects.FORTRESS)) {
                 // Sin Fortaleza: +0.8% Defensa cada 3 segundos (60 ticks), máx 50 veces
                 if (sp.tickCount % 60 == 0 && p.fortressDefenseStacks < 50) {
                     p.fortressDefenseStacks++;
+                    }
                 }
             }
-        }
 
         // 2. Gestión de Ōkami no kami + curación diferida del excedente de robo de vida
         if (p.hasOkamiGod) {
             if (now >= p.okamiCooldownUntil && !sp.hasEffect(ModMobEffects.OKAMI_NO_KAMI)) {
                 sp.addEffect(new MobEffectInstance(ModMobEffects.OKAMI_NO_KAMI, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
-            }
+                }
             if (p.storedExcessHeal > 0.0 && now > p.lifestealExpireAt && sp.tickCount % 300 == 0) {
                 // Cuando se pierde el robo de vida, cura 10% del valor almacenado cada 15s (300 ticks)
                 float healAmt = (float) Math.max(0.5, p.storedExcessHeal * 0.10);
@@ -261,24 +268,38 @@ public class RpgStatsManager {
                 p.storedExcessHeal = Math.max(0.0, p.storedExcessHeal - healAmt);
                 data.setDirty();
                 sl.sendParticles(ParticleTypes.HEART, sp.getX(), sp.getY() + 1.2, sp.getZ(), 4, 0.3, 0.3, 0.3, 0.02);
+                }
             }
-        }
 
         // 3. Magia Licántropa: consumir 1 Botella de XP cada 2s (40 ticks) en batalla y acumular 5x XP en enemigo cercano
         if (p.hasSpiritMagic && sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC)) {
             if (sp.tickCount % 40 == 0) {
                 consumeXpBottleInBattle(sp, sl, p);
-            }
-        } else if (!sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC)
+                }
+            } else if (!sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC)
                 && (p.spiritMagicXpCounter > 0 || p.spiritMagicResistance > 0 || p.spiritMagicDefense > 0)) {
             p.spiritMagicXpCounter = 0;
             p.spiritMagicResistance = 0.0;
             p.spiritMagicDefense = 0.0;
-        }
+            }
 
         // 4. Recálculo periódico cada 20 ticks
         if (sp.tickCount % 20 == 0) {
             recalculateAndApply(sp);
+            }
+
+        // 3. Regeneración forzada RPG: 1 saturación = 0.5 corazón (1.0 HP); sin saturación, 2 hambre = 0.5 corazón
+        if (sp.getHealth() < sp.getMaxHealth() && sp.isAlive() && !sp.isCreative() && !sp.isSpectator()) {
+            var foodData = sp.getFoodData();
+            float sat = foodData.getSaturationLevel();
+            if (sat > 0.0F && sp.tickCount % 10 == 0) {
+                float satCost = Math.min(sat, 1.0F);
+                sp.heal(satCost);
+                foodData.setSaturation(Math.max(0.0F, sat - satCost));
+            } else if (sat <= 0.0F && foodData.getFoodLevel() >= 2 && sp.tickCount % 20 == 0) {
+                foodData.setFoodLevel(foodData.getFoodLevel() - 2);
+                sp.heal(1.0F);
+            }
         }
     }
 
@@ -289,8 +310,8 @@ public class RpgStatsManager {
             if (sp.getInventory().getItem(i).is(Items.EXPERIENCE_BOTTLE)) {
                 slotFound = i;
                 break;
+                }
             }
-        }
         if (slotFound < 0) return;
 
         // Buscar entidad hostil más cercana en 24 bloques
@@ -305,8 +326,8 @@ public class RpgStatsManager {
             if (d < bestDist) {
                 bestDist = d;
                 nearest = e;
+                }
             }
-        }
         if (nearest == null) return;
 
         sp.getInventory().getItem(slotFound).shrink(1);
@@ -319,7 +340,7 @@ public class RpgStatsManager {
 
         sl.playSound(null, sp.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.5F, 1.3F);
         sl.sendParticles(ParticleTypes.ENCHANT, nearest.getX(), nearest.getY() + 1.0, nearest.getZ(), 8, 0.3, 0.4, 0.3, 0.05);
-    }
+        }
 
     /**
      * Por cada 100 XP obtenidos durante Magia Licántropa:
@@ -328,7 +349,7 @@ public class RpgStatsManager {
     public static void applySpiritMagicXpBonus(ServerPlayer sp, RpgStatsProfile p, int xpAmount) {
         if (!p.hasSpiritMagic || !sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC) || xpAmount <= 0) {
             return;
-        }
+            }
         p.spiritMagicXpCounter += xpAmount;
         int procs = p.spiritMagicXpCounter / 100;
         if (procs <= 0) return;
@@ -337,9 +358,9 @@ public class RpgStatsManager {
         for (int i = 0; i < procs; i++) {
             if (p.getRawResistance() < 100.0) {
                 p.spiritMagicResistance += 0.5;
-            } else if (p.spiritMagicDefense < 50.0) {
+                } else if (p.spiritMagicDefense < 50.0) {
                 p.spiritMagicDefense = Math.min(50.0, p.spiritMagicDefense + 1.0);
-            } else {
+                } else {
                 // Reparar 1% de todas las herramientas y armaduras equipadas
                 for (EquipmentSlot slot : new EquipmentSlot[]{
                         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
@@ -348,9 +369,9 @@ public class RpgStatsManager {
                     if (!stack.isEmpty() && stack.isDamageableItem() && stack.isDamaged()) {
                         int repair = Math.max(1, (int) Math.ceil(stack.getMaxDamage() * 0.01));
                         stack.setDamageValue(Math.max(0, stack.getDamageValue() - repair));
+                        }
                     }
                 }
             }
         }
-    }
 }
