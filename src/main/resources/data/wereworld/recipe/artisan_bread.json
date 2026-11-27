@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:tasty_bread_roll",
+    "wereworld:wheat_flour"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:artisan_bread"
+  }
+}

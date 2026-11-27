@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [
+    "wereworld:wolfite_upgrade_smithing_template",
+    "minecraft:netherite_upgrade_smithing_template"
+  ],
+  "base": "wereworld:steel_axe",
+  "addition": "wereworld:wolfite_ingot",
+  "result": {
+    "count": 1,
+    "id": "wereworld:wolfite_axe"
+  }
+}

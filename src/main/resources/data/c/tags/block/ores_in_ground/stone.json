@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_ore",
+    "wereworld:lead_ore",
+    "wereworld:sulfur_ore"
+  ]
+}

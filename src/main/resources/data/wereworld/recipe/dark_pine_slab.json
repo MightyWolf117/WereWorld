@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_slab",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "wereworld:dark_pine_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "wereworld:dark_pine_slab"
+  },
+  "category": "building"
+}

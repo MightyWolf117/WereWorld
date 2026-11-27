@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_helmet",
+    "wereworld:silver_chestplate",
+    "wereworld:silver_leggings",
+    "wereworld:silver_boots",
+    "wereworld:steel_helmet",
+    "wereworld:steel_chestplate",
+    "wereworld:steel_leggings",
+    "wereworld:steel_boots",
+    "wereworld:wolfite_helmet",
+    "wereworld:wolfite_chestplate",
+    "wereworld:wolfite_leggings",
+    "wereworld:wolfite_boots",
+    "wereworld:true_wolfite_helmet",
+    "wereworld:true_wolfite_chestplate",
+    "wereworld:true_wolfite_leggings",
+    "wereworld:true_wolfite_boots"
+  ]
+}

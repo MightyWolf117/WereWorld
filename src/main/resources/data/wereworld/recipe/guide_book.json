@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "wereworld:wolfsbane"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:guide_book"
+  }
+}

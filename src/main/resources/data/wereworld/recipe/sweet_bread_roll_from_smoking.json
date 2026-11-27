@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.5,
+  "ingredient": "wereworld:raw_sweet_bread_roll",
+  "result": {
+    "count": 1,
+    "id": "wereworld:sweet_bread_roll"
+  }
+}

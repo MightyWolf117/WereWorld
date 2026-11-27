@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:wheat_flour",
+    "#wereworld:non_meat_foods",
+    "minecraft:egg",
+    "minecraft:milk_bucket",
+    "wereworld:fresh_yeast",
+    "minecraft:sugar",
+    "wereworld:rice"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:satiating_bread"
+  }
+}

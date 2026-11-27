@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=left": {
+      "model": "wereworld:block/foundry_left"
+    },
+    "facing=north,lit=true,part=left": {
+      "model": "wereworld:block/foundry_left_lit"
+    },
+    "facing=north,lit=false,part=right": {
+      "model": "wereworld:block/foundry_right"
+    },
+    "facing=north,lit=true,part=right": {
+      "model": "wereworld:block/foundry_right_lit"
+    },
+
+    "facing=south,lit=false,part=left": {
+      "model": "wereworld:block/foundry_left",
+      "y": 180
+    },
+    "facing=south,lit=true,part=left": {
+      "model": "wereworld:block/foundry_left_lit",
+      "y": 180
+    },
+    "facing=south,lit=false,part=right": {
+      "model": "wereworld:block/foundry_right",
+      "y": 180
+    },
+    "facing=south,lit=true,part=right": {
+      "model": "wereworld:block/foundry_right_lit",
+      "y": 180
+    },
+
+    "facing=east,lit=false,part=left": {
+      "model": "wereworld:block/foundry_left",
+      "y": 90
+    },
+    "facing=east,lit=true,part=left": {
+      "model": "wereworld:block/foundry_left_lit",
+      "y": 90
+    },
+    "facing=east,lit=false,part=right": {
+      "model": "wereworld:block/foundry_right",
+      "y": 90
+    },
+    "facing=east,lit=true,part=right": {
+      "model": "wereworld:block/foundry_right_lit",
+      "y": 90
+    },
+
+    "facing=west,lit=false,part=left": {
+      "model": "wereworld:block/foundry_left",
+      "y": 270
+    },
+    "facing=west,lit=true,part=left": {
+      "model": "wereworld:block/foundry_left_lit",
+      "y": 270
+    },
+    "facing=west,lit=false,part=right": {
+      "model": "wereworld:block/foundry_right",
+      "y": 270
+    },
+    "facing=west,lit=true,part=right": {
+      "model": "wereworld:block/foundry_right_lit",
+      "y": 270
+    }
+  }
+}

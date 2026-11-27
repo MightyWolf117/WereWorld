@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:pure_liquor_bottle",
+    "wereworld:werewolf_blood_vial",
+    "wereworld:brewer_yeast"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:canine_channeling_elixir"
+  }
+}

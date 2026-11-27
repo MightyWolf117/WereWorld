@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "wereworld:dark_pine_planks"
+  },
+  "result": {
+    "count": 3,
+    "id": "wereworld:dark_pine_door"
+  },
+  "category": "redstone"
+}

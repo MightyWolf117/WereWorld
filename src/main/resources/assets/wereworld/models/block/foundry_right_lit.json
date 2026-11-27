@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "wereworld:block/foundry_right_front_lit",
+    "down": "wereworld:block/foundry_bottom",
+    "up": "wereworld:block/foundry_right_top",
+    "north": "wereworld:block/foundry_right_front_lit",
+    "south": "wereworld:block/foundry_right_back",
+    "west": "wereworld:block/foundry_inner",
+    "east": "wereworld:block/foundry_right_side"
+  }
+}

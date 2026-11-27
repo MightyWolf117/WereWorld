@@ -1,0 +1,356 @@
+package com.wereworld.entity;
+
+import com.wereworld.registry.ModItems;
+import com.wereworld.registry.ModMobEffects;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.Identifier;
+
+public class WerewolfEntity extends Monster {
+    private static final Identifier NIGHT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath("wereworld", "night_speed_boost");
+    private static final Identifier NIGHT_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath("wereworld", "night_armor_boost");
+    private static final EntityDataAccessor<Integer> DATA_EAT_TICKS = SynchedEntityData.defineId(WerewolfEntity.class, EntityDataSerializers.INT);
+
+    protected float infectionChance = 0.24F;
+
+    public WerewolfEntity(EntityType<? extends Monster> entityType, Level level) {
+        super(entityType, level);
+        this.xpReward = 15;
+        this.setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_EAT_TICKS, 0);
+    }
+
+    public int getEatTicks() {
+        return this.entityData.get(DATA_EAT_TICKS);
+    }
+
+    public void setEatTicks(int ticks) {
+        this.entityData.set(DATA_EAT_TICKS, ticks);
+    }
+
+    public boolean isEatingFood() {
+        return this.getEatTicks() > 0 || this.isUsingItem();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 35.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.35D) // 1.5x de velocidad base del jugador
+                .add(Attributes.ATTACK_DAMAGE, 8.0D)
+                .add(Attributes.FOLLOW_RANGE, 36.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.5D)
+                .add(Attributes.ARMOR, 0.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new AvoidWolfsbaneGoal(this, 8.0D, 1.35D));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25D, false));
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    public boolean isImmuneToSilver() {
+        return false;
+    }
+
+    public boolean avoidsWolfsbane() {
+        return true;
+    }
+
+    private static class AvoidWolfsbaneGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final WerewolfEntity mob;
+        private final double detectRadius;
+        private final double fleeSpeed;
+        private net.minecraft.world.phys.Vec3 fleeTarget;
+
+        public AvoidWolfsbaneGoal(WerewolfEntity mob, double detectRadius, double fleeSpeed) {
+            this.mob = mob;
+            this.detectRadius = detectRadius;
+            this.fleeSpeed = fleeSpeed;
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!mob.avoidsWolfsbane()) {
+                return false;
+            }
+            if ((mob.tickCount + mob.getId()) % 10 != 0) {
+                return false;
+            }
+            net.minecraft.world.phys.Vec3 threatPos = findNearestWolfsbaneThreat();
+            if (threatPos == null) {
+                return false;
+            }
+            net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(mob, 12, 5, threatPos);
+            if (away == null) {
+                return false;
+            }
+            this.fleeTarget = away;
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !mob.getNavigation().isDone() && mob.avoidsWolfsbane();
+        }
+
+        @Override
+        public void start() {
+            if (this.fleeTarget != null) {
+                mob.setTarget(null);
+                mob.getNavigation().moveTo(this.fleeTarget.x, this.fleeTarget.y, this.fleeTarget.z, this.fleeSpeed);
+            }
+        }
+
+        private net.minecraft.world.phys.Vec3 findNearestWolfsbaneThreat() {
+            // 1. Jugador sosteniendo Wolfsbane en mano
+            Player nearestPlayer = mob.level().getNearestPlayer(mob, this.detectRadius);
+            if (nearestPlayer != null && (nearestPlayer.getMainHandItem().is(ModItems.WOLFSBANE.get())
+                    || nearestPlayer.getOffhandItem().is(ModItems.WOLFSBANE.get()))) {
+                return nearestPlayer.position();
+            }
+            // 2. Bloques de Wolfsbane plantados en el entorno
+            net.minecraft.core.BlockPos origin = mob.blockPosition();
+            int r = (int) this.detectRadius;
+            net.minecraft.core.BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+            for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+                    origin.offset(-r, -2, -r), origin.offset(r, 2, r))) {
+                if (mob.level().getBlockState(pos).is(com.wereworld.registry.ModBlocks.WOLFSBANE.get())) {
+                    double d = pos.distSqr(origin);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best != null ? net.minecraft.world.phys.Vec3.atCenterOf(best) : null;
+        }
+    }
+
+    protected void applyDifficultyScaling(Difficulty diff) {
+        switch (diff) {
+            case EASY -> {
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(16.0D);
+                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0D);
+                this.infectionChance = 0.08F; // 8%
+            }
+            case NORMAL -> {
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(26.0D);
+                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(5.5D);
+                this.infectionChance = 0.24F; // 24%
+            }
+            case HARD -> {
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(42.0D);
+                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(7.5D);
+                this.infectionChance = 0.35F; // 35%
+            }
+            default -> {}
+        }
+        this.setHealth(this.getMaxHealth());
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+
+        int eat = this.getEatTicks();
+        if (eat > 0) {
+            if (!this.level().isClientSide()) {
+                this.setEatTicks(eat - 1);
+                if (eat % 6 == 0) {
+                    this.playSound(SoundEvents.GENERIC_EAT.value(), 0.9F, 0.85F + this.random.nextFloat() * 0.2F);
+                }
+                if (eat == 1) {
+                    this.heal(6.0F);
+                }
+            }
+        } else if (!this.level().isClientSide() && this.tickCount % 160 == 0 && this.getTarget() == null && this.getHealth() < this.getMaxHealth()) {
+            // Si está herido fuera de combate, saca un trozo de carne y lo mastica entre sus manos para curarse
+            this.setEatTicks(60);
+        }
+
+        // Modificador Nocturno: Furia de la Noche (Velocidad x2 y Resistencia x2 equivalente a armadura de hierro completa)
+        if (!this.level().isClientSide() && this.tickCount % 20 == 0) {
+            boolean isNight = this.level().getSkyDarken() >= 4;
+            var speedAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
+            var armorAttr = this.getAttribute(Attributes.ARMOR);
+
+            if (speedAttr != null) {
+                speedAttr.removeModifier(NIGHT_SPEED_MODIFIER_ID);
+                if (isNight) {
+                    speedAttr.addPermanentModifier(new AttributeModifier(NIGHT_SPEED_MODIFIER_ID, 0.35D, AttributeModifier.Operation.ADD_VALUE));
+                }
+            }
+
+            if (armorAttr != null) {
+                armorAttr.removeModifier(NIGHT_ARMOR_MODIFIER_ID);
+                if (isNight) {
+                    armorAttr.addPermanentModifier(new AttributeModifier(NIGHT_ARMOR_MODIFIER_ID, 8.0D, AttributeModifier.Operation.ADD_VALUE));
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = super.doHurtTarget(level, target);
+        if (hurt && target instanceof Player player) {
+            // 1. Probabilidad de aplicar infección
+            if (this.random.nextFloat() < this.infectionChance) {
+                // Verificar si tiene inmunidad conferida por la Poción de Resistencia
+                if (!player.hasEffect(ModMobEffects.LYCANTHROPY_RESISTANCE) && !player.getPersistentData().contains("wereworld_lycanthrope")) {
+                    if (!player.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
+                        player.addEffect(new MobEffectInstance(ModMobEffects.LYCANTHROPY_INFECTION, 18000, 0)); // 15 min = 18000 ticks
+                        player.sendSystemMessage(Component.translatable("message.wereworld.infected_by_bite"));
+                    }
+                }
+            }
+
+            // 2. Reducción de durabilidad en x2 de armadura y escudo del jugador si el material NO es Wolfita
+            damagePlayerEquipment(player);
+        }
+        if (hurt && target instanceof LivingEntity livingTarget && !livingTarget.isAlive()) {
+            // Al abatir una presa, el licántropo devora y mastica durante 3 segundos (60 ticks)
+            this.setEatTicks(60);
+        }
+        return hurt;
+    }
+
+    private void damagePlayerEquipment(Player player) {
+        // Reducción al escudo
+        if (player.isBlocking()) {
+            ItemStack useItem = player.getUseItem();
+            if (!useItem.isEmpty() && !isWolfiteItem(useItem)) {
+                useItem.hurtAndBreak(2, player, player.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            }
+        }
+
+        // Reducción a las piezas de armadura
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack armor = player.getItemBySlot(slot);
+            if (!armor.isEmpty() && !isWolfiteItem(armor) && armor.isDamageableItem()) {
+                armor.hurtAndBreak(2, player, slot);
+            }
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        Entity attacker = source.getEntity();
+        if (attacker instanceof LivingEntity livingAttacker) {
+            ItemStack weapon = livingAttacker.getMainHandItem();
+
+            // Interacción 1: Herramientas de PLATA (x2.5 de daño + veneno de plata 2.5 corazones/s)
+            if (isSilverItem(weapon) && !this.isImmuneToSilver()) {
+                amount *= 2.5F;
+                this.addEffect(new MobEffectInstance(ModMobEffects.SILVER_POISON, 200, 0)); // 10s a 5.0 HP/s (2.5 corazones/s)
+                level.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+            }
+            // Interacción 2: Herramientas de WOLFITA (x2.5 de daño + -25% de velocidad)
+            else if (isWolfiteItem(weapon)) {
+                amount *= 2.5F;
+                this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1)); // -25% de velocidad por 5 segundos
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + this.getBbHeight() * 0.5, this.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
+            }
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        // Drop de 1 a 5 de cuero
+        int leatherCount = 1 + this.random.nextInt(5);
+        this.spawnAtLocation(level, new ItemStack(Items.LEATHER, leatherCount));
+
+        // Drop de Restos de Licántropo (1 a 2)
+        int remainsCount = 1 + (this.random.nextBoolean() ? 1 : 0);
+        this.spawnAtLocation(level, new ItemStack(ModItems.WEREWOLF_REMAINS.get(), remainsCount));
+
+        // Drop de Carne de Licántropo común (1 a 2) para licántropos normales (los Alfa sueltan su propia variante)
+        if (!(this instanceof AlphaWerewolfEntity)) {
+            int meatCount = 1 + this.random.nextInt(2);
+            this.spawnAtLocation(level, new ItemStack(ModItems.WEREWOLF_MEAT.get(), meatCount));
+        }
+    }
+
+    protected boolean isSilverItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        String id = stack.getItem().getDescriptionId().toLowerCase();
+        return id.contains("silver") || stack.is(ModItems.SILVER_INGOT.get());
+    }
+
+    protected boolean isWolfiteItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        String id = stack.getItem().getDescriptionId().toLowerCase();
+        return id.contains("wolfite");
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.RAVAGER_ROAR;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.RAVAGER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.RAVAGER_DEATH;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.6F; // Pitch grave para sonar monstruoso y corpulento
+    }
+}

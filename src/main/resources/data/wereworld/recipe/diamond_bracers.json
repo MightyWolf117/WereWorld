@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "minecraft:diamond",
+    "W": "wereworld:wolfite_ingot"
+  },
+  "pattern": [
+    "MWM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:diamond_bracers"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredient": "wereworld:raw_milk_bread_roll",
+  "result": {
+    "count": 1,
+    "id": "wereworld:milk_bread_roll"
+  }
+}

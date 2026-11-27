@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:charcoal_block",
+    "wereworld:silver_ore",
+    "wereworld:deepslate_silver_ore",
+    "wereworld:raw_silver_block",
+    "wereworld:silver_block",
+    "wereworld:lead_ore",
+    "wereworld:deepslate_lead_ore",
+    "wereworld:raw_lead_block",
+    "wereworld:lead_block",
+    "wereworld:sulfur_ore",
+    "wereworld:sulfur_block",
+    "wereworld:steel_block",
+    "wereworld:steel_bars",
+    "wereworld:steel_door",
+    "wereworld:steel_trapdoor",
+    "wereworld:steel_pressure_plate",
+    "wereworld:steel_lantern",
+    "wereworld:foundry",
+    "wereworld:extraction_table",
+    "wereworld:galena_block",
+    "wereworld:wolfite_block",
+    "wereworld:true_wolfite_block",
+    "wereworld:food_processing_table"
+  ]
+}

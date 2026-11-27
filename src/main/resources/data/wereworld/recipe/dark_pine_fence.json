@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_fence",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "W": "wereworld:dark_pine_planks",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "count": 3,
+    "id": "wereworld:dark_pine_fence"
+  },
+  "category": "building"
+}

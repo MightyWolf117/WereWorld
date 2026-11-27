@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:canine_channeling_elixir",
+    "wereworld:wolfite_ingot",
+    "minecraft:enchanted_golden_apple"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:lunar_goddess_connection"
+  }
+}

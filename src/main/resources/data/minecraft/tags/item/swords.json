@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_sword",
+    "wereworld:steel_sword",
+    "wereworld:galena_sword",
+    "wereworld:wolfite_sword",
+    "wereworld:true_wolfite_sword"
+  ]
+}

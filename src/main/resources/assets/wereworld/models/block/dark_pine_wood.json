@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "wereworld:block/dark_pine_log",
+    "side": "wereworld:block/dark_pine_log"
+  }
+}

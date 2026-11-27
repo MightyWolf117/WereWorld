@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_pickaxe",
+    "wereworld:steel_pickaxe",
+    "wereworld:galena_pickaxe",
+    "wereworld:wolfite_pickaxe",
+    "wereworld:true_wolfite_pickaxe"
+  ]
+}

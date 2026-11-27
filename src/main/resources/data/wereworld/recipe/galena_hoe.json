@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "wereworld:galena_ingot",
+    "/": "minecraft:stick"
+  },
+  "pattern": [
+    "##",
+    " /",
+    " /"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:galena_hoe"
+  }
+}

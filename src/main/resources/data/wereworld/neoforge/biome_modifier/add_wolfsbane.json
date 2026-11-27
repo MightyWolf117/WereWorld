@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#wereworld:has_wolfsbane",
+  "features": "wereworld:wolfsbane_border_patch",
+  "step": "vegetal_decoration"
+}

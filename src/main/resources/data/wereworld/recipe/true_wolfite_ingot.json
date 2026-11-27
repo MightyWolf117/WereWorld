@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:wolfite_ingot",
+    "wereworld:arcane_energy_fragment"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:true_wolfite_ingot"
+  }
+}

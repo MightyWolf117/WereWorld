@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "SGS",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:barrel",
+    "S": "wereworld:steel_ingot",
+    "G": "minecraft:glass_bottle",
+    "C": "minecraft:tripwire_hook"
+  },
+  "result": {
+    "count": 1,
+    "id": "wereworld:beverage_barrel"
+  }
+}

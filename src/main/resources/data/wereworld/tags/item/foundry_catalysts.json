@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_ingot",
+    "wereworld:raw_silver",
+    "wereworld:raw_lead",
+    "wereworld:sulfur_dust"
+  ]
+}

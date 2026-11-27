@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": "minecraft:cocoa_beans",
+  "result": {
+    "count": 1,
+    "id": "wereworld:roasted_cocoa_beans"
+  }
+}

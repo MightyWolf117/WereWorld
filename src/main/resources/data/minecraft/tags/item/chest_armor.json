@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_chestplate",
+    "wereworld:steel_chestplate",
+    "wereworld:wolfite_chestplate",
+    "wereworld:true_wolfite_chestplate"
+  ]
+}

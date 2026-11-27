@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "wereworld:sulfur_dust",
+    "I": "wereworld:silver_ingot",
+    "B": "minecraft:glass_bottle",
+    "D": "minecraft:polished_deepslate"
+  },
+  "pattern": [
+    " S ",
+    "BIB",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:extraction_table"
+  }
+}

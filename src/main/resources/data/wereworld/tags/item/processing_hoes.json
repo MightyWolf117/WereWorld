@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:hoes",
+    {
+      "id": "#c:tools/hoe",
+      "required": false
+    },
+    {
+      "id": "#c:tools/hoes",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/hoes",
+      "required": false
+    }
+  ]
+}

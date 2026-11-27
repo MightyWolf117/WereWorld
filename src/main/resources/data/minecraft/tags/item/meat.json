@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:werewolf_meat",
+    "wereworld:alpha_werewolf_meat",
+    "wereworld:cooked_werewolf_meat",
+    "wereworld:cooked_alpha_werewolf_meat"
+  ]
+}

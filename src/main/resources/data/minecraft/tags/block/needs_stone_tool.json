@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:lead_ore",
+    "wereworld:deepslate_lead_ore",
+    "wereworld:raw_lead_block",
+    "wereworld:sulfur_ore",
+    "wereworld:sulfur_block"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "wereworld:ore_silver_placed",
+    "wereworld:ore_lead_placed",
+    "wereworld:ore_sulfur_placed"
+  ],
+  "step": "underground_ores"
+}

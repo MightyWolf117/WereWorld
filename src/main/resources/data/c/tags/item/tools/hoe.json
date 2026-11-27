@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_hoe",
+    "wereworld:steel_hoe",
+    "wereworld:galena_hoe",
+    "wereworld:wolfite_hoe",
+    "wereworld:true_wolfite_hoe"
+  ]
+}

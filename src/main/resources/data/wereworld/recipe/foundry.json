@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_block",
+    "U": "minecraft:bucket",
+    "C": "minecraft:copper_block",
+    "G": "minecraft:glass",
+    "F": "minecraft:furnace",
+    "B": "minecraft:blast_furnace",
+    "M": "#wereworld:foundry_catalysts"
+  },
+  "pattern": [
+    "III",
+    "UCG",
+    "FBM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:foundry"
+  }
+}

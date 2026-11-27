@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:silver_ingot",
+    "wereworld:antiseptic_alcohol"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:burning_purification_alcohol"
+  }
+}

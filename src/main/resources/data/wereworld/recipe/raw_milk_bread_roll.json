@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:wheat_flour",
+    "minecraft:egg",
+    "minecraft:milk_bucket",
+    "wereworld:fresh_yeast"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:raw_milk_bread_roll"
+  }
+}

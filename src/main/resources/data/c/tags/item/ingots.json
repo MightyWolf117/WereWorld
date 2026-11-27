@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ingots/silver",
+    "#c:ingots/lead",
+    "#c:ingots/steel",
+    "#c:ingots/galena",
+    "#c:ingots/wolfite",
+    "#c:ingots/true_wolfite"
+  ]
+}

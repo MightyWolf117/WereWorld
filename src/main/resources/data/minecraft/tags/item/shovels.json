@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:silver_shovel",
+    "wereworld:steel_shovel",
+    "wereworld:galena_shovel",
+    "wereworld:wolfite_shovel",
+    "wereworld:true_wolfite_shovel"
+  ]
+}

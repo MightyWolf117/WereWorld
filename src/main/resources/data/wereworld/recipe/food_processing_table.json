@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SFS",
+    "SCS"
+  ],
+  "key": {
+    "S": "wereworld:steel_ingot",
+    "F": "minecraft:furnace",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "count": 1,
+    "id": "wereworld:food_processing_table"
+  }
+}

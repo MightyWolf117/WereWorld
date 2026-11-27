@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.6,
+  "ingredient": "wereworld:raw_tasty_bread_roll",
+  "result": {
+    "count": 1,
+    "id": "wereworld:tasty_bread_roll"
+  }
+}

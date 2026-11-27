@@ -1,0 +1,20 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#wereworld:has_werewolves",
+  "spawners": [
+    {
+      "type": "wereworld:werewolf",
+      "weight": 25,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "wereworld:alpha_werewolf",
+      "weight": 4,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "wereworld:block/fermentation_barrel_top",
+    "bottom": "wereworld:block/fermentation_barrel_bottom",
+    "side": "wereworld:block/fermentation_barrel_side"
+  }
+}

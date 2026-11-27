@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "wooden_button",
+  "ingredients": [
+    "wereworld:dark_pine_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:dark_pine_button"
+  },
+  "category": "redstone"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "minecraft:iron_ingot",
+    "W": "wereworld:wolfite_ingot"
+  },
+  "pattern": [
+    "MMM",
+    "MWM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:iron_belt"
+  }
+}

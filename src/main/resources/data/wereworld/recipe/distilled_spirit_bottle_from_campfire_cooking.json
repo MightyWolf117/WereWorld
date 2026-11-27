@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.5,
+  "ingredient": "wereworld:pure_liquor_bottle",
+  "result": {
+    "count": 1,
+    "id": "wereworld:distilled_spirit_bottle"
+  }
+}

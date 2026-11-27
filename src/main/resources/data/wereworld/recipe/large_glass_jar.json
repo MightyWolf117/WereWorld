@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    " B ",
+    "B B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:large_glass_jar"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "wereworld:true_wolfite_ingot",
+    "W": "wereworld:wolfite_ingot"
+  },
+  "pattern": [
+    "MWM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:true_wolfite_gloves"
+  }
+}

@@ -1,0 +1,178 @@
+package com.wereworld;
+
+import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+import com.wereworld.registry.ModBlockEntities;
+import com.wereworld.registry.ModBlocks;
+import com.wereworld.registry.ModCreativeModeTabs;
+import com.wereworld.registry.ModDataComponents;
+import com.wereworld.registry.ModEntities;
+import com.wereworld.registry.ModItems;
+import com.wereworld.registry.ModMenus;
+import com.wereworld.registry.ModMobEffects;
+import com.wereworld.registry.ModPotions;
+
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+
+@Mod(WereWorld.MODID)
+public class WereWorld {
+    public static final String MODID = "wereworld";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public WereWorld(IEventBus modEventBus, ModContainer modContainer) {
+        modEventBus.addListener(this::commonSetup);
+
+        // Registros modulares del mod
+        ModDataComponents.register(modEventBus);
+        ModEntities.register(modEventBus);
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModCreativeModeTabs.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModMenus.register(modEventBus);
+        ModMobEffects.register(modEventBus);
+        ModPotions.register(modEventBus);
+
+        modEventBus.addListener(this::registerEntityAttributes);
+        modEventBus.addListener(this::registerSpawnPlacements);
+        modEventBus.addListener(this::registerPayloads);
+
+        NeoForge.EVENT_BUS.register(this);
+        modEventBus.addListener(this::addCreative);
+
+        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        LOGGER.info("WereWorld: Inicializando configuración y registros comunes.");
+    }
+
+    private void registerEntityAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
+        event.put(ModEntities.WEREWOLF.get(), com.wereworld.entity.WerewolfEntity.createAttributes().build());
+        event.put(ModEntities.ALPHA_WEREWOLF.get(), com.wereworld.entity.AlphaWerewolfEntity.createAlphaAttributes().build());
+        event.put(ModEntities.HUNTER.get(), com.wereworld.entity.HunterEntity.createAttributes().build());
+        event.put(ModEntities.NYXAR_BOSS.get(), com.wereworld.entity.NyxarBossEntity.createAttributes().build());
+    }
+
+    private void registerSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+        event.register(
+                ModEntities.WEREWOLF.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.ALPHA_WEREWOLF.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules,
+                net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+    }
+
+    private void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(
+                com.wereworld.network.SyncLycanthropyPayload.TYPE,
+                com.wereworld.network.SyncLycanthropyPayload.STREAM_CODEC,
+                com.wereworld.network.SyncLycanthropyPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncRedMoonPayload.TYPE,
+                com.wereworld.network.SyncRedMoonPayload.STREAM_CODEC,
+                com.wereworld.network.SyncRedMoonPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncRpgStatsPayload.TYPE,
+                com.wereworld.network.SyncRpgStatsPayload.STREAM_CODEC,
+                com.wereworld.network.SyncRpgStatsPayload::handle
+        );
+    }
+
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            event.accept(ModBlocks.CHARCOAL_BLOCK.get());
+            event.accept(ModBlocks.RAW_SILVER_BLOCK.get());
+            event.accept(ModBlocks.SILVER_BLOCK.get());
+            event.accept(ModBlocks.RAW_LEAD_BLOCK.get());
+            event.accept(ModBlocks.LEAD_BLOCK.get());
+            event.accept(ModBlocks.SULFUR_BLOCK.get());
+            event.accept(ModBlocks.STEEL_BLOCK.get());
+            event.accept(ModBlocks.STEEL_BARS.get());
+            event.accept(ModBlocks.STEEL_DOOR.get());
+            event.accept(ModBlocks.STEEL_TRAPDOOR.get());
+            event.accept(ModBlocks.DARK_PINE_PLANKS.get());
+            event.accept(ModBlocks.DARK_PINE_LOG.get());
+            event.accept(ModBlocks.STRIPPED_DARK_PINE_LOG.get());
+            event.accept(ModBlocks.DARK_PINE_WOOD.get());
+            event.accept(ModBlocks.STRIPPED_DARK_PINE_WOOD.get());
+            event.accept(ModBlocks.DARK_PINE_STAIRS.get());
+            event.accept(ModBlocks.DARK_PINE_SLAB.get());
+            event.accept(ModBlocks.DARK_PINE_FENCE.get());
+            event.accept(ModBlocks.DARK_PINE_FENCE_GATE.get());
+            event.accept(ModBlocks.DARK_PINE_DOOR.get());
+            event.accept(ModBlocks.DARK_PINE_TRAPDOOR.get());
+            event.accept(ModBlocks.DARK_PINE_PRESSURE_PLATE.get());
+            event.accept(ModBlocks.DARK_PINE_BUTTON.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(ModBlocks.SILVER_ORE.get());
+            event.accept(ModBlocks.DEEPSLATE_SILVER_ORE.get());
+            event.accept(ModBlocks.RAW_SILVER_BLOCK.get());
+            event.accept(ModBlocks.LEAD_ORE.get());
+            event.accept(ModBlocks.DEEPSLATE_LEAD_ORE.get());
+            event.accept(ModBlocks.RAW_LEAD_BLOCK.get());
+            event.accept(ModBlocks.SULFUR_ORE.get());
+            event.accept(ModItems.RICE_SEEDS.get());
+            event.accept(ModBlocks.DARK_PINE_LOG.get());
+            event.accept(ModBlocks.DARK_PINE_LEAVES.get());
+            event.accept(ModBlocks.DARK_PINE_SAPLING.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(ModBlocks.STEEL_BARS.get());
+            event.accept(ModBlocks.STEEL_DOOR.get());
+            event.accept(ModBlocks.STEEL_TRAPDOOR.get());
+            event.accept(ModBlocks.STEEL_LANTERN.get());
+            event.accept(ModBlocks.FOOD_PROCESSING_TABLE.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+            event.accept(ModBlocks.STEEL_DOOR.get());
+            event.accept(ModBlocks.STEEL_TRAPDOOR.get());
+            event.accept(ModBlocks.STEEL_PRESSURE_PLATE.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(ModItems.RAW_SILVER.get());
+            event.accept(ModItems.SILVER_INGOT.get());
+            event.accept(ModItems.SILVER_NUGGET.get());
+            event.accept(ModItems.RAW_LEAD.get());
+            event.accept(ModItems.LEAD_INGOT.get());
+            event.accept(ModItems.LEAD_NUGGET.get());
+            event.accept(ModItems.SULFUR_DUST.get());
+            event.accept(ModItems.STEEL_INGOT.get());
+            event.accept(ModItems.STEEL_NUGGET.get());
+            event.accept(ModItems.HARVESTED_RICE.get());
+            event.accept(ModItems.RICE.get());
+        }
+    }
+
+    @SubscribeEvent
+    public void onServerStarting(ServerStartingEvent event) {
+        LOGGER.info("WereWorld: Servidor iniciando.");
+    }
+
+    @SubscribeEvent
+    public void registerCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        com.wereworld.command.ModCommands.register(event.getDispatcher());
+    }
+}

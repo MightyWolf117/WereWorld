@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "wereworld:block/bread_oven_top",
+    "front": "wereworld:block/bread_oven_front_on",
+    "side": "wereworld:block/bread_oven_side",
+    "bottom": "wereworld:block/bread_oven_bottom"
+  }
+}

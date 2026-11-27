@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "wereworld:block/dark_pine_pressure_plate"
+    },
+    "powered=true": {
+      "model": "wereworld:block/dark_pine_pressure_plate_down"
+    }
+  }
+}

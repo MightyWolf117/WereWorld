@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:pure_liquor_bottle",
+    "#wereworld:fruits"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:fruit_liquor_bottle"
+  }
+}

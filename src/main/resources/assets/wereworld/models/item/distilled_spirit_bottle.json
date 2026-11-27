@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wereworld:item/distilled_spirit_bottle"
+  }
+}

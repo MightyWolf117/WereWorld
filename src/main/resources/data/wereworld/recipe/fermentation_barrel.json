@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:barrel",
+    "S": "wereworld:steel_ingot",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "SWS",
+    "WBW",
+    "SWS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:fermentation_barrel"
+  }
+}

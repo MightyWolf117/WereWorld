@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [
+    "wereworld:wolfite_upgrade_smithing_template",
+    "minecraft:netherite_upgrade_smithing_template"
+  ],
+  "base": "wereworld:wolfite_leggings",
+  "addition": "wereworld:true_wolfite_ingot",
+  "result": {
+    "count": 1,
+    "id": "wereworld:true_wolfite_leggings"
+  }
+}

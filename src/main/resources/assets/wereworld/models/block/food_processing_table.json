@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "wereworld:block/food_processing_table_top",
+    "front": "wereworld:block/food_processing_table_front",
+    "side": "wereworld:block/food_processing_table_side",
+    "bottom": "wereworld:block/food_processing_table_bottom"
+  }
+}

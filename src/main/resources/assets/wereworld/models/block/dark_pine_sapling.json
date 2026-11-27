@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "wereworld:block/dark_pine_sapling"
+  }
+}

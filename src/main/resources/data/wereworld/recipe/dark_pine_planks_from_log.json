@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "ingredients": [
+    "wereworld:dark_pine_log"
+  ],
+  "result": {
+    "count": 4,
+    "id": "wereworld:dark_pine_planks"
+  },
+  "category": "building"
+}

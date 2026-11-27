@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "wereworld:block/extraction_table_base",
+    "base": "wereworld:block/extraction_table_base",
+    "stand": "wereworld:block/extraction_table_stand",
+    "top": "wereworld:block/extraction_table_top"
+  },
+  "elements": [
+    {
+      "name": "base_plate",
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "down":  { "texture": "#base", "cullface": "down" },
+        "up":    { "texture": "#base" },
+        "north": { "texture": "#base" },
+        "south": { "texture": "#base" },
+        "west":  { "texture": "#base" },
+        "east":  { "texture": "#base" }
+      }
+    },
+    {
+      "name": "central_pillar",
+      "from": [7, 2, 7],
+      "to": [9, 14, 9],
+      "faces": {
+        "up":    { "texture": "#stand" },
+        "north": { "texture": "#stand" },
+        "south": { "texture": "#stand" },
+        "west":  { "texture": "#stand" },
+        "east":  { "texture": "#stand" }
+      }
+    },
+    {
+      "name": "left_cradle",
+      "from": [3, 2, 3],
+      "to": [7, 4, 7],
+      "faces": {
+        "up":    { "texture": "#stand" },
+        "north": { "texture": "#stand" },
+        "south": { "texture": "#stand" },
+        "west":  { "texture": "#stand" },
+        "east":  { "texture": "#stand" }
+      }
+    },
+    {
+      "name": "right_cradle",
+      "from": [9, 2, 3],
+      "to": [13, 4, 7],
+      "faces": {
+        "up":    { "texture": "#stand" },
+        "north": { "texture": "#stand" },
+        "south": { "texture": "#stand" },
+        "west":  { "texture": "#stand" },
+        "east":  { "texture": "#stand" }
+      }
+    },
+    {
+      "name": "back_cradle",
+      "from": [6, 2, 9],
+      "to": [10, 4, 13],
+      "faces": {
+        "up":    { "texture": "#stand" },
+        "north": { "texture": "#stand" },
+        "south": { "texture": "#stand" },
+        "west":  { "texture": "#stand" },
+        "east":  { "texture": "#stand" }
+      }
+    },
+    {
+      "name": "mystic_alembic",
+      "from": [5, 10, 5],
+      "to": [11, 15, 11],
+      "faces": {
+        "down":  { "texture": "#top" },
+        "up":    { "texture": "#top" },
+        "north": { "texture": "#top" },
+        "south": { "texture": "#top" },
+        "west":  { "texture": "#top" },
+        "east":  { "texture": "#top" }
+      }
+    }
+  ]
+}

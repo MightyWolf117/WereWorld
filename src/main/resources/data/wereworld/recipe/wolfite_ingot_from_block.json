@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:wolfite_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "wereworld:wolfite_ingot"
+  }
+}

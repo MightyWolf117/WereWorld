@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:distilled_spirit_bottle",
+    "minecraft:ice"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:antiseptic_alcohol"
+  }
+}

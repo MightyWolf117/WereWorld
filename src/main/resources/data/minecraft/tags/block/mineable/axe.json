@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:dark_pine_planks",
+    "wereworld:dark_pine_log",
+    "wereworld:stripped_dark_pine_log",
+    "wereworld:dark_pine_wood",
+    "wereworld:stripped_dark_pine_wood",
+    "wereworld:dark_pine_stairs",
+    "wereworld:dark_pine_slab",
+    "wereworld:dark_pine_fence",
+    "wereworld:dark_pine_fence_gate",
+    "wereworld:dark_pine_door",
+    "wereworld:dark_pine_trapdoor",
+    "wereworld:dark_pine_pressure_plate",
+    "wereworld:dark_pine_button"
+  ]
+}

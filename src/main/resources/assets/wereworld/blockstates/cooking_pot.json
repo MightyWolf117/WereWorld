@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north,cooking=false,support=false": { "model": "wereworld:block/cooking_pot" },
+    "facing=east,cooking=false,support=false":  { "model": "wereworld:block/cooking_pot", "y": 90 },
+    "facing=south,cooking=false,support=false": { "model": "wereworld:block/cooking_pot", "y": 180 },
+    "facing=west,cooking=false,support=false":  { "model": "wereworld:block/cooking_pot", "y": 270 },
+
+    "facing=north,cooking=true,support=false":  { "model": "wereworld:block/cooking_pot_cooking" },
+    "facing=east,cooking=true,support=false":   { "model": "wereworld:block/cooking_pot_cooking", "y": 90 },
+    "facing=south,cooking=true,support=false":  { "model": "wereworld:block/cooking_pot_cooking", "y": 180 },
+    "facing=west,cooking=true,support=false":   { "model": "wereworld:block/cooking_pot_cooking", "y": 270 },
+
+    "facing=north,cooking=false,support=true":  { "model": "wereworld:block/cooking_pot_supported" },
+    "facing=east,cooking=false,support=true":   { "model": "wereworld:block/cooking_pot_supported", "y": 90 },
+    "facing=south,cooking=false,support=true":  { "model": "wereworld:block/cooking_pot_supported", "y": 180 },
+    "facing=west,cooking=false,support=true":   { "model": "wereworld:block/cooking_pot_supported", "y": 270 },
+
+    "facing=north,cooking=true,support=true":   { "model": "wereworld:block/cooking_pot_supported_cooking" },
+    "facing=east,cooking=true,support=true":    { "model": "wereworld:block/cooking_pot_supported_cooking", "y": 90 },
+    "facing=south,cooking=true,support=true":   { "model": "wereworld:block/cooking_pot_supported_cooking", "y": 180 },
+    "facing=west,cooking=true,support=true":    { "model": "wereworld:block/cooking_pot_supported_cooking", "y": 270 }
+  }
+}

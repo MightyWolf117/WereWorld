@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:galena_ingot",
+    "wereworld:werewolf_blood_vial"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:wolfite_ingot"
+  }
+}

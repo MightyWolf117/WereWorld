@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "stage=empty": {
+      "model": "wereworld:block/large_glass_jar_empty"
+    },
+    "stage=water": {
+      "model": "wereworld:block/large_glass_jar_water"
+    },
+    "stage=culture": {
+      "model": "wereworld:block/large_glass_jar_culture"
+    },
+    "stage=ready": {
+      "model": "wereworld:block/large_glass_jar_ready"
+    }
+  }
+}

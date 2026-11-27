@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "facing=north,working=false": { "model": "wereworld:block/beverage_barrel" },
+    "facing=east,working=false":  { "model": "wereworld:block/beverage_barrel", "y": 90 },
+    "facing=south,working=false": { "model": "wereworld:block/beverage_barrel", "y": 180 },
+    "facing=west,working=false":  { "model": "wereworld:block/beverage_barrel", "y": 270 },
+
+    "facing=north,working=true":  { "model": "wereworld:block/beverage_barrel_working" },
+    "facing=east,working=true":   { "model": "wereworld:block/beverage_barrel_working", "y": 90 },
+    "facing=south,working=true":  { "model": "wereworld:block/beverage_barrel_working", "y": 180 },
+    "facing=west,working=true":   { "model": "wereworld:block/beverage_barrel_working", "y": 270 }
+  }
+}

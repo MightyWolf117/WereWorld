@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "wereworld:block/food_processing_table" },
+    "facing=east": { "model": "wereworld:block/food_processing_table", "y": 90 },
+    "facing=south": { "model": "wereworld:block/food_processing_table", "y": 180 },
+    "facing=west": { "model": "wereworld:block/food_processing_table", "y": 270 }
+  }
+}

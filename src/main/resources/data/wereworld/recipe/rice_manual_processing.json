@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:harvested_rice",
+    "#wereworld:processing_hoes"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wereworld:rice"
+  }
+}

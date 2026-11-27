@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:raw_silver_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "wereworld:raw_silver"
+  }
+}

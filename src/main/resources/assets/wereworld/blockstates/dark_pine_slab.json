@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "wereworld:block/dark_pine_slab"
+    },
+    "type=top": {
+      "model": "wereworld:block/dark_pine_slab_top"
+    },
+    "type=double": {
+      "model": "wereworld:block/dark_pine_planks"
+    }
+  }
+}

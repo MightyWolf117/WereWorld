@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "wereworld:block/stripped_dark_pine_wood"
+    },
+    "axis=z": {
+      "model": "wereworld:block/stripped_dark_pine_wood",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "wereworld:block/stripped_dark_pine_wood",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

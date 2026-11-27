@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [
+    "minecraft:netherite_upgrade_smithing_template",
+    "wereworld:wolfite_upgrade_smithing_template"
+  ],
+  "base": "wereworld:diamond_belt",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "count": 1,
+    "id": "wereworld:netherite_belt"
+  }
+}

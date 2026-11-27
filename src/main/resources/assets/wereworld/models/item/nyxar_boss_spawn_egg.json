@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wereworld:item/nyxar_boss_spawn_egg"
+  }
+}

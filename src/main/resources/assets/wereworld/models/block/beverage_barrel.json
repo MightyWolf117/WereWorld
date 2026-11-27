@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "wereworld:block/beverage_barrel_front",
+    "down": "wereworld:block/beverage_barrel_bottom",
+    "up": "wereworld:block/beverage_barrel_top",
+    "north": "wereworld:block/beverage_barrel_front",
+    "south": "wereworld:block/beverage_barrel_side",
+    "west": "wereworld:block/beverage_barrel_side",
+    "east": "wereworld:block/beverage_barrel_side"
+  }
+}

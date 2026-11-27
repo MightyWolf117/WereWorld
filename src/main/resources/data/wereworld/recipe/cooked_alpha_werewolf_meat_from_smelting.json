@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredient": "wereworld:alpha_werewolf_meat",
+  "result": {
+    "count": 1,
+    "id": "wereworld:cooked_alpha_werewolf_meat"
+  }
+}
