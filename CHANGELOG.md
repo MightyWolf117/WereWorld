@@ -4,6 +4,19 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+## [1.3.3] - 2026-11-26
+
+### Corrección de Fauna Silvestre y Compatibilidad con Farmer's Delight
+- **Corrección de crash en `WildlifeSpawnHandler.java`**:
+  - Solucionado el `NullPointerException` en `Ticking player` al entrar en biomas sin fauna pasiva definida: reemplazado `getMobsInCategory(MobCategory.CREATURE)` por `getMobsToSpawn(MobCategory.CREATURE)` con validaciones nulas/vacías y comprobación de altura válida.
+- **Compatibilidad con Farmer's Delight y Tags Comunes (`c:` / `farmersdelight:`)**:
+  - Añadidos tags de ítems (`replace: false`) para integración directa con recetas de Farmer's Delight y mods de cocina:
+    - `c:foods/cooked_egg`, `c:foods/egg` (`fried_egg`)
+    - `c:foods/bread` (`artisan_bread`, `satiating_bread`, `dense_bread_roll`, `milk_bread_roll`, `sweet_bread_roll`, `tasty_bread_roll`)
+    - `c:foods/chocolate` (`chocolate`), `c:foods/rice` (`rice`), `c:flours/wheat` & `c:flours` (`wheat_flour`), `c:seeds` (`rice_seeds`), `c:crops` (`harvested_rice`, `rice`)
+    - `farmersdelight:wolf_prey` y `farmersdelight:cabbage_roll_ingredients` (carnes de licántropo/alfa y arroz)
+  - Ampliado [`AnimalFoodValidator.java`](src/main/java/com/wereworld/lycanthropy/AnimalFoodValidator.java) con los tags `c:foods/*` específicos de Farmer's Delight (`raw_bacon`, `cooked_bacon`, `raw_mutton`, `cooked_mutton`, `raw_chicken`, `cooked_chicken`, `raw_pork`, `cooked_pork`, `cooked_egg`, `raw_cod`, `cooked_cod`, `raw_salmon`, `cooked_salmon`, `farmersdelight:wolf_prey`) y tokens (`patty`, `minced`, `chops`, `meatball`, `meatballs`, `cutlet`, `cuts`).
+
 ## [1.3.2] - 2026-11-26
 
 ### Parche de Equilibrio de Plata y Fauna Silvestre (`WerewolfEntity.java`, `ModToolMaterials.java`, `ModArmorMaterials.java`, `SpecialGearHandler.java`, `SilverPoisonEffect.java`, `Config.java`, `WildlifeSpawnHandler.java`)
@@ -16,7 +29,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Veneno de Plata (`SilverPoisonEffect.java`)**:
   - Aumentado el daño periódico contra licántropos y no-muertos a **`5.0 HP/s` (`2.5` corazones/s)** en Nivel 1 (`7.0 HP/s` en Nivel 2 y `10.0 HP/s` en Nivel 3).
 - **Aumento de Fauna Silvestre Configurable (`Config.java`, `WildlifeSpawnHandler.java`)**:
-  - Añadida generación adicional de animales pasivos nativos del bioma alrededor del jugador para compensar la depredación de licántropos salvajes.
+  - Añadida generación adicional de animales pasivos nativos del bioma alrededor del jugador para compensar la depredación de licántropos salvajes (usando `getMobsToSpawn(MobCategory.CREATURE)` con validación nula para biomas sin fauna pasiva).
   - Nuevas opciones en `wereworld-common.toml` (`[wildlife]`): `wildlifeBoostEnabled` (`true`), `wildlifeDensityMultiplier` (`1.5`, rango `0.0 - 5.0`), `wildlifeMaxPerArea` (`16`, rango `4 - 64`) y `wildlifeSpawnRadius` (`48`, rango `16 - 96`).
 - **Carne de Licántropo (Drop, Versión Cocinada y Equivalencia en Platos Compuestos)**:
   - **Drop natural (`WerewolfEntity.java`)**: los licántropos normales ahora sueltan `werewolf_meat` (`1-2` unidades), mientras los Alfa mantienen su drop exclusivo de `alpha_werewolf_meat`.

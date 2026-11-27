@@ -61,7 +61,24 @@ public class AnimalFoodValidator {
             TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/dairy")),
             TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cheese")),
             TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/butter")),
-            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/honey"))
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/honey")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_beef")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_beef")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/beef")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_pork")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_pork")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_chicken")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_chicken")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_mutton")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_mutton")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_bacon")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_bacon")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_egg")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_cod")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_cod")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/raw_salmon")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:foods/cooked_salmon")),
+            TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("farmersdelight:wolf_prey"))
     );
 
     private static final Set<String> ANIMAL_TOKENS = Set.of(
@@ -72,8 +89,9 @@ public class AnimalFoodValidator {
             "squid", "calamari", "octopus", "oyster", "clam", "mussel",
             "egg", "milk", "cheese", "butter", "cream", "yogurt", "honey",
             "honey_bottle", "lard", "tallow", "broth", "gelatin", "roe",
-            "caviar", "frog_leg", "turtle", "bone_marrow", "carne", "pollo",
-            "res", "cerdo", "pescado", "huevo", "leche", "queso", "miel"
+            "caviar", "frog_leg", "turtle", "bone_marrow", "patty", "minced",
+            "chops", "meatball", "meatballs", "cutlet", "cuts",
+            "carne", "pollo", "res", "cerdo", "pescado", "huevo", "leche", "queso", "miel"
     );
 
     private static final java.util.concurrent.ExecutorService INDEX_EXECUTOR =

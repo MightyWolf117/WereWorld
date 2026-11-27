@@ -92,15 +92,22 @@ public class WildlifeSpawnHandler {
         int centerZ = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
         BlockPos centerPos = new BlockPos(centerX, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ), centerZ);
 
-        if (!level.isLoaded(centerPos)) {
+        if (!level.isLoaded(centerPos) || centerPos.getY() <= level.getMinY()) {
             return 0;
         }
 
-        Optional<MobSpawnSettings.SpawnerData> optSpawner = level.environmentAttributes()
-                .getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, centerPos)
-                .getMobsInCategory(MobCategory.CREATURE)
-                .getRandom(random);
+        MobSpawnSettings mobSpawns = level.environmentAttributes()
+                .getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, centerPos);
+        if (mobSpawns == null) {
+            return 0;
+        }
 
+        var creatureList = mobSpawns.getMobsToSpawn(MobCategory.CREATURE);
+        if (creatureList == null || creatureList.isEmpty()) {
+            return 0;
+        }
+
+        Optional<MobSpawnSettings.SpawnerData> optSpawner = creatureList.getRandom(random);
         if (optSpawner.isEmpty()) {
             return 0;
         }
