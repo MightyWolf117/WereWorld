@@ -42,3 +42,5 @@ El archivo JAR generado se ubicará en `build/libs/wereworld-1.3.jar`.
    - Comandos: `/wereworld menu`, `/wereworld form`, `/wereworld karma`, `/wereworld transform`.
 
 Para más información técnica y registro de versiones, consulta el [CHANGELOG.md](CHANGELOG.md).
+
+Descargalo Oficialmente en CurseForge: https://www.curseforge.com/minecraft/mc-mods/wereworld
