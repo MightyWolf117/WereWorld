@@ -4,6 +4,12 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+## [1.5.1] - 2026-11-30
+
+### Corrección de Recetas de Compatibilidad con Farmer's Delight (26.3)
+- **Formato de Ingredientes en `data/wereworld/recipe/compat/fd_*.json`**:
+  - Actualizadas las 7 recetas condicionales (`farmersdelight:cooking` y `farmersdelight:cutting`) al formato de `Ingredient` de Minecraft `26.3` (cadenas directas `"wereworld:..."` y tags `"#c:..."`) para evitar errores de `RegistryDataLoader` al cargar con Farmer's Delight instalado.
+
 ## [1.5] - 2026-11-30
 
 ### Integración Opcional Total con Farmer's Delight, Cuchillos y Renovación de Cocina
