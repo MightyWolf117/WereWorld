@@ -65,7 +65,10 @@ public class FoodProcessingTableBlockEntity extends BlockEntity implements Conta
         if (input.isEmpty()) {
             return null;
         }
-        if (input.is(ModItems.HARVESTED_RICE.get())) {
+        var fdRicePanicle = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.Identifier.parse("c:crops/rice"));
+        if (input.is(ModItems.HARVESTED_RICE.get()) || input.is(fdRicePanicle)) {
             return new ItemStack(ModItems.RICE.get(), 3);
         }
         if (input.is(ModItems.ROASTED_COCOA_BEANS.get())) {

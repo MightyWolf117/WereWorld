@@ -4,6 +4,7 @@ import com.wereworld.WereWorld;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.alchemy.Potion;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -63,6 +64,23 @@ public class ModPotions {
     // Nivel Rápido (Pruebas directas de desarrollo): 10 segundos = 200 ticks hacia la transformación inmediata
     public static final DeferredHolder<Potion, Potion> QUICK_LYCANTHROPY_INFECTION = POTIONS.register("quick_lycanthropy_infection",
             () -> new Potion("quick_lycanthropy_infection", new MobEffectInstance(ModMobEffects.LYCANTHROPY_INFECTION, 200, 0)));
+
+    // Prisa Minera (Miel + Stack de Azúcar en Mesa de Extracción)
+    // Paso intermedio: Infusión Azucarada (64 Azúcar + Botella de Agua)
+    public static final DeferredHolder<Potion, Potion> SUGAR_INFUSION = POTIONS.register("sugar_infusion",
+            () -> new Potion("sugar_infusion"));
+
+    // Nivel 5 (amplificador 4) durante 5:00 min = 6000 ticks
+    public static final DeferredHolder<Potion, Potion> MINING_HASTE = POTIONS.register("mining_haste",
+            () -> new Potion("mining_haste", new MobEffectInstance(MobEffects.HASTE, 6000, 4)));
+
+    // Extendida (Redstone, único modificador): +3:00 min = 8:00 min = 9600 ticks, Nivel 5
+    public static final DeferredHolder<Potion, Potion> LONG_MINING_HASTE = POTIONS.register("long_mining_haste",
+            () -> new Potion("mining_haste", new MobEffectInstance(MobEffects.HASTE, 9600, 4)));
+
+    // Potenciada (Glowstone, único modificador): 3:50 min = 4600 ticks, Nivel 8 (amplificador 7)
+    public static final DeferredHolder<Potion, Potion> STRONG_MINING_HASTE = POTIONS.register("strong_mining_haste",
+            () -> new Potion("mining_haste", new MobEffectInstance(MobEffects.HASTE, 4600, 7)));
 
     public static void register(IEventBus eventBus) {
         POTIONS.register(eventBus);

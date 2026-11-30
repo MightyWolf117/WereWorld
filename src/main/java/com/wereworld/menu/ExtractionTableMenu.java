@@ -134,7 +134,12 @@ public class ExtractionTableMenu extends AbstractContainerMenu {
     }
 
     private static boolean isPotionOrBottle(ItemStack stack) {
-        return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION) || stack.is(Items.GLASS_BOTTLE);
+        return stack.is(Items.POTION)
+                || stack.is(Items.SPLASH_POTION)
+                || stack.is(Items.LINGERING_POTION)
+                || stack.is(Items.GLASS_BOTTLE)
+                || stack.is(Items.HONEY_BLOCK)
+                || stack.is(Items.SUGAR);
     }
 
     static class PotionSlot extends Slot {
@@ -148,8 +153,8 @@ public class ExtractionTableMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public int getMaxStackSize() {
-            return 1;
+        public int getMaxStackSize(ItemStack stack) {
+            return (stack.is(Items.SUGAR) || stack.is(Items.HONEY_BLOCK)) ? 64 : 1;
         }
     }
 }

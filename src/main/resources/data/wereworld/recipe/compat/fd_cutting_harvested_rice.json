@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "wereworld:harvested_rice"
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knife"
+  },
+  "result": [
+    {
+      "item": {
+        "id": "wereworld:rice",
+        "count": 3
+      }
+    },
+    {
+      "item": {
+        "id": "wereworld:rice_seeds",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "farmersdelight:straw",
+        "count": 1
+      }
+    }
+  ],
+  "sound": {
+    "sound_id": "minecraft:block.grass.break"
+  }
+}

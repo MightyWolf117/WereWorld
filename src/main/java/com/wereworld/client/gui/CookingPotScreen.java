@@ -23,12 +23,12 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Fondo de panel estilo Minecraft con marco biselado
+        // Fondo de panel estilo cocina rústica cálida
         drawPanel(g, x, y, this.imageWidth, this.imageHeight);
 
-        // Panel superior de estación (oscuro cálido de cocina)
-        g.fill(x + 7, y + 17, x + 213, y + 79, 0xFF2B2420);
-        drawBorder(g, x + 7, y + 17, 206, 62, 0xFF14100E, 0xFF5A4E46);
+        // Panel superior de estación (madera/cobre cálido)
+        g.fill(x + 7, y + 17, x + 213, y + 79, 0xFF4A382C);
+        drawBorder(g, x + 7, y + 17, 206, 62, 0xFF2B1F18, 0xFF8C6E58);
 
         // Ranuras de los 5 slots de la Olla
         drawSlotBox(g, x + 23, y + 43);  // Agua
@@ -85,11 +85,11 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
     }
 
     static void drawPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFFC6C6C6);
-        g.fill(x, y, x + w, y + 2, 0xFFFFFFFF);
-        g.fill(x, y, x + 2, y + h, 0xFFFFFFFF);
-        g.fill(x, y + h - 2, x + w, y + h, 0xFF555555);
-        g.fill(x + w - 2, y, x + w, y + h, 0xFF555555);
+        g.fill(x, y, x + w, y + h, 0xFFD8C2A2);
+        g.fill(x, y, x + w, y + 2, 0xFFF2E2CA);
+        g.fill(x, y, x + 2, y + h, 0xFFF2E2CA);
+        g.fill(x, y + h - 2, x + w, y + h, 0xFF84684C);
+        g.fill(x + w - 2, y, x + w, y + h, 0xFF84684C);
     }
 
     static void drawBorder(GuiGraphicsExtractor g, int x, int y, int w, int h, int topLeft, int bottomRight) {

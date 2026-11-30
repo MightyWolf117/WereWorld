@@ -523,5 +523,16 @@
   "gui.wereworld.codex_title": "Bestiario y Recetario WereWorld",
   "gui.wereworld.codex.tab_bestiary": "Bestiario",
   "gui.wereworld.codex.tab_skills": "Habilidades",
-  "gui.wereworld.codex.tab_recipes": "Recetario"
+  "gui.wereworld.codex.tab_recipes": "Recetario",
+  "item.minecraft.potion.effect.mining_haste": "Poción de Prisa Minera",
+  "item.minecraft.splash_potion.effect.mining_haste": "Poción Arrojadiza de Prisa Minera",
+  "item.minecraft.lingering_potion.effect.mining_haste": "Poción Persistente de Prisa Minera",
+  "item.minecraft.potion.effect.sugar_infusion": "Infusión Azucarada",
+  "gui.wereworld.codex.tab_wiki": "Wiki Pasivas",
+  "item.wereworld.silver_knife": "Cuchillo de Plata",
+  "item.wereworld.steel_knife": "Cuchillo de Acero",
+  "item.wereworld.galena_knife": "Cuchillo de Galena",
+  "item.wereworld.wolfite_knife": "Cuchillo de Wolfita",
+  "item.wereworld.true_wolfite_knife": "Cuchillo de Wolfita Verdadera",
+  "message.wereworld.hunter_outpost_created": "§a[WereWorld] §fCoto de Cazadores activado (radio 20 bloques, hasta 6 cazadores)."
 }

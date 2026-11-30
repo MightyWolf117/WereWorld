@@ -560,5 +560,16 @@
   "gui.wereworld.journal.note.hostile_1": "§c• Hostile Entity: §fApplies RPG Piercing based on difficulty.",
   "gui.wereworld.journal.note.hostile_2": "§7• Subject to probability crits & Red Moon scaling (2x spawns).",
   "gui.wereworld.journal.note.passive_1": "§a• Passive / Neutral Entity: §fFood or resource source.",
-  "gui.wereworld.journal.note.passive_2": "§7• Not initially aggressive toward the player."
+  "gui.wereworld.journal.note.passive_2": "§7• Not initially aggressive toward the player.",
+  "item.minecraft.potion.effect.mining_haste": "Potion of Mining Haste",
+  "item.minecraft.splash_potion.effect.mining_haste": "Splash Potion of Mining Haste",
+  "item.minecraft.lingering_potion.effect.mining_haste": "Lingering Potion of Mining Haste",
+  "item.minecraft.potion.effect.sugar_infusion": "Sugary Infusion",
+  "gui.wereworld.codex.tab_wiki": "Passives Wiki",
+  "item.wereworld.silver_knife": "Silver Knife",
+  "item.wereworld.steel_knife": "Steel Knife",
+  "item.wereworld.galena_knife": "Galena Knife",
+  "item.wereworld.wolfite_knife": "Wolfite Knife",
+  "item.wereworld.true_wolfite_knife": "True Wolfite Knife",
+  "message.wereworld.hunter_outpost_created": "§a[WereWorld] §fHunter Outpost activated (20-block radius, up to 6 hunters)."
 }

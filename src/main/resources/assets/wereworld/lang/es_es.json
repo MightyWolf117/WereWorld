@@ -560,5 +560,16 @@
   "gui.wereworld.journal.note.hostile_1": "§c• Entidad Hostil: §fAplica Perforación RPG según dificultad.",
   "gui.wereworld.journal.note.hostile_2": "§7• Sujeto a críticos probabilísticos y escalado de Luna Roja (x2 spawns).",
   "gui.wereworld.journal.note.passive_1": "§a• Entidad Pacífica / Neutral: §fFuente de alimento o recurso.",
-  "gui.wereworld.journal.note.passive_2": "§7• Sin agresividad inicial hacia el jugador."
+  "gui.wereworld.journal.note.passive_2": "§7• Sin agresividad inicial hacia el jugador.",
+  "item.minecraft.potion.effect.mining_haste": "Poción de Prisa Minera",
+  "item.minecraft.splash_potion.effect.mining_haste": "Poción Arrojadiza de Prisa Minera",
+  "item.minecraft.lingering_potion.effect.mining_haste": "Poción Persistente de Prisa Minera",
+  "item.minecraft.potion.effect.sugar_infusion": "Infusión Azucarada",
+  "gui.wereworld.codex.tab_wiki": "Wiki Pasivas",
+  "item.wereworld.silver_knife": "Cuchillo de Plata",
+  "item.wereworld.steel_knife": "Cuchillo de Acero",
+  "item.wereworld.galena_knife": "Cuchillo de Galena",
+  "item.wereworld.wolfite_knife": "Cuchillo de Wolfita",
+  "item.wereworld.true_wolfite_knife": "Cuchillo de Wolfita Verdadera",
+  "message.wereworld.hunter_outpost_created": "§a[WereWorld] §fCoto de Cazadores activado (radio 20 bloques, hasta 6 cazadores)."
 }

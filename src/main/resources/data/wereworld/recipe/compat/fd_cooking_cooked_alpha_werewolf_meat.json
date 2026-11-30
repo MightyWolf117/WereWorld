@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "farmersdelight:cooking",
+  "cookingtime": 250,
+  "experience": 2.0,
+  "ingredients": [
+    {
+      "item": "wereworld:alpha_werewolf_meat"
+    }
+  ],
+  "result": {
+    "id": "wereworld:cooked_alpha_werewolf_meat",
+    "count": 1
+  }
+}

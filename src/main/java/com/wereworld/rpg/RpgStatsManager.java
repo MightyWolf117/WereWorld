@@ -300,6 +300,10 @@ public class RpgStatsManager {
                 foodData.setFoodLevel(foodData.getFoodLevel() - 2);
                 sp.heal(1.0F);
             }
+            // Compatibilidad opcional Farmer's Delight: Comfort aporta +0.5 HP extra cada 20 ticks
+            if (sp.tickCount % 20 == 0 && com.wereworld.compat.FarmersDelightCompat.hasComfort(sp)) {
+                sp.heal(0.5F);
+            }
         }
     }
 

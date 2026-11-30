@@ -40,6 +40,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.SILVER_PICKAXE.get());
                         output.accept(ModItems.SILVER_AXE.get());
                         output.accept(ModItems.SILVER_HOE.get());
+                        output.accept(ModItems.SILVER_KNIFE.get());
                         output.accept(ModItems.SILVER_HELMET.get());
                         output.accept(ModItems.SILVER_CHESTPLATE.get());
                         output.accept(ModItems.SILVER_LEGGINGS.get());
@@ -75,6 +76,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.STEEL_PICKAXE.get());
                         output.accept(ModItems.STEEL_AXE.get());
                         output.accept(ModItems.STEEL_HOE.get());
+                        output.accept(ModItems.STEEL_KNIFE.get());
                         output.accept(ModItems.STEEL_HELMET.get());
                         output.accept(ModItems.STEEL_CHESTPLATE.get());
                         output.accept(ModItems.STEEL_LEGGINGS.get());
@@ -88,6 +90,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.GALENA_PICKAXE.get());
                         output.accept(ModItems.GALENA_AXE.get());
                         output.accept(ModItems.GALENA_HOE.get());
+                        output.accept(ModItems.GALENA_KNIFE.get());
 
                         // Familia de la Wolfita (Metal Mítico)
                         output.accept(ModBlocks.WOLFITE_BLOCK.get());
@@ -99,6 +102,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.WOLFITE_PICKAXE.get());
                         output.accept(ModItems.WOLFITE_AXE.get());
                         output.accept(ModItems.WOLFITE_HOE.get());
+                        output.accept(ModItems.WOLFITE_KNIFE.get());
                         output.accept(ModItems.WOLFITE_HELMET.get());
                         output.accept(ModItems.WOLFITE_CHESTPLATE.get());
                         output.accept(ModItems.WOLFITE_LEGGINGS.get());
@@ -113,6 +117,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.TRUE_WOLFITE_PICKAXE.get());
                         output.accept(ModItems.TRUE_WOLFITE_AXE.get());
                         output.accept(ModItems.TRUE_WOLFITE_HOE.get());
+                        output.accept(ModItems.TRUE_WOLFITE_KNIFE.get());
                         output.accept(ModItems.TRUE_WOLFITE_HELMET.get());
                         output.accept(ModItems.TRUE_WOLFITE_CHESTPLATE.get());
                         output.accept(ModItems.TRUE_WOLFITE_LEGGINGS.get());

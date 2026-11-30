@@ -134,6 +134,7 @@ public class WereWorldStructureGenerator {
      * Genera la Cabaña de Cazadores con equipamiento, cofre de suministros y 2 Cazadores.
      */
     public static void generateHunterCabin(ServerLevel level, BlockPos origin) {
+        com.wereworld.event.HunterSpawnHandler.registerCabin(level, origin);
         BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
         BlockState log = ModBlocks.DARK_PINE_LOG.get().defaultBlockState();
         BlockState planks = ModBlocks.DARK_PINE_PLANKS.get().defaultBlockState();

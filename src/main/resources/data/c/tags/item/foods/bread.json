@@ -3,9 +3,9 @@
   "values": [
     "wereworld:artisan_bread",
     "wereworld:satiating_bread",
-    "wereworld:dense_bread_roll",
     "wereworld:milk_bread_roll",
     "wereworld:sweet_bread_roll",
-    "wereworld:tasty_bread_roll"
+    "wereworld:tasty_bread_roll",
+    "wereworld:dense_bread_roll"
   ]
 }

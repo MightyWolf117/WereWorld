@@ -17,10 +17,10 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class WereWorldCodexScreen extends Screen {
 
-    private int currentTab = 0; // 0=Bestiario, 1=Habilidades, 2=Recetario
+    private int currentTab = 0; // 0=Bestiario, 1=Habilidades, 2=Recetario, 3=Wiki Pasivas
     private int currentPage = 0;
 
-    private final Button[] tabButtons = new Button[3];
+    private final Button[] tabButtons = new Button[4];
     private Button prevButton;
     private Button nextButton;
 
@@ -47,11 +47,12 @@ public class WereWorldCodexScreen extends Screen {
         String[] tabKeys = {
                 "gui.wereworld.codex.tab_bestiary",
                 "gui.wereworld.codex.tab_skills",
-                "gui.wereworld.codex.tab_recipes"
+                "gui.wereworld.codex.tab_recipes",
+                "gui.wereworld.codex.tab_wiki"
         };
         int tabGap = 4;
-        int tabW = (w - 20 - tabGap * 2) / 3;
-        for (int i = 0; i < 3; i++) {
+        int tabW = (w - 20 - tabGap * 3) / 4;
+        for (int i = 0; i < 4; i++) {
             final int idx = i;
             this.tabButtons[i] = this.addRenderableWidget(
                     Button.builder(Component.translatable(tabKeys[i]), b -> {
@@ -84,7 +85,7 @@ public class WereWorldCodexScreen extends Screen {
     }
 
     private void refreshNav() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             this.tabButtons[i].active = (i != this.currentTab);
         }
         int max = getPagesForTab(this.currentTab).size() - 1;
@@ -141,9 +142,62 @@ public class WereWorldCodexScreen extends Screen {
         return switch (tab) {
             case 0 -> es ? BESTIARY_ES : BESTIARY_EN;
             case 1 -> es ? SKILLS_ES : SKILLS_EN;
-            default -> es ? RECIPES_ES : RECIPES_EN;
+            case 2 -> es ? RECIPES_ES : RECIPES_EN;
+            default -> es ? WIKI_ES : WIKI_EN;
         };
     }
+
+    private static final List<List<String>> WIKI_ES = List.of(
+            List.of(
+                    "§a§lWIKI: PASIVAS DEL JUGADOR (LICANTROPÍA)",
+                    "§b• Humanidad / Forma Bestial: §fControl (Lv.0-100) y Salvajismo (Lv.0-100) escalan tu dominio.",
+                    "§6• Dieta Carnívora y Regen Forzada: §fCon saturación curas 0.5 corazones/0.5s (1 sat); sin saturación consumes 2 hambre por 0.5 corazones/1s.",
+                    "§e• Karma (Protector / Depredador): §fProteger aldeas y cazar hostiles sube a Protector; matar inocentes te vuelve Depredador.",
+                    "§7• Blindaje Ligero de Licántropo: §fEquipable en forma bestial (+40% Res. set completo) y concede tregua con licántropos salvo provocación."),
+            List.of(
+                    "§5§lWIKI: PASIVAS DEFINITIVAS RPG (JUGADOR)",
+                    "§c• Depredador APEX: §f+1% daño por 1% HP restante; +2.5% Prob. Crít y +3% Daño Crít por 1.5% HP faltante; +10% Atq por crítico seguido.",
+                    "§d• Magia Licántropa (Espiritual): §fConsume Botellas XP en combate (15s), acumula x5 XP en enemigos y cada 100 XP da +0.5% Res -> 50 Def -> repara 1% equipo.",
+                    "§b• Mura Inamovible (Fortaleza): §fTope 25% HP máx en primer golpe (10m CD). En CD acumula +0.8% Def cada 3s (máx 50x).",
+                    "§6• Ōkami no kami: §fPrioridad #1 (90m CD). Al morir revives con 75% HP, +100% Res (30s) y +50% Robo de Vida (1m)."),
+            List.of(
+                    "§c§lWIKI: PASIVAS DE MOBS Y ESCALADO",
+                    "§7• Licántropos y Alfas: §fFuria Nocturna (+0.35 Vel y +8 Armadura de noche), masticación en reposo (+6 HP), desgaste x2 de armadura no-Wolfita.",
+                    "§e• Debilidades: §fHuyen del Acónito (Wolfsbane) y reciben daño crítico extra + veneno de armas de Plata.",
+                    "§b• Infección por Mordida: §fNormal 8%/24%/35% y Alfa 30%/50%/75% según dificultad (Fácil/Normal/Difícil).",
+                    "§d• Perforación Hostil y Cazadores: §fMobs perforan 10%/25%/40% según dificultad. Los Cazadores patrullan en grupos de 4, rondan cabañas (máx 10/min, tope 15 en 100b) y defienden Cotos de Cazadores (pilar 1x3 rodeado de Wolfsbane: radio 20b, hasta 6)."),
+            List.of(
+                    "§4§lWIKI: PASIVAS Y FASES DE NYXAR (JEFE)",
+                    "§7• Inmunidades: §fInmune a la Plata y no huye del Acónito. Límite de daño: máx. 25% de su vida máxima por golpe.",
+                    "§5• Plata Maldita: §f+1000% stats en Luna Roja, se cura 30% del daño a no-licántropos y escala por cada licántropo caído en su calabozo.",
+                    "§c• Fases 1 y 2: §fF1 (>70% HP) combate cuerpo a cuerpo; F2 (<=70%) invoca refuerzos licántropos en la arena.",
+                    "§4• Fases 3 y 4: §fF3 (<=40%) bloquea proyectiles, perlas y pociones; F4 (<=10%) purga la arena y aplica sangrado de 10s."));
+
+    private static final List<List<String>> WIKI_EN = List.of(
+            List.of(
+                    "§a§lWIKI: PLAYER PASSIVES (LYCANTHROPY)",
+                    "§b• Humanity / Beast Form: §fControl (Lv.0-100) & Savage (Lv.0-100) scale your mastery.",
+                    "§6• Carnivore Diet & Forced Regen: §fWith saturation heals 0.5 hearts/0.5s (1 sat); without saturation spends 2 hunger per 0.5 hearts/1s.",
+                    "§e• Karma (Protector / Predator): §fDefending villages raises Protector; slaughtering innocents turns you Predator.",
+                    "§7• Light Werewolf Armor: §fWearable in werewolf form (+40% Res full set) and grants truce with werewolves unless provoked."),
+            List.of(
+                    "§5§lWIKI: RPG ULTIMATE PASSIVES (PLAYER)",
+                    "§c• APEX Predator: §f+1% dmg per 1% remaining HP; +2.5% Crit% & +3% Crit Dmg per 1.5% missing HP; +10% Atk per consecutive crit.",
+                    "§d• Spirit Magic: §fConsumes XP Bottles in battle (15s), stores 5x XP on target, per 100 XP grants +0.5% Res -> 50 Def -> 1% gear repair.",
+                    "§b• Fortress (Immovable Wall): §fCaps first hit at 25% Max HP (10m CD). On CD gains +0.8% Def every 3s (max 50x).",
+                    "§6• Ōkami no kami: §fPriority #1 (90m CD). On lethal hit revives with 75% HP, +100% Res (30s) & +50% Lifesteal (1m)."),
+            List.of(
+                    "§c§lWIKI: MOB PASSIVES & SCALING",
+                    "§7• Werewolves & Alphas: §fNight Fury (+0.35 Spd & +8 Armor at night), out-of-combat chewing (+6 HP), 2x durability damage vs non-Wolfite gear.",
+                    "§e• Weaknesses: §fFlee from Wolfsbane and take extra damage + poison from Silver weapons.",
+                    "§b• Bite Infection: §fNormal 8%/24%/35% and Alpha 30%/50%/75% by difficulty (Easy/Normal/Hard).",
+                    "§d• Hostile Piercing & Hunters: §fMobs pierce 10%/25%/40% by difficulty. Hunters patrol in groups of 4, spawn near Cabins (max 10/min, cap 15 in 100b), and guard Hunter Outposts (1x3 pillar surrounded by Wolfsbane: 20b radius, up to 6)."),
+            List.of(
+                    "§4§lWIKI: NYXAR BOSS PASSIVES & PHASES",
+                    "§7• Immunities: §fSilver-immune and ignores Wolfsbane. Damage Cap: max 25% of max HP per hit.",
+                    "§5• Cursed Silver: §f+1000% stats in Red Moon, heals 30% of damage dealt to non-werewolves, scales per fallen werewolf in dungeon.",
+                    "§c• Phases 1 & 2: §fP1 (>70% HP) heavy melee; P2 (<=70%) summons werewolf reinforcements in the arena.",
+                    "§4• Phases 3 & 4: §fP3 (<=40%) blocks projectiles, pearls & potions; P4 (<=10%) purges arena and inflicts 10s bleed."));
 
     private static final List<List<String>> BESTIARY_ES = List.of(
             List.of(

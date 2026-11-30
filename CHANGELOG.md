@@ -4,6 +4,42 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+## [1.5] - 2026-11-30
+
+### Integración Opcional Total con Farmer's Delight, Cuchillos y Renovación de Cocina
+- **Compatibilidad Opcional Nativa (`neoforge.mods.toml`, `FarmersDelightCompat.java`)**:
+  - `farmersdelight` declarado como dependencia `optional` con rango abierto `[0,)` para soportar ports modernos (26.x+) y múltiples variantes; WereWorld es 100% autosuficiente sin él.
+  - Añadidas etiquetas comunes validadas contra el repositorio oficial `vectorwing/FarmersDelight` (`c:crops/rice`, `c:grains/rice`, `c:flours/wheat`, `c:foods/bread`, `c:foods/cooked_egg`, `c:foods/raw_meat`, `c:foods/cooked_meat`, `c:tools/knife`, `c:tools/knives`, `farmersdelight:tools/knives`, `farmersdelight:wolf_prey`).
+  - Añadidas recetas condicionales (`neoforge:mod_loaded: "farmersdelight"`) para `farmersdelight:cooking` (arroz cocido, chocolate, carnes de licántropo) y `farmersdelight:cutting` (arroz cosechado, carnes de licántropo).
+  - Integración de `farmersdelight:comfort` en `RpgStatsManager` con la regeneración forzada RPG.
+- **5 Nuevos Cuchillos de Minerales y Huevos Generadores 26.3 (`ModItems.java`, `ModCreativeModeTabs.java`)**:
+  - Añadidos `silver_knife`, `steel_knife`, `galena_knife`, `wolfite_knife` y `true_wolfite_knife` usando la silueta de Farmer's Delight con las paletas y contornos exactos de cada set de espadas, modelos `handheld`, recetas de crafteo y soporte en tablas de cortar (`c:tools/knife`, `c:tools/knives`).
+  - Rediseñados los 4 huevos generadores (`werewolf`, `alpha_werewolf`, `nyxar_boss`, `hunter`) con aspecto temático estilo Minecraft `26.3`.
+- **Renovación Visual y Funcional de Cocina (`CookingPot`, `FoodProcessingTable`, alimentos)**:
+  - Texturas renovadas con paleta cálida estilo Farmer's Delight para alimentos clave (`fried_egg`, `cooked_rice_bowl`, `artisan_bread`, `satiating_bread`) —conservando las texturas originales de la carne de licántropo— y para las estaciones `CookingPot` y `FoodProcessingTable` (incluyendo sus interfaces rústicas `CookingPotScreen` y `food_processing_table.png`).
+  - `CookingPotBlockEntity` y `FoodProcessingTableBlockEntity` ahora aceptan arroz equivalente vía tag `c:crops/rice`.
+- **Grupos de Cazadores, Cabañas y Coto de Cazadores (`HunterSpawnHandler.java`, `WereWorldStructureGenerator.java`)**:
+  - Patrullas aleatorias de **4 Cazadores** por el mundo.
+  - Aparición periódica junto a **Cabañas de Cazadores** (máx. `10` por minuto y tope de `15` cazadores en un radio de `100` bloques).
+  - Nueva estructura construible **Coto de Cazadores**: pilar de `1x3` rodeado por las 4 caras de su base con `Wolfsbane`, generando hasta `6` cazadores en un radio de `20` bloques para proteger hogares y aldeas.
+
+## [1.4.2] - 2026-11-30
+
+### Wiki Interna de Pasivas y Mejora en Mesa de Extracción
+- **Wiki Interna del Jugador en el Códice (`WereWorldCodexScreen.java`)**:
+  - Añadido el botón especial **`Wiki Pasivas` / `Passives Wiki`** en la barra superior del Códice con 4 páginas detalladas ES/EN cubriendo todas las pasivas del **Jugador** (Licantropía, Karma, Dieta/Regeneración Forzada, Blindaje Ligero), **Definitivas RPG** (APEX, Magia Licántropa, Fortaleza, Ōkami no kami), **Mobs** (Licántropo, Alfa, Cazadores y escalado por dificultad) y **Nyxar** (Plata Maldita, Damage Cap y 4 fases).
+- **Mesa de Extracción — Poción de Prisa Minera V en 2 pasos (`ModPotions.java`, `ExtractionTableBlockEntity.java`)**:
+  - Añadida la poción intermedia **Infusión Azucarada (`sugar_infusion`)** al procesar botellas de agua simples con **1 stack de Azúcar (`64`)**, permitiendo completar la **Poción de Prisa Minera V** (`5:00` min) al aplicar después **1 Bloque de Miel** (manteniendo también la opción directa).
+
+## [1.4.1] - 2026-11-29
+
+### Renovación Visual de Cazadores y Poción de Prisa Minera con Miel y Azúcar
+- **Textura renovada de Cazadores (`hunter.png`)**:
+  - Rediseñada por completo en `64x64` con estilo gótico moderno: abrigo oscuro con solapas, chaleco carmesí, bandolera cruzada con hebilla de plata y vial, guantes sin dedos, botas altas y capucha/rostro sombreado.
+- **Nuevos usos para Miel y Azúcar (`ModPotions.java`, `ExtractionTableBlockEntity.java`, `ExtractionTableMenu.java`)**:
+  - En la **Mesa de Extracción**, al combinar **Botellas de Agua simples**, **1 stack de Azúcar (`64`)**, **1 Bloque de Miel** y combustible cargado, se obtiene la **Poción de Prisa Minera V** (`5:00` min).
+  - Admite **un único modificador**: **Redstone** suma `+3:00` min (`8:00` min en Nivel 5) o **Polvo de Piedra Brillante** sube a **Nivel 8** reduciendo la duración a `3:50` min.
+
 ## [1.4] - 2026-11-27
 
 ### Mejoras de Calidad de Vida, Recetario Completo y Blindaje Ligero de Licántropo

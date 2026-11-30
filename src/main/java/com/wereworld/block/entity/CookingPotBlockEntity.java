@@ -144,9 +144,13 @@ public class CookingPotBlockEntity extends BlockEntity implements Container, Men
             changed = true;
         }
 
-        // 2. Slot 1: Arroz -> absorber hasta 6 unidades
+        // 2. Slot 1: Arroz (WereWorld o tag c:crops/rice de Farmer's Delight) -> absorber hasta 6 unidades
         ItemStack riceStack = this.items.get(CookingPotMenu.SLOT_RICE);
-        if (this.hasWater && this.riceCount < 6 && this.portionsReady == 0 && riceStack.is(ModItems.RICE.get())) {
+        var riceTag = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.Identifier.parse("c:crops/rice"));
+        boolean isRiceItem = riceStack.is(ModItems.RICE.get()) || riceStack.is(riceTag);
+        if (this.hasWater && this.riceCount < 6 && this.portionsReady == 0 && isRiceItem) {
             int needed = 6 - this.riceCount;
             int take = Math.min(needed, riceStack.getCount());
             if (take > 0) {

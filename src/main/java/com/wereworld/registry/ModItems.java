@@ -62,6 +62,8 @@ public class ModItems {
             props -> new Item(props.axe(com.wereworld.item.ModToolMaterials.SILVER, 6.0F, -3.0F)));
     public static final DeferredItem<Item> SILVER_HOE = ITEMS.registerItem("silver_hoe",
             props -> new Item(props.hoe(com.wereworld.item.ModToolMaterials.SILVER, -3.0F, 0.0F)));
+    public static final DeferredItem<Item> SILVER_KNIFE = ITEMS.registerItem("silver_knife",
+            props -> new Item(props.sword(com.wereworld.item.ModToolMaterials.SILVER, 1.0F, -1.8F)));
 
     // ==========================================
     // ARMADURA DE PLATA (SILVER ARMOR)
@@ -88,6 +90,8 @@ public class ModItems {
             props -> new Item(props.axe(com.wereworld.item.ModToolMaterials.STEEL, 5.0F, -3.0F)));
     public static final DeferredItem<Item> STEEL_HOE = ITEMS.registerItem("steel_hoe",
             props -> new Item(props.hoe(com.wereworld.item.ModToolMaterials.STEEL, -3.0F, 0.0F)));
+    public static final DeferredItem<Item> STEEL_KNIFE = ITEMS.registerItem("steel_knife",
+            props -> new Item(props.sword(com.wereworld.item.ModToolMaterials.STEEL, 1.0F, -1.8F)));
 
     // ==========================================
     // ARMADURA DE ACERO (STEEL ARMOR)
@@ -114,6 +118,8 @@ public class ModItems {
             props -> new Item(props.axe(com.wereworld.item.ModToolMaterials.GALENA, 7.0F, -3.2F)));
     public static final DeferredItem<Item> GALENA_HOE = ITEMS.registerItem("galena_hoe",
             props -> new Item(props.hoe(com.wereworld.item.ModToolMaterials.GALENA, -1.0F, -2.0F)));
+    public static final DeferredItem<Item> GALENA_KNIFE = ITEMS.registerItem("galena_knife",
+            props -> new Item(props.sword(com.wereworld.item.ModToolMaterials.GALENA, 1.0F, -1.8F)));
 
     // ==========================================
     // HERRAMIENTAS DE WOLFITA (WOLFITE TOOLS)
@@ -128,6 +134,8 @@ public class ModItems {
             props -> new Item(props.axe(com.wereworld.item.ModToolMaterials.WOLFITE, 5.0F, -3.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<Item> WOLFITE_HOE = ITEMS.registerItem("wolfite_hoe",
             props -> new Item(props.hoe(com.wereworld.item.ModToolMaterials.WOLFITE, -4.0F, 0.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> WOLFITE_KNIFE = ITEMS.registerItem("wolfite_knife",
+            props -> new Item(props.sword(com.wereworld.item.ModToolMaterials.WOLFITE, 1.0F, -1.8F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
 
     // ==========================================
     // ARMADURA DE WOLFITA (WOLFITE ARMOR)
@@ -165,6 +173,8 @@ public class ModItems {
             props -> new Item(props.axe(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 7.0F, -2.9F).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final DeferredItem<Item> TRUE_WOLFITE_HOE = ITEMS.registerItem("true_wolfite_hoe",
             props -> new Item(props.hoe(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, -4.0F, 0.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> TRUE_WOLFITE_KNIFE = ITEMS.registerItem("true_wolfite_knife",
+            props -> new Item(props.sword(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 2.5F, -1.6F).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     public static final DeferredItem<Item> TRUE_WOLFITE_HELMET = ITEMS.registerItem("true_wolfite_helmet",
             props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.TRUE_WOLFITE, net.minecraft.world.item.equipment.ArmorType.HELMET).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));

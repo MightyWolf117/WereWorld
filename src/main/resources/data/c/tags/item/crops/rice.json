@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "wereworld:rice",
     "wereworld:harvested_rice"
   ]
 }
