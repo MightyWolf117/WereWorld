@@ -12,12 +12,8 @@
     "id": "minecraft:bowl"
   },
   "ingredients": [
-    {
-      "tag": "c:crops/rice"
-    },
-    {
-      "tag": "c:crops/rice"
-    }
+    "#c:crops/rice",
+    "#c:crops/rice"
   ],
   "result": {
     "id": "wereworld:cooked_rice_bowl",

@@ -7,13 +7,9 @@
   ],
   "type": "farmersdelight:cutting",
   "ingredients": [
-    {
-      "item": "wereworld:alpha_werewolf_meat"
-    }
+    "wereworld:alpha_werewolf_meat"
   ],
-  "tool": {
-    "tag": "c:tools/knife"
-  },
+  "tool": "#c:tools/knife",
   "result": [
     {
       "item": {

@@ -9,9 +9,7 @@
   "cookingtime": 200,
   "experience": 1.0,
   "ingredients": [
-    {
-      "item": "wereworld:werewolf_meat"
-    }
+    "wereworld:werewolf_meat"
   ],
   "result": {
     "id": "wereworld:cooked_werewolf_meat",

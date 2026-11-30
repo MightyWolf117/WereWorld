@@ -9,12 +9,8 @@
   "cookingtime": 200,
   "experience": 1.0,
   "ingredients": [
-    {
-      "item": "wereworld:raw_chocolate"
-    },
-    {
-      "item": "minecraft:sugar"
-    }
+    "wereworld:raw_chocolate",
+    "minecraft:sugar"
   ],
   "result": {
     "id": "wereworld:chocolate",
