@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:root",
+  "display": {
+    "icon": {
+      "id": "wereworld:cooked_alpha_werewolf_meat"
+    },
+    "title": {
+      "translate": "ach.wereworld.balanced_diet.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.balanced_diet.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

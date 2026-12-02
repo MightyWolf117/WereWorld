@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:first_bite",
+  "display": {
+    "icon": {
+      "id": "minecraft:jukebox"
+    },
+    "title": {
+      "translate": "ach.wereworld.pack_dance.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.pack_dance.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

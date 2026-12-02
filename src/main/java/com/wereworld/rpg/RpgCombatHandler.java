@@ -248,6 +248,10 @@ public class RpgCombatHandler {
         if (victim instanceof ServerPlayer spVictim) {
             RpgStatsProfile vicProfile = RpgStatsManager.getProfile(spVictim);
             double rawResistance = vicProfile.getFinalResistance();
+            var resEff = spVictim.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            if (resEff != null) {
+                rawResistance = Math.max(0.0, rawResistance - (resEff.getAmplifier() + 1) * 20.0);
+            }
             long now = RpgStatsManager.getWorldNow((ServerLevel) spVictim.level());
             if (spVictim.getPersistentData().getLongOr("wereworld_okami_grace_until", 0L) > now) {
                 rawResistance = Math.min(100.0, rawResistance + 100.0);
@@ -255,6 +259,10 @@ public class RpgCombatHandler {
             if (rawResistance > 0.0) {
                 double effectiveResistance = rawResistance * (1.0 - (attackerPiercing / 100.0));
                 damage *= (float) (1.0 - Math.clamp(effectiveResistance, 0.0, 95.0) / 100.0);
+            }
+            double dietDr = com.wereworld.nutrition.NutritionManager.getDietDamageReductionMultiplier(spVictim);
+            if (dietDr > 0.0) {
+                damage *= (float) (1.0 - dietDr);
             }
         }
 

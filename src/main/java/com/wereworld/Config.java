@@ -39,6 +39,15 @@ public class Config {
     public static final ModConfigSpec.DoubleValue ALPHA_REACH_BONUS;
     public static final ModConfigSpec.BooleanValue HUNTER_SENSE_ENABLED;
     public static final ModConfigSpec.DoubleValue HUNTER_SENSE_RADIUS;
+    public static final ModConfigSpec.EnumValue<PredatorFilterMode> HUNTER_SENSE_FILTER;
+    public static final ModConfigSpec.IntValue HUNTER_SENSE_MAX_COUNT;
+
+    public enum PredatorFilterMode {
+        ALL,
+        HOSTILE,
+        PASSIVE,
+        NEUTRAL
+    }
 
     // ==========================================
     // BIOME GENERATION
@@ -132,6 +141,12 @@ public class Config {
         HUNTER_SENSE_RADIUS = BUILDER
                 .comment("Radius in blocks for predator scent / hunter sense glowing aura")
                 .defineInRange("hunterSenseRadius", 200.0, 10.0, 300.0);
+        HUNTER_SENSE_FILTER = BUILDER
+                .comment("Entity filter for predator vision: ALL, HOSTILE, PASSIVE, NEUTRAL")
+                .defineEnum("hunterSenseFilter", PredatorFilterMode.ALL);
+        HUNTER_SENSE_MAX_COUNT = BUILDER
+                .comment("Max highlighted entities for predator vision (0 = unlimited)")
+                .defineInRange("hunterSenseMaxCount", 0, 0, 500);
         BUILDER.pop();
 
         BUILDER.push("biome_generation");

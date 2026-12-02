@@ -161,6 +161,12 @@ public class WereWorldCodexScreen extends Screen {
                     "§b• Mura Inamovible (Fortaleza): §fTope 25% HP máx en primer golpe (10m CD). En CD acumula +0.8% Def cada 3s (máx 50x).",
                     "§6• Ōkami no kami: §fPrioridad #1 (90m CD). Al morir revives con 75% HP, +100% Res (30s) y +50% Robo de Vida (1m)."),
             List.of(
+                    "§6§lWIKI 2.0: NUTRICIÓN 50/50, CERBERO Y FOSO",
+                    "§e• Nutrición 50/50 y Dietas: §fHambre y Saturación hasta 50. Dieta Balanceada (>10 mixtos: +10% todas las stats), Carnívoro (+15% ofensivas), Vegetariano (+15% defensivas).",
+                    "§c• Cerbero y Bastión del Nether: §fJefe bípedo de 3 cabezas y 4 fases en un bastión indestructible del Nether; dropea el Corazón de Cerbero.",
+                    "§5• Foso de los Caídos: §fDungeon indestructible con escalado 30%/45%/70%, ruleta de 10 pasivas (influida por Suerte), drops x3 y temporizador sin salida anticipada.",
+                    "§a• Licántropo Druida: §fUsa la skin del bioma, cura (200% ataque) y fortalece al Alfa cada 30s, y da +10% vida máxima (Refuerzos)."),
+            List.of(
                     "§c§lWIKI: PASIVAS DE MOBS Y ESCALADO",
                     "§7• Licántropos y Alfas: §fFuria Nocturna (+0.35 Vel y +8 Armadura de noche), masticación en reposo (+6 HP), desgaste x2 de armadura no-Wolfita.",
                     "§e• Debilidades: §fHuyen del Acónito (Wolfsbane) y reciben daño crítico extra + veneno de armas de Plata.",
@@ -464,5 +470,12 @@ public class WereWorldCodexScreen extends Screen {
                     "§f• Ench. Steel: §b+8% Defense     §f• Ench. Diamond: §c+5 Attack",
                     "§f• Ench. Emerald: §a+2% Attack    §f• Ench. Wolfite: §d+2.5 Max HP",
                     "§f• Ench. True Wolf.: §5+10% CritDmg §f• Ench. Silver: §7+15% Crit Chance",
-                    "§f• Ench. Lead: §9+8% Resistance   §f• Ench. Netherite: §8+15% Piercing"));
+                    "§f• Ench. Lead: §9+8% Resistance   §f• Ench. Netherite: §8+15% Piercing"),
+            List.of(
+                    "§6§lWEREWORLD 2.0: UNIQUE WEAPONS & PIT",
+                    "§c• Primordial Wolf Fang: §f+300% Atk on negative karma, 10x native looting, blood vial repair, no enchants/offhand.",
+                    "§7• Lupine Greatsword: §f2 Steel Blocks; human penalties, 10 base atk (+200% Alpha/Atk>80), throwable into solid block.",
+                    "§6• Infernal Predator Blade: §fBurns HP into chosen stat; Lava grants 10 Incinerator Cannon charges.",
+                    "§b• Ascended Hunter Bow: §f3 Bows + 6 Ench. Silver Blocks -> Silver Bow; +50 XP levels -> +90% dmg, rockets, Silver Poison.",
+                    "§5• Cursed Warrior Axe: §f2 True Wolfite Axes + Cerberus Heart; 3rd-person spin slash & 90% max HP burn throw."));
 }

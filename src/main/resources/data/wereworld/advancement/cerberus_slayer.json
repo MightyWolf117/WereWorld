@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:nyxar_slayer",
+  "display": {
+    "icon": {
+      "id": "wereworld:cerberus_heart"
+    },
+    "title": {
+      "translate": "ach.wereworld.cerberus_slayer.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.cerberus_slayer.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

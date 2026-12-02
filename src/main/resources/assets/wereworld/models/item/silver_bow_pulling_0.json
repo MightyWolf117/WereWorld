@@ -1,0 +1,6 @@
+{
+  "parent": "wereworld:item/silver_bow",
+  "textures": {
+    "layer0": "wereworld:item/silver_bow_pulling_0"
+  }
+}

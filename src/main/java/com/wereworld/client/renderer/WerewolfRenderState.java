@@ -17,4 +17,11 @@ public class WerewolfRenderState extends LivingEntityRenderState {
     public int specialAnimId;
     public float specialAnimProgress;
     public boolean isFestive;
+    public int biomeVariant;
+    public boolean isSwimming;
+    public boolean isSleeping;
+    public boolean isDancing;
+    public boolean isDruid;
+    public boolean isDruidCasting;
+    public final ItemStackRenderState heldStaffState = new ItemStackRenderState();
 }

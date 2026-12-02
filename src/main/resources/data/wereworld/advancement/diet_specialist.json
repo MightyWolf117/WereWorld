@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:root",
+  "display": {
+    "icon": {
+      "id": "wereworld:artisan_bread"
+    },
+    "title": {
+      "translate": "ach.wereworld.diet_specialist.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.diet_specialist.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -14,6 +14,9 @@ import net.minecraft.world.SimpleMenuProvider;
 public class ModCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("bailar").executes(ctx -> executeDance(ctx.getSource())));
+        dispatcher.register(Commands.literal("dance").executes(ctx -> executeDance(ctx.getSource())));
+
         dispatcher.register(
             Commands.literal("wereworld")
                 .then(Commands.literal("menu")
@@ -44,6 +47,55 @@ public class ModCommands {
                         source.sendFailure(Component.translatable("message.wereworld.players_only"));
                         return 0;
                     })
+                )
+                .then(Commands.literal("bastion")
+                    .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                    .executes(context -> {
+                        CommandSourceStack source = context.getSource();
+                        var nether = source.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+                        if (nether == null) return 0;
+                        net.minecraft.core.BlockPos pos = source.getEntity() instanceof ServerPlayer sp
+                                ? sp.blockPosition()
+                                : new net.minecraft.core.BlockPos(0, 64, 0);
+                        com.wereworld.dungeon.CerberusBastionManager.generateBastion(nether, pos);
+                        source.sendSuccess(() -> Component.translatable("message.wereworld.bastion_generated", pos.getX(), pos.getY(), pos.getZ()), true);
+                        return 1;
+                    })
+                )
+                .then(Commands.literal("pit")
+                    .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                    .executes(context -> {
+                        CommandSourceStack source = context.getSource();
+                        if (source.getEntity() instanceof ServerPlayer sp) {
+                            var sl = (net.minecraft.server.level.ServerLevel) sp.level();
+                            var pos = com.wereworld.dungeon.PitOfTheFallenManager.generatePit(sl, sp.blockPosition());
+                            source.sendSuccess(() -> Component.translatable("message.wereworld.pit_generated", pos.getX(), pos.getY(), pos.getZ()), true);
+                            return 1;
+                        }
+                        return 0;
+                    })
+                )
+                .then(Commands.literal("pit_start")
+                    .then(Commands.argument("minutes", IntegerArgumentType.integer(1, 30))
+                        .executes(context -> {
+                            CommandSourceStack source = context.getSource();
+                            if (source.getEntity() instanceof ServerPlayer sp) {
+                                int mins = IntegerArgumentType.getInteger(context, "minutes");
+                                com.wereworld.dungeon.PitOfTheFallenManager.startRun(sp, mins);
+                                return 1;
+                            }
+                            return 0;
+                        })
+                    )
+                )
+                .then(Commands.literal("locate")
+                    .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                    .then(Commands.argument("target", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                java.util.List.of("dark_pine_forest", "nyxar_dungeon", "hunter_cabin", "cerberus_bastion", "pit_of_fallen"), builder))
+                        .executes(context -> executeLocate(context.getSource(),
+                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "target")))
+                    )
                 )
                 .then(Commands.literal("skills")
                     .executes(context -> {
@@ -230,5 +282,89 @@ public class ModCommands {
         final int fPlants = totalPlants;
         source.sendSuccess(() -> Component.translatable("message.wereworld.retrogen_done", fChunks, fOres, fPlants), true);
         return 1;
+    }
+
+    private static int executeDance(CommandSourceStack source) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.translatable("message.wereworld.players_only"));
+            return 0;
+        }
+        if (!LycanthropyManager.isLycanthrope(player) || !LycanthropyManager.isTransformed(player)) {
+            source.sendFailure(Component.translatable("message.wereworld.dance_werewolf_only"));
+            return 0;
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                player, new com.wereworld.network.SyncDancePayload(player.getId(), 160));
+        player.sendSystemMessage(Component.translatable("message.wereworld.dance_started"));
+
+        var dancingPack = player.level().getEntitiesOfClass(
+                com.wereworld.entity.WerewolfEntity.class,
+                player.getBoundingBox().inflate(24.0),
+                w -> w.isAlive() && w.isDancing()
+        );
+        if (!dancingPack.isEmpty()) {
+            player.getPersistentData().putBoolean("wereworld_ach_pack_dance", true);
+            player.sendSystemMessage(Component.translatable("message.wereworld.ach_pack_dance_unlocked"));
+        }
+        return 1;
+    }
+
+    private static int executeLocate(CommandSourceStack source, String target) {
+        var level = source.getLevel();
+        var origin = net.minecraft.core.BlockPos.containing(source.getPosition());
+        net.minecraft.core.BlockPos found = null;
+
+        switch (target) {
+            case "dark_pine_forest" -> {
+                var pair = level.findClosestBiome3d(
+                        h -> h.is(com.wereworld.worldgen.ModBiomeInjector.DARK_PINE_FOREST_KEY),
+                        origin, 6400, 32, 64);
+                if (pair != null) {
+                    found = pair.getFirst();
+                }
+            }
+            case "nyxar_dungeon" -> found = com.wereworld.worldgen.WereWorldStructureGenerator
+                    .getDataPublic(level.getServer().overworld()).findNearestDungeon(origin);
+            case "hunter_cabin" -> found = com.wereworld.worldgen.WereWorldStructureGenerator
+                    .getDataPublic(level.getServer().overworld()).findNearestCabin(origin);
+            case "cerberus_bastion" -> found = findNearestRegion(level, "cerberus_bastion_", origin);
+            case "pit_of_fallen" -> found = findNearestRegion(level, "pit_of_fallen_", origin);
+            default -> {
+                source.sendFailure(Component.translatable("message.wereworld.locate_unknown", target));
+                return 0;
+            }
+        }
+
+        if (found == null) {
+            source.sendFailure(Component.translatable("message.wereworld.locate_not_found", target));
+            return 0;
+        }
+        final var f = found;
+        Component coords = net.minecraft.network.chat.ComponentUtils.wrapInSquareBrackets(
+                Component.literal(f.getX() + ", " + f.getY() + ", " + f.getZ())
+        ).withStyle(style -> style
+                .withColor(net.minecraft.ChatFormatting.GREEN)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/tp @s " + f.getX() + " " + (f.getY() + 2) + " " + f.getZ())));
+        source.sendSuccess(() -> Component.translatable("message.wereworld.locate_found", target, coords), false);
+        return 1;
+    }
+
+    private static net.minecraft.core.BlockPos findNearestRegion(net.minecraft.server.level.ServerLevel level, String prefix, net.minecraft.core.BlockPos from) {
+        net.minecraft.core.BlockPos best = null;
+        double bestSq = Double.MAX_VALUE;
+        for (var reg : com.wereworld.dungeon.DungeonProtectionSavedData.get(level).getRegions()) {
+            if (reg.id().startsWith(prefix)) {
+                var center = new net.minecraft.core.BlockPos(
+                        (reg.minX() + reg.maxX()) / 2,
+                        reg.minY() + 3,
+                        (reg.minZ() + reg.maxZ()) / 2);
+                double d = center.distSqr(from);
+                if (d < bestSq) {
+                    bestSq = d;
+                    best = center;
+                }
+            }
+        }
+        return best;
     }
 }

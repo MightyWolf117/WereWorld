@@ -1,0 +1,6 @@
+{
+  "parent": "wereworld:item/ascended_hunter_bow",
+  "textures": {
+    "layer0": "wereworld:item/ascended_hunter_bow_pulling_0"
+  }
+}

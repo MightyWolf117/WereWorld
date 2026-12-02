@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 @EventBusSubscriber(modid = WereWorld.MODID)
 public class ModBiomeInjector {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceKey<Biome> DARK_PINE_FOREST_KEY =
+    public static final ResourceKey<Biome> DARK_PINE_FOREST_KEY =
             ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(WereWorld.MODID, "dark_pine_forest"));
 
     @SubscribeEvent
@@ -59,34 +59,59 @@ public class ModBiomeInjector {
             List<Pair<Climate.ParameterPoint, Holder<Biome>>> newValues = new ArrayList<>(currentList.values());
 
             float minContinentalnessThreshold = com.wereworld.Config.DARK_PINE_MIN_CONTINENTALNESS.get().floatValue();
-            int weight = com.wereworld.Config.DARK_PINE_FOREST_WEIGHT.get();
+            int weight = Math.clamp(com.wereworld.Config.DARK_PINE_FOREST_WEIGHT.get(), 1, 10);
+            int modulo = Math.max(2, 11 - weight);
 
-            int addedCount = 0;
-            for (Pair<Climate.ParameterPoint, Holder<Biome>> pair : currentList.values()) {
-                Holder<Biome> targetHolder = pair.getSecond();
-                if (targetHolder.is(Biomes.DARK_FOREST) || targetHolder.is(Biomes.OLD_GROWTH_PINE_TAIGA) || targetHolder.is(Biomes.TAIGA) || targetHolder.is(Biomes.FOREST)) {
-                    // Evitar terminantemente generación en océano o islas costeras: continentalness >= threshold (far inland) y depth <= 0.0F (superficie continental)
-                    float minContinentalness = Climate.unquantizeCoord(pair.getFirst().continentalness().min());
-                    float minDepth = Climate.unquantizeCoord(pair.getFirst().depth().min());
-                    if (minContinentalness >= minContinentalnessThreshold && minDepth <= 0.0F) {
-                        if (addedCount % (11 - weight) == 0) {
-                            newValues.add(Pair.of(pair.getFirst(), darkPineHolder));
-                        }
-                        addedCount++;
-                    }
-                }
+            int replacedCount = replaceClimatePoints(newValues, darkPineHolder, minContinentalnessThreshold, modulo);
+            if (replacedCount == 0) {
+                // Fallback si el umbral de continentalidad era demasiado alto
+                replacedCount = replaceClimatePoints(newValues, darkPineHolder, -0.11F, modulo);
             }
 
             Climate.ParameterList<Holder<Biome>> updatedList = new Climate.ParameterList<>(newValues);
 
-            Field paramsField = MultiNoiseBiomeSourceParameterList.class.getDeclaredField("parameters");
+            Field paramsField = null;
+            for (Field f : MultiNoiseBiomeSourceParameterList.class.getDeclaredFields()) {
+                if (Climate.ParameterList.class.isAssignableFrom(f.getType())) {
+                    paramsField = f;
+                    break;
+                }
+            }
+            if (paramsField == null) {
+                paramsField = MultiNoiseBiomeSourceParameterList.class.getDeclaredField("parameters");
+            }
             paramsField.setAccessible(true);
             paramsField.set(overworldParamList, updatedList);
 
-            LOGGER.info("[WereWorld] Bioma {} inyectado exitosamente en el Overworld con {} puntos climáticos.",
-                    DARK_PINE_FOREST_KEY.identifier(), addedCount / 2);
+            LOGGER.info("[WereWorld] Bioma {} inyectado exitosamente en el Overworld reemplazando {} puntos climáticos.",
+                    DARK_PINE_FOREST_KEY.identifier(), replacedCount);
         } catch (Exception e) {
             LOGGER.error("[WereWorld] Error al inyectar el bioma dark_pine_forest en el Overworld: ", e);
         }
+    }
+
+    private static int replaceClimatePoints(List<Pair<Climate.ParameterPoint, Holder<Biome>>> list,
+                                            Holder<Biome> darkPineHolder,
+                                            float minContinentalnessThreshold,
+                                            int modulo) {
+        int candidateIdx = 0;
+        int replaced = 0;
+        for (int i = 0; i < list.size(); i++) {
+            Pair<Climate.ParameterPoint, Holder<Biome>> pair = list.get(i);
+            Holder<Biome> targetHolder = pair.getSecond();
+            if (targetHolder.is(Biomes.DARK_FOREST) || targetHolder.is(Biomes.OLD_GROWTH_PINE_TAIGA)
+                    || targetHolder.is(Biomes.TAIGA) || targetHolder.is(Biomes.FOREST)) {
+                float minContinentalness = Climate.unquantizeCoord(pair.getFirst().continentalness().min());
+                float minDepth = Climate.unquantizeCoord(pair.getFirst().depth().min());
+                if (minContinentalness >= minContinentalnessThreshold && minDepth <= 0.0F) {
+                    if (candidateIdx % modulo == 0) {
+                        list.set(i, Pair.of(pair.getFirst(), darkPineHolder));
+                        replaced++;
+                    }
+                    candidateIdx++;
+                }
+            }
+        }
+        return replaced;
     }
 }

@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "wereworld:wolfite_ingot"
+    },
+    "title": {
+      "translate": "advancement.wereworld.root.title"
+    },
+    "description": {
+      "translate": "advancement.wereworld.root.desc"
+    },
+    "background": "minecraft:block/polished_deepslate",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "always": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

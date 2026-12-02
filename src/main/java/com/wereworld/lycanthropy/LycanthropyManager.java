@@ -110,8 +110,11 @@ public class LycanthropyManager {
         if (newState) {
             player.sendSystemMessage(Component.translatable("message.wereworld.unleashed_beast"));
             player.level().playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.0F, 0.6F);
+            player.getPersistentData().putInt("wereworld_transform_fx_ticks", 22);
             if (player.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.8, 0.4, 0.05);
+                sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF1A0A, 2.0F),
+                        player.getX(), player.getY() + 1.1, player.getZ(), 45, 0.55, 0.9, 0.55, 0.08);
+                sl.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 28, 0.45, 0.8, 0.45, 0.06);
             }
         } else {
             player.sendSystemMessage(Component.translatable("message.wereworld.regained_human_form"));
@@ -331,19 +334,51 @@ public class LycanthropyManager {
             return;
         }
 
+        int fxTicks = player.getPersistentData().getIntOr("wereworld_transform_fx_ticks", 0);
+        if (fxTicks > 0 && player.level() instanceof ServerLevel sl) {
+            player.getPersistentData().putInt("wereworld_transform_fx_ticks", fxTicks - 1);
+            double angle = (22 - fxTicks) * 0.55;
+            double r = 0.85 * (fxTicks / 22.0) + 0.35;
+            for (int i = 0; i < 4; i++) {
+                double a = angle + i * (Math.PI / 2.0);
+                double px = player.getX() + Math.cos(a) * r;
+                double pz = player.getZ() + Math.sin(a) * r;
+                double py = player.getY() + 0.3 + ((22 - fxTicks) / 22.0) * 1.6;
+                sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF1A0A, 1.8F),
+                        px, py, pz, 2, 0.08, 0.12, 0.08, 0.02);
+                sl.sendParticles(ParticleTypes.FLAME, px, py, pz, 1, 0.05, 0.08, 0.05, 0.01);
+            }
+        }
+
         // Forma Licántropa: Visión Nocturna pasiva + Instinto de Cazador (Glowing a mobs cercanos)
         if (isLycanthrope(player) && isTransformed(player)) {
             if (player.tickCount % 20 == 0) {
                 // Visión nocturna continua sin parpadeo (400 ticks renovados cada segundo)
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, true));
 
-                if (Config.HUNTER_SENSE_ENABLED.get()) {
-                    double radius = Config.HUNTER_SENSE_RADIUS.get();
+                if (com.wereworld.Config.HUNTER_SENSE_ENABLED.get()) {
+                    double radius = com.wereworld.Config.HUNTER_SENSE_RADIUS.get();
+                    var filterMode = com.wereworld.Config.HUNTER_SENSE_FILTER.get();
+                    int maxCount = com.wereworld.Config.HUNTER_SENSE_MAX_COUNT.get();
+
                     AABB box = player.getBoundingBox().inflate(radius);
-                    var mobs = player.level().getEntitiesOfClass(LivingEntity.class, box,
-                            e -> e != player && e.isAlive() && !(e instanceof ArmorStand));
-                    for (LivingEntity target : mobs) {
-                        target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false, false));
+                    var mobs = player.level().getEntitiesOfClass(LivingEntity.class, box, e -> {
+                        if (e == player || !e.isAlive() || e instanceof ArmorStand) {
+                            return false;
+                        }
+                        return switch (filterMode) {
+                            case HOSTILE -> e instanceof net.minecraft.world.entity.monster.Enemy;
+                            case NEUTRAL -> e instanceof net.minecraft.world.entity.NeutralMob || e instanceof Player;
+                            case PASSIVE -> !(e instanceof net.minecraft.world.entity.monster.Enemy)
+                                    && !(e instanceof net.minecraft.world.entity.NeutralMob)
+                                    && !(e instanceof Player);
+                            case ALL -> true;
+                        };
+                    });
+                    mobs.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)));
+                    int limit = maxCount <= 0 ? mobs.size() : Math.min(maxCount, mobs.size());
+                    for (int i = 0; i < limit; i++) {
+                        mobs.get(i).addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false, false));
                     }
                 }
             }

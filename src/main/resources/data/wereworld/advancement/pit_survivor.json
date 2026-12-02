@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:cerberus_slayer",
+  "display": {
+    "icon": {
+      "id": "wereworld:wolfite_upgrade_template"
+    },
+    "title": {
+      "translate": "ach.wereworld.pit_survivor.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.pit_survivor.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

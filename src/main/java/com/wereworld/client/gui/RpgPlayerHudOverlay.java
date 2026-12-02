@@ -156,20 +156,20 @@ public class RpgPlayerHudOverlay {
                 : String.format(Locale.ROOT, "🛡 %.0f", armor);
         drawCenteredText(g, font, armorText, leftX, row2Y + 1, barW, 0xFFE3F2FD);
 
-        // --- C. HAMBRE Y SATURACIÓN ---
+        // --- C. HAMBRE Y SATURACIÓN (50 / 50) ---
         int foodRowY = "BOTTOM_CENTER".equals(anchor) ? row1Y : row1Y + 13;
-        int food = player.getFoodData().getFoodLevel();
-        float sat = player.getFoodData().getSaturationLevel();
-        float foodRatio = Math.clamp(food / 20.0F, 0.0F, 1.0F);
+        double food = com.wereworld.nutrition.NutritionManager.clientHunger;
+        double sat = com.wereworld.nutrition.NutritionManager.clientSaturation;
+        float foodRatio = Math.clamp((float) (food / 50.0), 0.0F, 1.0F);
         int foodColor = player.hasEffect(MobEffects.HUNGER) ? 0xFF7CB342 : 0xFFEF6C00;
 
         drawRpgBar(g, rightX, foodRowY, barW, 11, foodRatio, 0xCC1B1208, foodColor, 0xFF6E3B08);
-        if (sat > 0.0F) {
-            float satRatio = Math.clamp(sat / 20.0F, 0.0F, 1.0F);
+        if (sat > 0.0) {
+            float satRatio = Math.clamp((float) (sat / 50.0), 0.0F, 1.0F);
             int satW = (int) (barW * satRatio);
             g.fill(rightX, foodRowY, rightX + satW, foodRowY + 2, 0xFFFFD700);
         }
-        String foodText = String.format(Locale.ROOT, "%d/20 ⚡%.1f", food, sat);
+        String foodText = String.format(Locale.ROOT, "%.0f/50 ⚡%.1f", food, sat);
         drawCenteredText(g, font, foodText, rightX, foodRowY + 2, barW, 0xFFFFF8E1);
 
         // --- D. OXÍGENO (reemplaza burbujas vanilla, ubicado encima de la barra de hambre) ---

@@ -62,6 +62,8 @@ public class WereWorld {
         event.put(ModEntities.ALPHA_WEREWOLF.get(), com.wereworld.entity.AlphaWerewolfEntity.createAlphaAttributes().build());
         event.put(ModEntities.HUNTER.get(), com.wereworld.entity.HunterEntity.createAttributes().build());
         event.put(ModEntities.NYXAR_BOSS.get(), com.wereworld.entity.NyxarBossEntity.createNyxarAttributes().build());
+        event.put(ModEntities.DRUID_WEREWOLF.get(), com.wereworld.entity.DruidWerewolfEntity.createDruidAttributes().build());
+        event.put(ModEntities.CERBERUS_BOSS.get(), com.wereworld.entity.CerberusBossEntity.createCerberusAttributes().build());
     }
 
     private void registerSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
@@ -107,6 +109,41 @@ public class WereWorld {
                 com.wereworld.network.DamageIndicatorPayload.TYPE,
                 com.wereworld.network.DamageIndicatorPayload.STREAM_CODEC,
                 com.wereworld.network.DamageIndicatorPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncWorldDifficultyPayload.TYPE,
+                com.wereworld.network.SyncWorldDifficultyPayload.STREAM_CODEC,
+                com.wereworld.network.SyncWorldDifficultyPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.UpdateWorldDifficultyPayload.TYPE,
+                com.wereworld.network.UpdateWorldDifficultyPayload.STREAM_CODEC,
+                com.wereworld.network.UpdateWorldDifficultyPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncNutritionPayload.TYPE,
+                com.wereworld.network.SyncNutritionPayload.STREAM_CODEC,
+                com.wereworld.network.SyncNutritionPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncDancePayload.TYPE,
+                com.wereworld.network.SyncDancePayload.STREAM_CODEC,
+                com.wereworld.network.SyncDancePayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncAchievementsPayload.TYPE,
+                com.wereworld.network.SyncAchievementsPayload.STREAM_CODEC,
+                com.wereworld.network.SyncAchievementsPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.OpenPitTimerPayload.TYPE,
+                com.wereworld.network.OpenPitTimerPayload.STREAM_CODEC,
+                com.wereworld.network.OpenPitTimerPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.StartPitRunPayload.TYPE,
+                com.wereworld.network.StartPitRunPayload.STREAM_CODEC,
+                com.wereworld.network.StartPitRunPayload::handle
         );
     }
 

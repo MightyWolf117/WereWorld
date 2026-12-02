@@ -19,13 +19,13 @@ public class LycanthropyDamageHandler {
     public static void onLivingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
 
-        // 1. VULNERABILIDAD AL FUEGO EN FORMA DE BESTIA
+        // 1. VULNERABILIDAD AL FUEGO SOLO EN FORMA DE BESTIA (nunca en forma humana)
         if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
             boolean isLycanBeast = false;
             if (victim instanceof Player player) {
                 isLycanBeast = LycanthropyManager.isLycanthrope(player) && LycanthropyManager.isTransformed(player);
             } else {
-                isLycanBeast = victim.getType().getDescriptionId().contains("werewolf");
+                isLycanBeast = victim instanceof com.wereworld.entity.WerewolfEntity;
             }
 
             if (isLycanBeast) {

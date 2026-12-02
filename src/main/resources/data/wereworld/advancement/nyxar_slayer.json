@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:alpha_ascension",
+  "display": {
+    "icon": {
+      "id": "wereworld:true_wolfite_sword"
+    },
+    "title": {
+      "translate": "ach.wereworld.nyxar_slayer.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.nyxar_slayer.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

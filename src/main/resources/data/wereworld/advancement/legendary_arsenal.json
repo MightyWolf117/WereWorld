@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:cerberus_slayer",
+  "display": {
+    "icon": {
+      "id": "wereworld:infernal_predator_blade"
+    },
+    "title": {
+      "translate": "ach.wereworld.legendary_arsenal.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.legendary_arsenal.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "infernal=false,facing=up": {
+      "model": "wereworld:block/lodged_greatsword"
+    },
+    "infernal=false,facing=down": {
+      "model": "wereworld:block/lodged_greatsword",
+      "x": 180
+    },
+    "infernal=false,facing=north": {
+      "model": "wereworld:block/lodged_greatsword",
+      "x": 90
+    },
+    "infernal=false,facing=south": {
+      "model": "wereworld:block/lodged_greatsword",
+      "x": 90,
+      "y": 180
+    },
+    "infernal=false,facing=east": {
+      "model": "wereworld:block/lodged_greatsword",
+      "x": 90,
+      "y": 90
+    },
+    "infernal=false,facing=west": {
+      "model": "wereworld:block/lodged_greatsword",
+      "x": 90,
+      "y": 270
+    },
+    "infernal=true,facing=up": {
+      "model": "wereworld:block/lodged_greatsword_infernal"
+    },
+    "infernal=true,facing=down": {
+      "model": "wereworld:block/lodged_greatsword_infernal",
+      "x": 180
+    },
+    "infernal=true,facing=north": {
+      "model": "wereworld:block/lodged_greatsword_infernal",
+      "x": 90
+    },
+    "infernal=true,facing=south": {
+      "model": "wereworld:block/lodged_greatsword_infernal",
+      "x": 90,
+      "y": 180
+    },
+    "infernal=true,facing=east": {
+      "model": "wereworld:block/lodged_greatsword_infernal",
+      "x": 90,
+      "y": 90
+    },
+    "infernal=true,facing=west": {
+      "model": "wereworld:block/lodged_greatsword_infernal",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

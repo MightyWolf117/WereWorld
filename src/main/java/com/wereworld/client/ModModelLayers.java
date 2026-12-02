@@ -12,4 +12,6 @@ public class ModModelLayers {
             new ModelLayerLocation(Identifier.fromNamespaceAndPath(WereWorld.MODID, "alpha_werewolf"), "main");
     public static final ModelLayerLocation NYXAR_BOSS =
             new ModelLayerLocation(Identifier.fromNamespaceAndPath(WereWorld.MODID, "nyxar_boss"), "main");
+    public static final ModelLayerLocation CERBERUS =
+            new ModelLayerLocation(Identifier.fromNamespaceAndPath(WereWorld.MODID, "cerberus"), "main");
 }

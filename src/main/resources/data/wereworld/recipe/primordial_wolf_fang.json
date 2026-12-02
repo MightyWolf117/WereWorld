@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "wereworld:true_wolfite_knife",
+    "wereworld:werewolf_blood_vial",
+    "wereworld:cerberus_heart"
+  ],
+  "result": {
+    "id": "wereworld:primordial_wolf_fang",
+    "count": 1
+  }
+}

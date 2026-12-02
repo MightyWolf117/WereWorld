@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:first_bite",
+  "display": {
+    "icon": {
+      "id": "wereworld:alpha_werewolf_meat"
+    },
+    "title": {
+      "translate": "ach.wereworld.alpha_ascension.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.alpha_ascension.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

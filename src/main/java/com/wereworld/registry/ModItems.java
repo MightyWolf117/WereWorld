@@ -232,6 +232,50 @@ public class ModItems {
             props -> new net.minecraft.world.item.SpawnEggItem(props.spawnEgg(ModEntities.HUNTER.get()).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final DeferredItem<Item> NYXAR_BOSS_SPAWN_EGG = ITEMS.registerItem("nyxar_boss_spawn_egg",
             props -> new net.minecraft.world.item.SpawnEggItem(props.spawnEgg(ModEntities.NYXAR_BOSS.get()).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> DRUID_WEREWOLF_SPAWN_EGG = ITEMS.registerItem("druid_werewolf_spawn_egg",
+            props -> new net.minecraft.world.item.SpawnEggItem(props.spawnEgg(ModEntities.DRUID_WEREWOLF.get()).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> CERBERUS_BOSS_SPAWN_EGG = ITEMS.registerItem("cerberus_boss_spawn_egg",
+            props -> new net.minecraft.world.item.SpawnEggItem(props.spawnEgg(ModEntities.CERBERUS_BOSS.get()).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    // ==========================================
+    // v2.0 ARMAS TEMÁTICAS Y COMPONENTES DE CERBERO
+    // ==========================================
+    public static final DeferredItem<Item> CERBERUS_HEART = ITEMS.registerItem("cerberus_heart",
+            props -> new Item(props.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> WOLFITE_UPGRADE_TEMPLATE = ITEMS.registerItem("wolfite_upgrade_template",
+            props -> new Item(props.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> DRUID_STAFF = ITEMS.registerItem("druid_staff",
+            props -> new Item(props.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final DeferredItem<Item> PRIMORDIAL_WOLF_FANG = ITEMS.registerItem("primordial_wolf_fang",
+            props -> new com.wereworld.item.weapons.PrimordialWolfFangItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 4.0F, -1.8F)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final DeferredItem<Item> LUPINE_GREATSWORD = ITEMS.registerItem("lupine_greatsword",
+            props -> new com.wereworld.item.weapons.LupineGreatswordItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.STEEL, 6.0F, -2.6F)
+                            .rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final DeferredItem<Item> INFERNAL_PREDATOR_BLADE = ITEMS.registerItem("infernal_predator_blade",
+            props -> new com.wereworld.item.weapons.InfernalPredatorBladeItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 8.0F, -2.4F)
+                            .fireResistant()
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final DeferredItem<Item> SILVER_BOW = ITEMS.registerItem("silver_bow",
+            props -> new com.wereworld.item.weapons.AscendedHunterBowItem(
+                    props.durability(650).rarity(net.minecraft.world.item.Rarity.UNCOMMON), false));
+
+    public static final DeferredItem<Item> ASCENDED_HUNTER_BOW = ITEMS.registerItem("ascended_hunter_bow",
+            props -> new com.wereworld.item.weapons.AscendedHunterBowItem(
+                    props.durability(1200).rarity(net.minecraft.world.item.Rarity.EPIC), true));
+
+    public static final DeferredItem<Item> CURSED_WARRIOR_AXE = ITEMS.registerItem("cursed_warrior_axe",
+            props -> new com.wereworld.item.weapons.CursedWarriorAxeItem(
+                    props.axe(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 9.0F, -2.9F)
+                            .fireResistant()
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     // ==========================================
     // AGRICULTURA Y ALIMENTOS (CULTIVOS)

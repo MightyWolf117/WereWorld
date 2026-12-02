@@ -62,10 +62,17 @@ public class WerewolfRenderer extends MobRenderer<WerewolfEntity, WerewolfRender
         state.isOnGround = entity.onGround();
         state.verticalVelocity = (float) entity.getDeltaMovement().y;
         state.isFestive = entity.isFestive();
+        state.biomeVariant = entity.getBiomeVariant().ordinal();
+        state.isSwimming = entity.isSwimming() || (entity.isInWater() && !entity.onGround());
+        state.isSleeping = entity.isSleeping();
+        state.isDancing = entity.isDancing();
     }
 
     @Override
     public Identifier getTextureLocation(WerewolfRenderState state) {
-        return state.isFestive ? FESTIVE_TEXTURE : TEXTURE;
+        if (state.isFestive) {
+            return FESTIVE_TEXTURE;
+        }
+        return com.wereworld.entity.WerewolfBiomeVariant.byOrdinal(state.biomeVariant).getTexture();
     }
 }

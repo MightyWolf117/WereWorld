@@ -50,10 +50,11 @@ public class WereWorldStructureGenerator {
     private static final int DUNGEON_GRID = 34; // 1 calabozo potencial cada 34x34 chunks
 
     public static class StructureSavedData extends SavedData {
-        public static final Codec<StructureSavedData> CODEC = Codec.LONG.listOf()
-                .fieldOf("generated_regions")
-                .xmap(StructureSavedData::new, d -> new ArrayList<>(d.generatedRegions))
-                .codec();
+        public static final Codec<StructureSavedData> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(inst -> inst.group(
+                Codec.LONG.listOf().optionalFieldOf("generated_regions", List.of()).forGetter(d -> new ArrayList<>(d.generatedRegions)),
+                Codec.LONG.listOf().optionalFieldOf("cabin_positions", List.of()).forGetter(d -> new ArrayList<>(d.cabinPositions)),
+                Codec.LONG.listOf().optionalFieldOf("dungeon_positions", List.of()).forGetter(d -> new ArrayList<>(d.dungeonPositions))
+        ).apply(inst, StructureSavedData::new));
 
         public static final SavedDataType<StructureSavedData> TYPE = new SavedDataType<>(
                 Identifier.fromNamespaceAndPath(WereWorld.MODID, "structures_v1"),
@@ -62,11 +63,15 @@ public class WereWorldStructureGenerator {
         );
 
         private final Set<Long> generatedRegions = new HashSet<>();
+        private final List<Long> cabinPositions = new ArrayList<>();
+        private final List<Long> dungeonPositions = new ArrayList<>();
 
         public StructureSavedData() {}
 
-        public StructureSavedData(List<Long> regions) {
+        public StructureSavedData(List<Long> regions, List<Long> cabins, List<Long> dungeons) {
             this.generatedRegions.addAll(regions);
+            this.cabinPositions.addAll(cabins);
+            this.dungeonPositions.addAll(dungeons);
         }
 
         public boolean markIfAbsent(long key) {
@@ -76,6 +81,42 @@ public class WereWorldStructureGenerator {
             }
             return false;
         }
+
+        public void recordCabin(BlockPos pos) {
+            cabinPositions.add(pos.asLong());
+            setDirty();
+        }
+
+        public void recordDungeon(BlockPos pos) {
+            dungeonPositions.add(pos.asLong());
+            setDirty();
+        }
+
+        public BlockPos findNearestCabin(BlockPos from) {
+            return findNearest(cabinPositions, from);
+        }
+
+        public BlockPos findNearestDungeon(BlockPos from) {
+            return findNearest(dungeonPositions, from);
+        }
+
+        private static BlockPos findNearest(List<Long> packed, BlockPos from) {
+            BlockPos best = null;
+            double bestSq = Double.MAX_VALUE;
+            for (long p : packed) {
+                BlockPos pos = BlockPos.of(p);
+                double d = pos.distSqr(from);
+                if (d < bestSq) {
+                    bestSq = d;
+                    best = pos;
+                }
+            }
+            return best;
+        }
+    }
+
+    public static StructureSavedData getDataPublic(ServerLevel level) {
+        return getData(level);
     }
 
     private static StructureSavedData getData(ServerLevel level) {
@@ -110,6 +151,7 @@ public class WereWorldStructureGenerator {
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
                     generateHunterCabin(level, ground);
+                    data.recordCabin(ground);
                 }
             }
         }
@@ -125,6 +167,7 @@ public class WereWorldStructureGenerator {
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER)) {
                     generateWerewolfDungeon(level, ground);
+                    data.recordDungeon(ground);
                 }
             }
         }

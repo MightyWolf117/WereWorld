@@ -215,6 +215,17 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.ALPHA_WEREWOLF_SPAWN_EGG.get());
                         output.accept(ModItems.HUNTER_SPAWN_EGG.get());
                         output.accept(ModItems.NYXAR_BOSS_SPAWN_EGG.get());
+                        output.accept(ModItems.DRUID_WEREWOLF_SPAWN_EGG.get());
+                        output.accept(ModItems.CERBERUS_BOSS_SPAWN_EGG.get());
+                        output.accept(ModItems.CERBERUS_HEART.get());
+                        output.accept(ModItems.WOLFITE_UPGRADE_TEMPLATE.get());
+                        output.accept(ModBlocks.ENCHANTED_SILVER_BLOCK.get());
+                        output.accept(ModItems.PRIMORDIAL_WOLF_FANG.get());
+                        output.accept(ModItems.LUPINE_GREATSWORD.get());
+                        output.accept(ModItems.INFERNAL_PREDATOR_BLADE.get());
+                        output.accept(ModItems.SILVER_BOW.get());
+                        output.accept(ModItems.ASCENDED_HUNTER_BOW.get());
+                        output.accept(ModItems.CURSED_WARRIOR_AXE.get());
 
                         // Familia de Madera Pino Oscuro (Dark Pine)
                         output.accept(ModBlocks.DARK_PINE_LOG.get());

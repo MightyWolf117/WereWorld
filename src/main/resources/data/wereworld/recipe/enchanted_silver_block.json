@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "LSL",
+    "LLL"
+  ],
+  "key": {
+    "L": "minecraft:lapis_lazuli",
+    "S": "wereworld:silver_block"
+  },
+  "result": {
+    "id": "wereworld:enchanted_silver_block",
+    "count": 1
+  }
+}

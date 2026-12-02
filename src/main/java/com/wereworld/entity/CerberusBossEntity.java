@@ -1,0 +1,228 @@
+package com.wereworld.entity;
+
+import com.wereworld.registry.ModItems;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * Jefe del Nether: Cerbero, el Guardián Caído.
+ * Posee 3 cabezas y 4 fases de combate (Incineración, Ascua Infernal, Frenesí de Almas).
+ * Dropea el Corazón de Cerbero al morir.
+ */
+public class CerberusBossEntity extends Monster {
+
+    private final ServerBossEvent bossEvent = new ServerBossEvent(
+            this.getUUID(),
+            Component.translatable("entity.wereworld.cerberus_boss"),
+            BossEvent.BossBarColor.RED,
+            BossEvent.BossBarOverlay.NOTCHED_12
+    );
+
+    private int currentPhase = 1;
+    private int fireballCooldown = 50;
+    private int specialCooldown = 120;
+
+    public CerberusBossEntity(EntityType<? extends Monster> entityType, Level level) {
+        super(entityType, level);
+        this.xpReward = 350;
+        this.setPersistenceRequired();
+        this.bossEvent.setDarkenScreen(true);
+        this.bossEvent.setCreateWorldFog(true);
+    }
+
+    public static AttributeSupplier.Builder createCerberusAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 450.0D)
+                .add(Attributes.ATTACK_DAMAGE, 24.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.36D)
+                .add(Attributes.ARMOR, 14.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+                .add(Attributes.FOLLOW_RANGE, 48.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
+        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 16.0F));
+        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        this.bossEvent.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bossEvent.removePlayer(player);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.is(DamageTypeTags.IS_FIRE)) {
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.level().isClientSide() || !this.isAlive()) {
+            return;
+        }
+        ServerLevel sl = (ServerLevel) this.level();
+        float hpRatio = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
+        this.bossEvent.setProgress(hpRatio);
+
+        int newPhase = hpRatio > 0.75F ? 1 : (hpRatio > 0.50F ? 2 : (hpRatio > 0.25F ? 3 : 4));
+        if (newPhase > this.currentPhase) {
+            this.currentPhase = newPhase;
+            onPhaseTransition(sl, newPhase);
+        }
+
+        // Impulso fuera de la lava para evitar que Cerbero se quede nadando
+        if (this.isInLava()) {
+            Vec3 vel = this.getDeltaMovement();
+            this.setDeltaMovement(vel.x * 1.15, Math.max(vel.y, 0.38), vel.z * 1.15);
+        }
+
+        // Partículas de fuego azul / magma alrededor de las 3 cabezas
+        if (this.tickCount % 5 == 0) {
+            sl.sendParticles(this.currentPhase >= 3 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+                    this.getX(), this.getY() + 2.2, this.getZ(), 4, 0.9, 0.5, 0.9, 0.02);
+        }
+
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive()) {
+            if (--fireballCooldown <= 0) {
+                fireballCooldown = Math.max(25, 70 - this.currentPhase * 12);
+                shootTripleHeadFireballs(sl, target);
+            }
+            if (this.currentPhase >= 2 && --specialCooldown <= 0) {
+                specialCooldown = this.currentPhase == 4 ? 80 : 120;
+                performPhaseSpecial(sl);
+            }
+        }
+    }
+
+    private void onPhaseTransition(ServerLevel sl, int phase) {
+        sl.playSound(null, this.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.4F, 0.7F);
+        sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 1.5, this.getZ(), 50, 1.5, 1.5, 1.5, 0.12);
+        for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0))) {
+            sp.sendSystemMessage(Component.translatable("message.wereworld.cerberus_phase_" + phase));
+        }
+        if (phase == 4) {
+            this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 2400, 1, false, true, true));
+            this.addEffect(new MobEffectInstance(MobEffects.SPEED, 2400, 0, false, true, true));
+        }
+    }
+
+    private void shootTripleHeadFireballs(ServerLevel sl, LivingEntity target) {
+        Vec3 origin = new Vec3(this.getX(), this.getY() + 2.2, this.getZ());
+        Vec3 dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(origin).normalize();
+        for (int head = -1; head <= 1; head++) {
+            Vec3 spreadDir = dir.yRot(head * 0.16F);
+            SmallFireball fb = new SmallFireball(sl, this, spreadDir);
+            fb.setPos(origin.x, origin.y, origin.z);
+            sl.addFreshEntity(fb);
+        }
+        sl.playSound(null, this.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.2F, 0.65F);
+    }
+
+    private void performPhaseSpecial(ServerLevel sl) {
+        List<ServerPlayer> players = sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(18.0));
+        if (this.currentPhase == 2) {
+            // Incineración + invocación de guardia
+            for (ServerPlayer sp : players) {
+                sp.igniteForSeconds(6.0F);
+                sp.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0));
+            }
+            var witherSkelType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("wither_skeleton"));
+            var guard = witherSkelType.create(sl, EntitySpawnReason.REINFORCEMENT);
+            if (guard != null) {
+                guard.snapTo(this.getX() + 2.0, this.getY(), this.getZ() + 2.0, 0.0F, 0.0F);
+                sl.addFreshEntity(guard);
+            }
+        } else {
+            // Ascua Infernal / Onda de Fuego Azul
+            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 1.0, this.getZ(), 65, 3.5, 0.8, 3.5, 0.1);
+            for (ServerPlayer sp : players) {
+                if (sp.distanceToSqr(this) <= 100.0) {
+                    sp.hurtServer(sl, this.damageSources().mobAttack(this), 10.0F + this.currentPhase * 2.0F);
+                    sp.igniteForSeconds(5.0F);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        this.spawnAtLocation(level, new ItemStack(ModItems.CERBERUS_HEART.get(), 1));
+        for (ServerPlayer sp : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0))) {
+            sp.getPersistentData().putBoolean("wereworld_ach_cerberus_slain", true);
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.RAVAGER_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.RAVAGER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.RAVAGER_DEATH;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.4F;
+    }
+}

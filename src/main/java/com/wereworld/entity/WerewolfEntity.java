@@ -45,8 +45,13 @@ public class WerewolfEntity extends Monster {
             EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FESTIVE = SynchedEntityData.defineId(WerewolfEntity.class,
             EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_BIOME_VARIANT = SynchedEntityData.defineId(WerewolfEntity.class,
+            EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_DANCING = SynchedEntityData.defineId(WerewolfEntity.class,
+            EntityDataSerializers.BOOLEAN);
 
     protected float infectionChance = 0.24F;
+    private int danceTicks = 0;
 
     public WerewolfEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -59,6 +64,29 @@ public class WerewolfEntity extends Monster {
         super.defineSynchedData(builder);
         builder.define(DATA_EAT_TICKS, 0);
         builder.define(DATA_FESTIVE, false);
+        builder.define(DATA_BIOME_VARIANT, 0);
+        builder.define(DATA_DANCING, false);
+    }
+
+    public WerewolfBiomeVariant getBiomeVariant() {
+        return WerewolfBiomeVariant.byOrdinal(this.entityData.get(DATA_BIOME_VARIANT));
+    }
+
+    public void setBiomeVariant(WerewolfBiomeVariant variant) {
+        this.entityData.set(DATA_BIOME_VARIANT, variant.ordinal());
+    }
+
+    public boolean isDancing() {
+        return this.entityData.get(DATA_DANCING);
+    }
+
+    public void setDancing(boolean dancing) {
+        this.entityData.set(DATA_DANCING, dancing);
+    }
+
+    public void triggerDance(int ticks) {
+        this.danceTicks = Math.max(this.danceTicks, ticks);
+        this.setDancing(true);
     }
 
     public boolean isFestive() {
@@ -74,6 +102,13 @@ public class WerewolfEntity extends Monster {
         super.onAddedToLevel();
         if (!this.level().isClientSide() && !(this instanceof AlphaWerewolfEntity)) {
             var pd = this.getPersistentData();
+            if (!pd.contains("wereworld_biome_variant")) {
+                WerewolfBiomeVariant variant = WerewolfBiomeVariant.fromBiome(this.level().getBiome(this.blockPosition()));
+                pd.putInt("wereworld_biome_variant", variant.ordinal());
+                setBiomeVariant(variant);
+            } else {
+                setBiomeVariant(WerewolfBiomeVariant.byOrdinal(pd.getIntOr("wereworld_biome_variant", 0)));
+            }
             if (!pd.getBooleanOr("wereworld_festive_rolled", false)) {
                 pd.putBoolean("wereworld_festive_rolled", true);
                 int month = java.time.LocalDate.now().getMonthValue();
@@ -280,6 +315,50 @@ public class WerewolfEntity extends Monster {
                 }
             }
         }
+
+        // Baile de manada por tocadiscos cercano o activación aleatoria
+        if (!this.level().isClientSide()) {
+            if (this.getTarget() != null || this.isAggressive()) {
+                this.danceTicks = 0;
+                if (this.isDancing()) {
+                    this.setDancing(false);
+                }
+            } else {
+                if (this.tickCount % 20 == 0 && hasPlayingJukeboxNearby()) {
+                    this.danceTicks = Math.max(this.danceTicks, 60);
+                } else if (this.tickCount % 200 == 0 && this.danceTicks <= 0 && this.random.nextFloat() < 0.04F) {
+                    var pack = this.level().getEntitiesOfClass(WerewolfEntity.class, this.getBoundingBox().inflate(12.0));
+                    if (pack.size() >= 2) {
+                        for (WerewolfEntity member : pack) {
+                            if (member.getTarget() == null && !member.isAggressive()) {
+                                member.triggerDance(120);
+                            }
+                        }
+                    }
+                }
+                if (this.danceTicks > 0) {
+                    this.danceTicks--;
+                    if (!this.isDancing()) {
+                        this.setDancing(true);
+                    }
+                } else if (this.isDancing()) {
+                    this.setDancing(false);
+                }
+            }
+        }
+    }
+
+    private boolean hasPlayingJukeboxNearby() {
+        net.minecraft.core.BlockPos origin = this.blockPosition();
+        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+                origin.offset(-10, -4, -10), origin.offset(10, 4, 10))) {
+            var state = this.level().getBlockState(pos);
+            if (state.is(net.minecraft.world.level.block.Blocks.JUKEBOX)
+                    && state.getValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -51,6 +51,27 @@ public class AlphaWerewolfEntity extends WerewolfEntity {
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel sl) {
+            var pd = this.getPersistentData();
+            if (!pd.getBooleanOr("wereworld_druid_spawned", false)) {
+                pd.putBoolean("wereworld_druid_spawned", true);
+                var existing = sl.getEntitiesOfClass(DruidWerewolfEntity.class, this.getBoundingBox().inflate(12.0));
+                if (existing.isEmpty()) {
+                    DruidWerewolfEntity druid = com.wereworld.registry.ModEntities.DRUID_WEREWOLF.get()
+                            .create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+                    if (druid != null) {
+                        druid.snapTo(this.getX() + 2.0, this.getY(), this.getZ() + 2.0, this.getYRot(), 0.0F);
+                        druid.applyDifficultyScaling(sl.getDifficulty());
+                        sl.addFreshEntity(druid);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
 

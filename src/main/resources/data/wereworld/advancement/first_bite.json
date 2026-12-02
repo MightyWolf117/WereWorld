@@ -1,0 +1,22 @@
+{
+  "parent": "wereworld:root",
+  "display": {
+    "icon": {
+      "id": "wereworld:werewolf_blood_vial"
+    },
+    "title": {
+      "translate": "ach.wereworld.first_bite.name"
+    },
+    "description": {
+      "translate": "ach.wereworld.first_bite.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "unlock": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

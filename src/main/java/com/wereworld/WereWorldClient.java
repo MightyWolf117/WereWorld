@@ -181,6 +181,10 @@ public class WereWorldClient {
                     wwState.hurtProgress = player.hurtTime > 0 ? Math.max(0.0F, (player.hurtTime - partialTick) / 10.0F) : 0.0F;
                     wwState.isFeralSprint = !wwState.isEating && (player.isSprinting() || state.walkAnimationSpeed > 0.62F);
                     wwState.isAggressive = wwState.isFeralSprint || wwState.attackTime > 0.0F;
+                    wwState.isSwimming = player.isSwimming() || (player.isInWater() && !player.onGround());
+                    wwState.isSleeping = player.isSleeping();
+                    wwState.isDancing = com.wereworld.network.SyncDancePayload.isEntityDancingClient(
+                            player.getId(), player.level().getGameTime());
 
                     Identifier tex = isAlpha ? ALPHA_WEREWOLF_ENTITY_TEXTURE : WEREWOLF_ENTITY_TEXTURE;
                     var renderType = model.renderType(tex);
@@ -267,11 +271,16 @@ public class WereWorldClient {
         event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), AlphaWerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.HUNTER.get(), com.wereworld.client.renderer.HunterRenderer::new);
         event.registerEntityRenderer(ModEntities.NYXAR_BOSS.get(), com.wereworld.client.renderer.NyxarBossRenderer::new);
+        event.registerEntityRenderer(ModEntities.DRUID_WEREWOLF.get(), com.wereworld.client.renderer.DruidWerewolfRenderer::new);
+        event.registerEntityRenderer(ModEntities.CERBERUS_BOSS.get(), com.wereworld.client.renderer.CerberusRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_GREATSWORD.get(), com.wereworld.client.renderer.ThrownWeaponRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_CURSED_AXE.get(), com.wereworld.client.renderer.ThrownWeaponRenderer::new);
     }
 
     private void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, WerewolfModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.ALPHA_WEREWOLF, WerewolfModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.NYXAR_BOSS, WerewolfModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.CERBERUS, com.wereworld.client.model.CerberusModel::createBodyLayer);
     }
 }

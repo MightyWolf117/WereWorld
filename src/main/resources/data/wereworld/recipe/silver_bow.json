@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EBE",
+    "EBE",
+    "EBE"
+  ],
+  "key": {
+    "E": "wereworld:enchanted_silver_block",
+    "B": "minecraft:bow"
+  },
+  "result": {
+    "id": "wereworld:silver_bow",
+    "count": 1
+  }
+}

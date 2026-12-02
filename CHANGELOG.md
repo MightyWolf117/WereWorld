@@ -4,6 +4,45 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+
+## [2.0.0] - 2026-12-01
+
+### Grandes Sistemas de WereWorld 2.0
+- **Corrección de Debilidad al Fuego**: La vulnerabilidad x2 al fuego ahora aplica exclusivamente en forma licántropa transformada (`isLycanthrope && isTransformed`) o en entidades `WerewolfEntity`, nunca en forma humana.
+- **Visión de Depredador Configurable (`PredatorVisionScreen`, `Config`)**: Menú GUI accesible desde el inventario (`Visión`) con barra de distancia (`10-300`), filtro por tipo de mob (`Todos`, `Hostiles`, `Pasivos`, `Neutrales`) y cantidad máxima (`1-500` o `Sin Límites`).
+- **Dificultad Modular por Mundo (`WorldDifficultyData`, `DifficultyScalingHandler`, `WorldDifficultyScreen`)**: Permite ajustar independientemente Vida (hasta `9999` HP efectivos incluso en Fácil), Ataque, Perforación de Mobs, Multiplicador de Drops y Frecuencia de Spawns.
+- **Sistema de Alimentación 50/50 y Tabla de Alimentación (`NutritionManager`, `NutritionTableScreen`, `RpgPlayerHudOverlay`)**:
+  - Hambre máxima `50.0` y Saturación máxima `50.0` con aplicación íntegra de la saturación indicada (p. ej. `28` en carne de licántropo sin recorte vanilla de `20`).
+  - **Dieta Balanceada** (`>10` comidas mixtas animal+vegetal): `+10%` a todas las estadísticas.
+  - **Carnívoro** (mayoría animal): `+15%` a estadísticas ofensivas.
+  - **Vegetariano** (mayoría vegetal): `+15%` a estadísticas defensivas (conservando el llenado de hambre vegetal).
+- **Agrupación Oficial de Estadísticas en 3 Bloques (`RpgClientHandler`)**:
+  - **Stats de Vida**: Vida Máxima, Robo de Vida, Suerte.
+  - **Stats de Ataque**: Ataque, Perforación, Probabilidad de Crítico, Daño Crítico.
+  - **Stats de Defensa**: Defensa, Resistencia, Daño Recibido Reducido.
+- **9 Variantes de Bioma, Animaciones Avanzadas, Baile de Manada y Licántropo Druida**:
+  - 9 variantes visuales de licántropo según el bioma (`pale`, `woods`, `ashen`, `black`, `chestnut`, `rusty`, `spotted`, `striped`, `snowy`).
+  - Animaciones de nadar, agacharse/caminar agachado, dormir, transformación envuelta en llamas rojas y baile de manada (por tocadiscos, aleatorio o comandos `/bailar` y `/dance`).
+  - Nuevo mob **Licántropo Druida** (`DruidWerewolfEntity`): no ataca, aparece junto al Alfa, lo cura (`200%` de su ataque) y fortalece con Fuerza/Resistencia cada 30s, y otorga la pasiva **Refuerzos** (`+10%` vida máxima a licántropos salvajes).
+- **Jefe Cerbero, Bastión del Nether y 5 Armas Temáticas**:
+  - **Cerbero, el Guardián Caído** (`CerberusBossEntity`): modelo 3D de 3 cabezas, 4 fases (*Incineración*, *Ascua Infernal*, *Frenesí de Almas Azules*) y drop garantizado de `cerberus_heart`.
+  - **Bastión de Cerbero** (`CerberusBastionManager`, `DungeonProtectionManager`): fortaleza horizontal indestructible en el Nether con compuertas por oleadas y puente colapsable.
+  - **5 Armas Únicas**: *El Colmillo del Lobo Primigenio*, *Espada Larga del Espadachín Lupino* (lanzable y clavable como bloque sólido), *Hoja del Depredador Infernal* (quema vida en stats + *Cañón Incinerador* en lava), *Arco del Cazador Ascendido* (+90% daño, cohetes y Veneno de Plata) y *Hacha de Guerrero Maldito* (corte giratorio en 3ª persona y explosión con quema de 90% HP).
+- **El Foso de los Caídos y Menú de Logros Retroactivos**:
+  - Dungeon persistente e indestructible (`PitOfTheFallenManager`) con escalado dinámico `30% / 45% / 70%`, ruleta de 10 pasivas influenciada por Suerte, drops `x3`, temporizador elegido sin salida anticipada y penalización de muerte.
+  - **Menú de Logros Retroactivos y Progresos Vanilla (`AchievementsScreen`, `AchievementsManager`, `data/wereworld/advancement/`)**: Pestaña dedicada en la ventana de Progresos vanilla y menú rápido desde el inventario, actualizados retroactivamente (incluyendo el logro de bailar con un licántropo salvaje).
+- **Mejoras Visuales y de Interfaz**:
+  - Cerbero reconstruido como **jefe bípedo musculoso** siguiendo el arte conceptual (cabeza central de fuego naranja, cabezas laterales de fuego azul alma, torso con grietas de magma y grebas con pinchos).
+  - Las 9 variantes de bioma de licántropo rediseñadas con patrones biológicos reales por clima/bioma (lobo gris, bosque, cenizo, negro, castaño, cuón cobrizo, licaón moteado, rayado de cañón y lobo ártico).
+  - Licántropo Druida usa la skin del bioma correspondiente, porta un báculo mágico (`druid_staff`) y realiza animación de brazos canalizando partículas mágicas.
+  - Corregido el orden de renderizado del fondo en los menús GUI (`PredatorVisionScreen`, `WorldDifficultyScreen`, `NutritionTableScreen`, `AchievementsScreen`) para eliminar la opacidad oscura sobre botones y textos.
+  - Texturas **64x64 HD** para todas las armas temáticas, ítems, bloque de plata encantada, báculo druida y huevos generadores específicos de **Licántropo Druida** (`druid_werewolf_spawn_egg`) y **Cerbero** (`cerberus_boss_spawn_egg`).
+  - Altar interactivo (`PitTimerScreen` con descripción completa de la pasiva) en la entrada del Foso de los Caídos con HUD `MM:SS`, selector de duración y sacrificio de estadística (Pasiva 7), bloqueo de teletransporte durante la incursión, salida segura al finalizar, multiplicador x3 de XP en críticos (Pasiva 2), avisos de compuerta en el Bastión de Cerbero, generación natural en Nether/Overworld y actualización del Códice 2.0.
+  - Animaciones de tensado 64x64 (`_pulling_0..2`) para `silver_bow` y `ascended_hunter_bow` con orientación idéntica al arco vanilla (`top-left` frontal), modelos 3D de 2 bloques y orientación direccional (`FACING` + `ThrownWeaponRenderer`) para `lodged_greatsword` y el nuevo bloque `lodged_cursed_axe`, lanzamiento natural al mantener clic derecho en `cursed_warrior_axe`, y escala visual de `>= 2` bloques en mano para espadas largas, hacha y arcos.
+  - Configurado `build.gradle` (`tasks.named('jar')`) para guardar automáticamente todas las compilaciones en `Release/wereworld`.
+  - Cálculo de estadísticas RPG actualizado para reflejar efectos de poción/estado activos (`Resistencia`, `Depredador APEX`) y mostrar la reducción real combinada de daño recibido (Armadura/Defensa + Resistencia + Dieta) en `RpgClientHandler`.
+  - Corregida la inyección del bioma `wereworld:dark_pine_forest` en `ModBiomeInjector` reemplazando puntos climáticos reales en lugar de duplicarlos (permitiendo `/locate biome wereworld:dark_pine_forest`) y añadido `/wereworld locate <dark_pine_forest|nyxar_dungeon|hunter_cabin|cerberus_bastion|pit_of_fallen>` con coordenadas clicables.
+
 ## [1.5.1] - 2026-11-30
 
 ### Corrección de Recetas de Compatibilidad con Farmer's Delight (26.3)

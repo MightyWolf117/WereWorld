@@ -25,6 +25,14 @@ public class ModEntities {
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "hunter"));
     public static final ResourceKey<EntityType<?>> NYXAR_BOSS_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "nyxar_boss"));
+    public static final ResourceKey<EntityType<?>> DRUID_WEREWOLF_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "druid_werewolf"));
+    public static final ResourceKey<EntityType<?>> CERBERUS_BOSS_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "cerberus_boss"));
+    public static final ResourceKey<EntityType<?>> THROWN_GREATSWORD_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_greatsword"));
+    public static final ResourceKey<EntityType<?>> THROWN_CURSED_AXE_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_cursed_axe"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WerewolfEntity>> WEREWOLF =
             ENTITIES.register("werewolf", () ->
@@ -54,6 +62,37 @@ public class ModEntities {
                             .fireImmune()
                             .clientTrackingRange(16)
                             .build(NYXAR_BOSS_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.DruidWerewolfEntity>> DRUID_WEREWOLF =
+            ENTITIES.register("druid_werewolf", () ->
+                    EntityType.Builder.of(com.wereworld.entity.DruidWerewolfEntity::new, MobCategory.MONSTER)
+                            .sized(1.4F, 3.5F)
+                            .clientTrackingRange(10)
+                            .build(DRUID_WEREWOLF_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.CerberusBossEntity>> CERBERUS_BOSS =
+            ENTITIES.register("cerberus_boss", () ->
+                    EntityType.Builder.of(com.wereworld.entity.CerberusBossEntity::new, MobCategory.MONSTER)
+                            .sized(2.2F, 4.4F)
+                            .fireImmune()
+                            .clientTrackingRange(16)
+                            .build(CERBERUS_BOSS_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.ThrownGreatswordEntity>> THROWN_GREATSWORD =
+            ENTITIES.register("thrown_greatsword", () ->
+                    EntityType.Builder.<com.wereworld.entity.ThrownGreatswordEntity>of(com.wereworld.entity.ThrownGreatswordEntity::new, MobCategory.MISC)
+                            .sized(0.75F, 0.75F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(THROWN_GREATSWORD_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.ThrownCursedAxeEntity>> THROWN_CURSED_AXE =
+            ENTITIES.register("thrown_cursed_axe", () ->
+                    EntityType.Builder.<com.wereworld.entity.ThrownCursedAxeEntity>of(com.wereworld.entity.ThrownCursedAxeEntity::new, MobCategory.MISC)
+                            .sized(0.75F, 0.75F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(THROWN_CURSED_AXE_KEY));
 
     public static void register(IEventBus eventBus) {
         ENTITIES.register(eventBus);

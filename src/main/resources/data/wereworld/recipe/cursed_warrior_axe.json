@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "wereworld:true_wolfite_axe",
+    "wereworld:true_wolfite_axe",
+    "wereworld:cerberus_heart"
+  ],
+  "result": {
+    "id": "wereworld:cursed_warrior_axe",
+    "count": 1
+  }
+}

@@ -216,6 +216,8 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
     public void setupAnim(WerewolfRenderState state) {
         super.setupAnim(state);
         this.santaHat.visible = state.isFestive;
+        this.body.zRot = 0.0F;
+        this.head.yRot = 0.0F;
 
         float limbSwing = state.walkAnimationPos;
         float limbSwingAmount = state.walkAnimationSpeed;
@@ -238,8 +240,9 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.body.xScale = 1.0F + diaphragmBreath * 0.025F;
         this.body.zScale = 1.0F + diaphragmBreath * 0.035F;
 
-        // Factor de carrera cuadrúpeda (apoyándose en las 4 extremidades al perseguir o esprintar)
-        boolean wantsQuadGallop = !state.isEating && (state.isFeralSprint || (state.isAggressive && limbSwingAmount > 0.12F));
+        // Factor de carrera cuadrúpeda (apoyándose en las 4 extremidades al perseguir o esprintar; nunca al agacharse/nadar/dormir/bailar)
+        boolean wantsQuadGallop = !state.isEating && !state.isCrouching && !state.isSwimming && !state.isSleeping && !state.isDancing
+                && (state.isFeralSprint || (state.isAggressive && limbSwingAmount > 0.12F));
         float quadFactor = wantsQuadGallop ? Mth.clamp((limbSwingAmount - 0.08F) * 2.2F, 0.0F, 1.0F) : 0.0F;
         if (state.attackTime > 0.0F) {
             // Al lanzar un zarpazo, se incorpora parcialmente sobre las patas traseras para desgarrar
@@ -487,5 +490,136 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         this.tailTip.xRot = 0.32F * (1.0F - quadFactor * 0.5F) + Mth.sin(age * 0.075F - 0.85F) * 0.10F;
         this.tailTip.yRot = Mth.sin(age * 0.055F - 0.75F) * 0.22F + Mth.cos(limbSwing * 0.55F - 0.7F) * 0.28F * limbSwingAmount;
+
+        // =========================================================================
+        // 8. AGACHARSE Y CAMINAR AGACHADO (Sigilo de depredador)
+        // =========================================================================
+        if (state.isCrouching && !state.isSwimming && !state.isSleeping) {
+            float sneakStride = Mth.sin(limbSwing * 0.65F) * limbSwingAmount;
+            this.body.y = 13.8F + Mth.abs(sneakStride) * 0.6F;
+            this.body.xRot = 0.45F;
+            this.chest.xRot = 0.36F;
+            this.head.y = -11.0F;
+            this.head.xRot = -0.58F + headPitch * 0.6F;
+            this.rightLeg.y = 14.5F;
+            this.leftLeg.y = 14.5F;
+            this.rightLeg.xRot = -0.78F + sneakStride * 0.55F;
+            this.leftLeg.xRot = -0.78F - sneakStride * 0.55F;
+            this.rightShin.xRot = 1.25F;
+            this.leftShin.xRot = 1.25F;
+            this.rightFoot.xRot = -0.45F;
+            this.leftFoot.xRot = -0.45F;
+            this.rightArm.xRot = -0.55F - sneakStride * 0.45F;
+            this.leftArm.xRot = -0.55F + sneakStride * 0.45F;
+            this.rightForearm.xRot = -0.85F;
+            this.leftForearm.xRot = -0.85F;
+        } else {
+            this.rightLeg.y = 12.0F;
+            this.leftLeg.y = 12.0F;
+        }
+
+        // =========================================================================
+        // 9. ANIMACIÓN DE NADAR (Nado horizontal con brazada rítmica)
+        // =========================================================================
+        if (state.isSwimming && !state.isSleeping) {
+            float swimPhase = age * 0.26F + limbSwing * 0.4F;
+            float strokeR = Mth.sin(swimPhase);
+            float strokeL = Mth.sin(swimPhase + Mth.PI);
+            this.body.y = 14.5F + Mth.sin(swimPhase * 0.5F) * 0.6F;
+            this.body.xRot = 1.38F;
+            this.chest.xRot = 0.22F;
+            this.head.xRot = -1.25F + headPitch * 0.4F;
+            this.rightArm.xRot = -1.65F + strokeR * 0.85F;
+            this.leftArm.xRot = -1.65F + strokeL * 0.85F;
+            this.rightArm.zRot = 0.35F;
+            this.leftArm.zRot = -0.35F;
+            this.rightForearm.xRot = -0.35F + Math.max(0.0F, strokeR) * 0.45F;
+            this.leftForearm.xRot = -0.35F + Math.max(0.0F, strokeL) * 0.45F;
+            this.rightLeg.xRot = 0.85F + strokeL * 0.55F;
+            this.leftLeg.xRot = 0.85F + strokeR * 0.55F;
+            this.rightShin.xRot = 0.35F;
+            this.leftShin.xRot = 0.35F;
+            this.tail.xRot = 0.15F;
+            this.tail.yRot = Mth.sin(swimPhase * 1.4F) * 0.38F;
+        }
+
+        // =========================================================================
+        // 10. ANIMACIÓN DE DORMIR (Acurrucado con respiración lenta)
+        // =========================================================================
+        if (state.isSleeping) {
+            float sleepBreath = Mth.sin(age * 0.04F);
+            this.body.y = 19.8F;
+            this.body.z = 2.0F;
+            this.body.xRot = 1.46F;
+            this.chest.xRot = 0.24F + sleepBreath * 0.03F;
+            this.head.xRot = -0.45F;
+            this.head.yRot = 0.32F;
+            this.head.zRot = 0.42F;
+            this.jaw.xRot = 0.03F;
+            this.rightArm.xRot = -1.15F;
+            this.leftArm.xRot = -1.15F;
+            this.rightForearm.xRot = -0.55F;
+            this.leftForearm.xRot = -0.55F;
+            this.rightLeg.y = 19.5F;
+            this.leftLeg.y = 19.5F;
+            this.rightLeg.xRot = -1.25F;
+            this.leftLeg.xRot = -1.25F;
+            this.rightShin.xRot = 1.65F;
+            this.leftShin.xRot = 1.65F;
+            this.tail.xRot = 0.25F;
+            this.tail.yRot = 0.72F + sleepBreath * 0.08F;
+        }
+
+        // =========================================================================
+        // 11. ANIMACIÓN DE BAILE DE MANADA (/bailar, /dance, tocadiscos o aleatorio)
+        // =========================================================================
+        if (state.isDancing && !state.isSleeping && !state.isSwimming) {
+            float beat = age * 0.36F;
+            float bounce = Math.abs(Mth.sin(beat));
+            float sway = Mth.sin(beat * 0.5F);
+            this.body.y = 9.5F + bounce * 1.6F;
+            this.body.xRot = 0.08F + Mth.cos(beat) * 0.10F;
+            this.body.yRot = sway * 0.35F;
+            this.body.zRot = sway * 0.14F;
+            this.chest.xRot = 0.12F - bounce * 0.12F;
+            this.chest.yRot = -sway * 0.25F;
+            this.head.xRot = -0.18F + Mth.sin(beat * 2.0F) * 0.16F;
+            this.head.zRot = -sway * 0.22F;
+            this.jaw.xRot = 0.18F + bounce * 0.22F;
+
+            this.rightArm.xRot = -1.25F + Mth.sin(beat) * 0.55F;
+            this.leftArm.xRot = -1.25F - Mth.sin(beat) * 0.55F;
+            this.rightArm.zRot = 0.45F + sway * 0.25F;
+            this.leftArm.zRot = -0.45F + sway * 0.25F;
+            this.rightForearm.xRot = -0.95F + Mth.cos(beat) * 0.35F;
+            this.leftForearm.xRot = -0.95F - Mth.cos(beat) * 0.35F;
+
+            this.rightLeg.xRot = -0.45F + Math.max(0.0F, Mth.sin(beat)) * 0.55F;
+            this.leftLeg.xRot = -0.45F + Math.max(0.0F, -Mth.sin(beat)) * 0.55F;
+            this.rightShin.xRot = 0.85F + Math.max(0.0F, Mth.sin(beat)) * 0.45F;
+            this.leftShin.xRot = 0.85F + Math.max(0.0F, -Mth.sin(beat)) * 0.45F;
+
+            this.tail.xRot = 0.55F;
+            this.tail.yRot = Mth.sin(beat * 1.5F) * 0.65F;
+            this.tailTip.yRot = Mth.cos(beat * 1.5F) * 0.55F;
+        }
+
+        // =========================================================================
+        // 12. LICÁNTROPO DRUIDA (Sostiene báculo mágico y canaliza hechizos)
+        // =========================================================================
+        if (state.isDruid && !state.isSleeping && !state.isDancing) {
+            if (state.isDruidCasting) {
+                float castWave = Mth.sin(age * 0.35F);
+                this.rightArm.xRot = -1.65F + castWave * 0.25F;
+                this.rightArm.zRot = 0.25F;
+                this.rightForearm.xRot = -0.35F;
+                this.leftArm.xRot = -1.45F - castWave * 0.25F;
+                this.leftArm.zRot = -0.35F;
+                this.leftForearm.xRot = -0.45F;
+            } else {
+                this.rightArm.xRot = -0.75F + Mth.sin(age * 0.08F) * 0.06F;
+                this.rightForearm.xRot = -0.45F;
+            }
+        }
     }
 }

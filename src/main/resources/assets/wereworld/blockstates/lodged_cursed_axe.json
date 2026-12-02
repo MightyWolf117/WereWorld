@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "wereworld:block/lodged_cursed_axe"
+    },
+    "facing=down": {
+      "model": "wereworld:block/lodged_cursed_axe",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "wereworld:block/lodged_cursed_axe",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "wereworld:block/lodged_cursed_axe",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "wereworld:block/lodged_cursed_axe",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "wereworld:block/lodged_cursed_axe",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

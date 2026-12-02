@@ -99,17 +99,8 @@ public class RpgStatsManager {
         }
 
     public static double getMobPiercingPercent(Level level) {
-        if (level.getLevelData().isHardcore()) {
-            return 40.0;
-            }
-        Difficulty diff = level.getDifficulty();
-        return switch (diff) {
-            case PEACEFUL -> 0.0;
-            case EASY -> 10.0;
-            case NORMAL -> 25.0;
-            case HARD -> 40.0;
-            };
-        }
+        return com.wereworld.difficulty.WorldDifficultyData.getEffectivePiercing(level);
+    }
 
     /**
      * Recalcula los valores originales (limpiando primero cualquier modificador RPG),
@@ -146,22 +137,45 @@ public class RpgStatsManager {
             data.setDirty();
             }
 
-        // 2. Recalcular bonos de árbol de habilidades + 6 accesorios equipados
+        // 2. Recalcular bonos de árbol de habilidades + 6 accesorios equipados + dieta + Hoja Infernal
         profile.recomputeSkillBranchTotals();
         RpgGearManager.applyGearBonuses(player, profile);
+        com.wereworld.nutrition.NutritionManager.applyDietBonuses(player, profile);
+        var pd = player.getPersistentData();
+        profile.gearFlatAttack += pd.getDoubleOr("wereworld_infernal_bonus_attack", 0.0);
+        profile.gearFlatDefense += pd.getDoubleOr("wereworld_infernal_bonus_defense", 0.0);
+        profile.gearFlatMaxHealth += pd.getDoubleOr("wereworld_infernal_bonus_max_health", 0.0);
+        profile.gearFlatCritDamage += pd.getDoubleOr("wereworld_infernal_bonus_crit_damage", 0.0);
+        profile.gearFlatPiercing += pd.getDoubleOr("wereworld_infernal_bonus_piercing", 0.0);
+        com.wereworld.dungeon.PitOfTheFallenManager.applyPassive7Sacrifice(player, profile);
+
+        // 2.5 Efectos de poción / estado activos (Resistencia vanilla, Depredador APEX)
+        var resEffect = player.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+        if (resEffect != null) {
+            profile.gearPctResistance += (resEffect.getAmplifier() + 1) * 20.0;
+        }
+        if (profile.hasApexPassive || player.hasEffect(ModMobEffects.APEX_PREDATOR)) {
+            double maxHpNow = Math.max(1.0, player.getMaxHealth());
+            double hpPctRemaining = Math.clamp(player.getHealth() / maxHpNow, 0.0, 1.0) * 100.0;
+            double hpPctMissing = Math.max(0.0, 100.0 - hpPctRemaining);
+            profile.gearPctAttack += hpPctRemaining;
+            profile.gearPctCritChance += (hpPctMissing / 1.5) * 2.5;
+            profile.gearPctCritDamage += (hpPctMissing / 1.5) * 3.0;
+        }
 
         // 3. Calcular Suerte y Robo de Vida totales para la ventana de Stats
+        double lifeMult = 1.0 + com.wereworld.nutrition.NutritionManager.getDietLifeBonusMultiplier(player);
         double okamiLuck = profile.hasOkamiGod ? 30.0 : 0.0;
         if (luckAttr != null && okamiLuck > 0.0) {
             luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, okamiLuck, AttributeModifier.Operation.ADD_VALUE));
             }
-        profile.finalLuck = luckAttr != null ? luckAttr.getValue() : okamiLuck;
+        profile.finalLuck = (luckAttr != null ? luckAttr.getValue() : okamiLuck) * lifeMult;
 
         double lifesteal = 0.0;
         int wildLevel = player.getPersistentData().getIntOr("wereworld_wild_level", 0);
         if (wildLevel >= 15) lifesteal += 5.0;
         if (profile.lifestealExpireAt > now) lifesteal += 50.0;
-        profile.finalLifestealPct = lifesteal;
+        profile.finalLifestealPct = lifesteal * lifeMult;
 
         // 4. Aplicar únicamente el delta sobre la base original
         double finalHp = profile.getFinalMaxHealth();
@@ -288,16 +302,16 @@ public class RpgStatsManager {
             recalculateAndApply(sp);
             }
 
-        // 3. Regeneración forzada RPG: 1 saturación = 0.5 corazón (1.0 HP); sin saturación, 2 hambre = 0.5 corazón
+        // 3. Regeneración forzada RPG (50/50): 1 saturación = 0.5 corazón (1.0 HP); sin saturación, 2 hambre = 0.5 corazón
         if (sp.getHealth() < sp.getMaxHealth() && sp.isAlive() && !sp.isCreative() && !sp.isSpectator()) {
-            var foodData = sp.getFoodData();
-            float sat = foodData.getSaturationLevel();
-            if (sat > 0.0F && sp.tickCount % 10 == 0) {
-                float satCost = Math.min(sat, 1.0F);
+            double sat = com.wereworld.nutrition.NutritionManager.getSaturation(sp);
+            double hunger = com.wereworld.nutrition.NutritionManager.getHunger(sp);
+            if (sat > 0.0 && sp.tickCount % 10 == 0) {
+                float satCost = (float) Math.min(sat, 1.0);
                 sp.heal(satCost);
-                foodData.setSaturation(Math.max(0.0F, sat - satCost));
-            } else if (sat <= 0.0F && foodData.getFoodLevel() >= 2 && sp.tickCount % 20 == 0) {
-                foodData.setFoodLevel(foodData.getFoodLevel() - 2);
+                com.wereworld.nutrition.NutritionManager.consumeSaturation(sp, satCost);
+            } else if (sat <= 0.0 && hunger >= 2.0 && sp.tickCount % 20 == 0) {
+                com.wereworld.nutrition.NutritionManager.consumeHunger(sp, 2.0);
                 sp.heal(1.0F);
             }
             // Compatibilidad opcional Farmer's Delight: Comfort aporta +0.5 HP extra cada 20 ticks
