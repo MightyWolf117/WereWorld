@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "minecraft:blue_ice"
+  },
+  "result": {
+    "id": "wereworld:ice_phase0_chestplate",
+    "count": 1
+  }
+}

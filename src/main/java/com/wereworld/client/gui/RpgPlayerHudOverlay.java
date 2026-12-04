@@ -34,9 +34,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class RpgPlayerHudOverlay {
 
     private record FloatingDamage(double x, double y, double z, float amount, boolean isCrit, long createdAtMs) {}
+    private record StatusAlert(String key, String label, int colorRgb, long expiresAtMs) {}
 
     private static final List<FloatingDamage> DAMAGE_NUMBERS = new CopyOnWriteArrayList<>();
+    private static final List<StatusAlert> STATUS_ALERTS = new CopyOnWriteArrayList<>();
     private static final long INDICATOR_LIFETIME_MS = 1000L;
+
+    public static void addStatusAlert(String key, String label, int colorRgb, int durationMs) {
+        long now = System.currentTimeMillis();
+        STATUS_ALERTS.removeIf(a -> a.key().equals(key) || a.expiresAtMs() <= now);
+        if (STATUS_ALERTS.size() >= 6) {
+            STATUS_ALERTS.remove(0);
+        }
+        STATUS_ALERTS.add(new StatusAlert(key, label, colorRgb, now + Math.max(800, durationMs)));
+    }
 
     public static void addDamageIndicator(double x, double y, double z, float amount, boolean isCrit) {
         if (DAMAGE_NUMBERS.size() >= 32) {
@@ -76,12 +87,137 @@ public class RpgPlayerHudOverlay {
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
 
-        // 1. Indicadores flotantes de daño en pantalla
+        // 1. Indicadores flotantes de daño en pantalla y alertas de activación de efectos
         renderFloatingDamageNumbers(g, font, mc, screenW, screenH);
+        renderStatusAlerts(g, font, screenW, screenH);
 
         // 2. Barras RPG numéricas de Vida, Armadura y Hambre (Supervivencia / Aventura)
         if (com.wereworld.Config.VITAL_HUD_ENABLED.get() && mc.gameMode != null && mc.gameMode.canHurtPlayer()) {
             renderRpgVitalBars(g, font, mc.player, screenW, screenH);
+            renderCombatIndicators(g, font, screenW, screenH);
+            renderEquipmentDurability(g, font, mc.player, screenW, screenH);
+        }
+    }
+
+    private static void renderStatusAlerts(GuiGraphicsExtractor g, Font font, int screenW, int screenH) {
+        if (STATUS_ALERTS.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        STATUS_ALERTS.removeIf(a -> a.expiresAtMs() <= now);
+        int baseX = screenW - 10;
+        int baseY = screenH / 2 - (STATUS_ALERTS.size() * 16) / 2;
+        int idx = 0;
+        for (StatusAlert alert : STATUS_ALERTS) {
+            long rem = alert.expiresAtMs() - now;
+            int alpha = rem < 400L ? Math.max(30, (int) (255 * (rem / 400.0))) : 230;
+            int rgb = alert.colorRgb() & 0x00FFFFFF;
+            int bg = (Math.min(185, alpha) << 24) | 0x0D111A;
+            int border = (alpha << 24) | rgb;
+            int textCol = (alpha << 24) | 0xF8FAFC;
+            int w = font.width(alert.label()) + 14;
+            int x = baseX - w;
+            int y = baseY + idx * 17;
+            g.fill(x, y, x + w, y + 14, bg);
+            g.fill(x, y, x + w, y + 1, border);
+            g.fill(x, y + 13, x + w, y + 14, border);
+            g.fill(x, y, x + 3, y + 14, border);
+            g.text(font, alert.label(), x + 6, y + 3, textCol, true);
+            idx++;
+        }
+    }
+
+    private static void renderCombatIndicators(GuiGraphicsExtractor g, Font font, int screenW, int screenH) {
+        int x = screenW / 2 - 58;
+        int y = screenH - 68;
+
+        // Barra de acumulación de Contraataque (Venganza 0..500)
+        if (ClientRpgStatsData.vengeancePts > 0.05) {
+            double pts = Math.min(500.0, ClientRpgStatsData.vengeancePts);
+            float ratio = (float) (pts / 500.0);
+            int barW = 116;
+            boolean ready = pts >= 500.0;
+            int fillCol = ready ? 0xFFFF9800 : 0xFFE65100;
+            int borderCol = ready ? 0xFFFFD54F : 0xFF7C2D12;
+            drawRpgBar(g, x, y, barW, 11, ratio, 0xCC160B05, fillCol, borderCol);
+            String txt = ready
+                    ? "⚔ Contraataque: 500/500 ¡LISTO!"
+                    : String.format(Locale.ROOT, "⚔ Contraataque: %.0f / 500", pts);
+            drawCenteredText(g, font, txt, x, y + 2, barW, ready ? 0xFFFFF59D : 0xFFFFFFFF);
+            y -= 13;
+        }
+
+        // Chips de estado activos (Abrumar / Bloqueo Perforación / Arrebatar)
+        if (ClientRpgStatsData.overwhelmPrep) {
+            String t = "✦ Abrumar: 100% Perf.";
+            int w = font.width(t) + 10;
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC1C1917);
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFFFACC15);
+            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFFDE047);
+            y -= 12;
+        } else if (ClientRpgStatsData.pierceLockSecs > 0) {
+            String t = "✖ Perf. 0 (" + ClientRpgStatsData.pierceLockSecs + "s)";
+            int w = font.width(t) + 10;
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC111827);
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFF9CA3AF);
+            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFD1D5DB);
+            y -= 12;
+        }
+        if (ClientRpgStatsData.snatchSecs > 0) {
+            String t = "✦ Robo Stats (" + ClientRpgStatsData.snatchSecs + "s)";
+            int w = font.width(t) + 10;
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC1E1B2E);
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFFA855F7);
+            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFE9D5FF);
+        }
+    }
+
+    private static final net.minecraft.world.entity.EquipmentSlot[] DURABILITY_SLOTS = {
+            net.minecraft.world.entity.EquipmentSlot.HEAD,
+            net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS,
+            net.minecraft.world.entity.EquipmentSlot.FEET,
+            net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+            net.minecraft.world.entity.EquipmentSlot.OFFHAND
+    };
+    private static final java.util.List<net.minecraft.world.item.ItemStack> DURABILITY_SCRATCH = new java.util.ArrayList<>(6);
+
+    private static void renderEquipmentDurability(GuiGraphicsExtractor g, Font font, Player player, int screenW, int screenH) {
+        DURABILITY_SCRATCH.clear();
+        for (var s : DURABILITY_SLOTS) {
+            var st = player.getItemBySlot(s);
+            if (!st.isEmpty() && st.isDamageableItem() && st.getMaxDamage() > 0) {
+                DURABILITY_SCRATCH.add(st);
+            }
+        }
+        if (DURABILITY_SCRATCH.isEmpty()) return;
+
+        int rowH = 18;
+        int panelW = 74;
+        int x = 6;
+        int startY = screenH - 8 - DURABILITY_SCRATCH.size() * rowH;
+
+        for (int i = 0; i < DURABILITY_SCRATCH.size(); i++) {
+            var st = DURABILITY_SCRATCH.get(i);
+            int max = st.getMaxDamage();
+            int rem = Math.max(0, max - st.getDamageValue());
+            float ratio = Math.clamp((float) rem / (float) max, 0.0F, 1.0F);
+            int y = startY + i * rowH;
+
+            g.fill(x, y, x + panelW, y + rowH - 1, 0xAA0F141E);
+            g.fill(x, y, x + 2, y + rowH - 1, ratio > 0.5F ? 0xFF22C55E : (ratio > 0.2F ? 0xFFFACC15 : 0xFFEF4444));
+            g.item(st, x + 3, y);
+
+            String txt = rem + "/" + max;
+            int col = ratio > 0.5F ? 0xFFE2E8F0 : (ratio > 0.2F ? 0xFFFDE047 : 0xFFFCA5A5);
+            g.text(font, txt, x + 21, y + 3, col, true);
+
+            // Mini barra de durabilidad debajo del texto
+            int barX = x + 21;
+            int barY = y + 13;
+            int barW = panelW - 24;
+            g.fill(barX, barY, barX + barW, barY + 2, 0xFF1E293B);
+            int fillW = Math.max(1, Math.round(barW * ratio));
+            int barCol = ratio > 0.5F ? 0xFF22C55E : (ratio > 0.2F ? 0xFFFACC15 : 0xFFEF4444);
+            g.fill(barX, barY, barX + fillW, barY + 2, barCol);
         }
     }
 

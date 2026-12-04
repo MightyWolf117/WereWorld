@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "I I",
+    " L "
+  ],
+  "key": {
+    "I": "wereworld:galena_ingot",
+    "L": "wereworld:werewolf_leather"
+  },
+  "result": {
+    "id": "wereworld:galena_armored_claws",
+    "count": 1
+  }
+}

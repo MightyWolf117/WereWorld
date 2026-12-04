@@ -44,6 +44,12 @@ public class DominationHandler {
                     }
                 }
 
+                // Salvaje Niveles 51 a 99: +1% de daño infligido por nivel en forma de licántropo
+                if (wildLevel >= 51 && data.getBooleanOr("wereworld_transformed", false)) {
+                    int extraPct = Math.min(99, wildLevel) - 50;
+                    event.setAmount(event.getAmount() * (1.0F + extraPct * 0.01F));
+                }
+
                 // Salvaje Nivel >= 15: 5% de robo de vida
                 if (wildLevel >= 15) {
                     player.heal(event.getAmount() * 0.05F);
@@ -116,6 +122,108 @@ public class DominationHandler {
                     player.heal(1.0F);
                 }
             }
+        }
+
+        // Carrera Brutal (Nivel 100 Salvaje): -30% consumo de saturación y hambre al moverse
+        boolean isTransformed = data.getBooleanOr("wereworld_transformed", false);
+        if (wildLevel >= 100 && isTransformed && data.getBooleanOr("wereworld_brutal_sprint", false)) {
+            var food = player.getFoodData();
+            float curSat = food.getSaturationLevel();
+            float prevSat = data.getFloatOr("wereworld_brutal_prev_sat", curSat);
+            if (curSat < prevSat) {
+                float restored = curSat + (prevSat - curSat) * 0.30F;
+                food.setSaturation(restored);
+                curSat = restored;
+            }
+            data.putFloat("wereworld_brutal_prev_sat", curSat);
+
+            int curFood = food.getFoodLevel();
+            int prevFood = data.getIntOr("wereworld_brutal_prev_food", curFood);
+            if (curFood < prevFood) {
+                float credit = data.getFloatOr("wereworld_brutal_food_credit", 0.0F) + (prevFood - curFood) * 0.30F;
+                int refund = (int) credit;
+                if (refund > 0) {
+                    curFood = Math.min(20, curFood + refund);
+                    food.setFoodLevel(curFood);
+                    credit -= refund;
+                }
+                data.putFloat("wereworld_brutal_food_credit", credit);
+            }
+            data.putInt("wereworld_brutal_prev_food", curFood);
+        } else if (data.getBooleanOr("wereworld_brutal_sprint", false)) {
+            data.putBoolean("wereworld_brutal_sprint", false);
+            LycanthropyManager.applyAttributes(player);
+        }
+    }
+
+    public static void toggleBrutalSprint(net.minecraft.server.level.ServerPlayer sp) {
+        var data = sp.getPersistentData();
+        boolean isLycan = data.getBooleanOr("wereworld_lycanthrope", false);
+        boolean isTransformed = data.getBooleanOr("wereworld_transformed", false);
+        int wildLevel = data.getIntOr("wereworld_wild_level", 0);
+        if (!isLycan || !isTransformed || wildLevel < 100) {
+            sp.sendSystemMessage(Component.translatable("message.wereworld.brutal_sprint_locked"), true);
+            return;
+        }
+        boolean next = !data.getBooleanOr("wereworld_brutal_sprint", false);
+        data.putBoolean("wereworld_brutal_sprint", next);
+        data.putFloat("wereworld_brutal_prev_sat", sp.getFoodData().getSaturationLevel());
+        data.putInt("wereworld_brutal_prev_food", sp.getFoodData().getFoodLevel());
+        LycanthropyManager.applyAttributes(sp);
+        if (next) {
+            com.wereworld.network.StatusAlertPayload.send(sp, "brutal_sprint", "🐾 Carrera Brutal (4 Patas)", 0xEF4444, 3000);
+        } else {
+            com.wereworld.network.StatusAlertPayload.send(sp, "brutal_sprint", "🐾 Carrera Brutal Desactivada", 0x9CA3AF, 1800);
+        }
+    }
+
+    private static boolean isBrutalSprintActive(Player player) {
+        var d = player.getPersistentData();
+        return d.getBooleanOr("wereworld_lycanthrope", false)
+                && d.getBooleanOr("wereworld_transformed", false)
+                && d.getIntOr("wereworld_wild_level", 0) >= 100
+                && d.getBooleanOr("wereworld_brutal_sprint", false);
+    }
+
+    @SubscribeEvent
+    public static void onLivingFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide() && isBrutalSprintActive(player)) {
+            event.setDamageMultiplier(event.getDamageMultiplier() * 0.85F);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttackEntity(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (isBrutalSprintActive(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+        if (isBrutalSprintActive(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (isBrutalSprintActive(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (isBrutalSprintActive(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeftClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        if (isBrutalSprintActive(event.getEntity())) {
+            event.setCanceled(true);
         }
     }
 

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "wereworld:true_wolfite_ingot"
+  },
+  "result": {
+    "id": "wereworld:lupine_samurai_chestplate",
+    "count": 1
+  }
+}

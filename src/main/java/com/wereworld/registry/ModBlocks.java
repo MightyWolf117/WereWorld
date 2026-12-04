@@ -51,6 +51,17 @@ public class ModBlocks {
                     .sound(SoundType.SLIME_BLOCK)
                     .noOcclusion());
 
+    // ==========================================
+    // BLOQUE DE ALMACENAMIENTO DE CAÑA DE AZÚCAR
+    // ==========================================
+    public static final DeferredBlock<Block> SUGAR_CANE_BLOCK = registerBlockWithItem("sugar_cane_block",
+            Block::new,
+            props -> props
+                    .mapColor(MapColor.PLANT)
+                    .strength(0.5F)
+                    .sound(SoundType.BAMBOO)
+                    .ignitedByLava());
+
     static {
         ModItems.ITEMS.registerItem("charcoal_block", props -> new BlockItem(
                 CHARCOAL_BLOCK.get(),
@@ -262,7 +273,8 @@ public class ModBlocks {
                     .mapColor(MapColor.METAL)
                     .requiresCorrectToolForDrops()
                     .strength(4.0F, 8.0F)
-                    .sound(SoundType.METAL));
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     public static final DeferredBlock<com.wereworld.block.RiceCropBlock> RICE_CROP = BLOCKS.registerBlock("rice_crop",
             com.wereworld.block.RiceCropBlock::new,
@@ -295,7 +307,8 @@ public class ModBlocks {
             props -> props
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F, 3.0F)
-                    .sound(SoundType.WOOD));
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
 
     public static final DeferredBlock<com.wereworld.block.BreadOvenBlock> BREAD_OVEN = registerBlockWithItem("bread_oven",
             com.wereworld.block.BreadOvenBlock::new,
@@ -304,6 +317,7 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(3.5F, 4.0F)
                     .sound(SoundType.STONE)
+                    .noOcclusion()
                     .lightLevel(state -> state.getValue(com.wereworld.block.BreadOvenBlock.LIT) ? 13 : 0));
 
     public static final DeferredBlock<com.wereworld.block.CookingPotBlock> COOKING_POT = registerBlockWithItem("cooking_pot",
@@ -321,7 +335,8 @@ public class ModBlocks {
                     .mapColor(MapColor.WOOD)
                     .requiresCorrectToolForDrops()
                     .strength(2.5F, 3.0F)
-                    .sound(SoundType.WOOD));
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
 
     // ==========================================
     // FAMILIA DE MADERA: PINO OSCURO (DARK PINE)

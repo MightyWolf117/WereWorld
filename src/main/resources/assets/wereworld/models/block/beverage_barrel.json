@@ -1,12 +1,141 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
     "particle": "wereworld:block/beverage_barrel_front",
-    "down": "wereworld:block/beverage_barrel_bottom",
     "up": "wereworld:block/beverage_barrel_top",
+    "down": "wereworld:block/beverage_barrel_bottom",
     "north": "wereworld:block/beverage_barrel_front",
-    "south": "wereworld:block/beverage_barrel_side",
-    "west": "wereworld:block/beverage_barrel_side",
-    "east": "wereworld:block/beverage_barrel_side"
-  }
+    "side": "wereworld:block/beverage_barrel_side"
+  },
+  "elements": [
+    {
+      "name": "staves",
+      "from": [
+        0.5,
+        0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        16,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down"
+        },
+        "north": {
+          "texture": "#north"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "lower_hoop",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "upper_hoop",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "spigot",
+      "from": [
+        7,
+        5,
+        -1
+      ],
+      "to": [
+        9,
+        8,
+        0.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#north"
+        },
+        "down": {
+          "texture": "#north"
+        },
+        "north": {
+          "texture": "#north"
+        },
+        "west": {
+          "texture": "#north"
+        },
+        "east": {
+          "texture": "#north"
+        }
+      }
+    }
+  ]
 }

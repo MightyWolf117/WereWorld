@@ -200,6 +200,38 @@ public class WeaponEffectsHandler {
                     event.getEntity().igniteForSeconds(6.0F);
                 }
             }
+
+            // 3. Garras Blindadas: x2 ataque en licántropo, sangrado y combo encadenado <= 3s
+            if (main.getItem() instanceof ArmoredClawsItem) {
+                boolean isWerewolf = LycanthropyManager.isLycanthrope(sp) && LycanthropyManager.isTransformed(sp);
+                if (isWerewolf) {
+                    dmg *= 2.0F;
+                }
+                if (event.getEntity() instanceof LivingEntity target) {
+                    target.addEffect(new MobEffectInstance(ModMobEffects.BLEEDING, 100, 1));
+                    if (sp.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.CRIMSON_SPORE, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 14, 0.35, 0.4, 0.35, 0.05);
+                        sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 6, 0.25, 0.3, 0.25, 0.08);
+                    }
+                    com.wereworld.network.StatusAlertPayload.send(sp, "bleeding", "✦ Sangrado Activado", 0xDC2626, 2200);
+                    long now = sp.level().getGameTime();
+                    String targetId = target.getStringUUID();
+                    String lastId = sp.getPersistentData().getStringOr("wereworld_claws_target", "");
+                    long lastTime = sp.getPersistentData().getLongOr("wereworld_claws_time", 0L);
+                    int combo = 0;
+                    if (targetId.equals(lastId) && (now - lastTime) <= 60L) {
+                        combo = Math.min(5, sp.getPersistentData().getIntOr("wereworld_claws_combo", 0) + 1);
+                        dmg *= (1.0F + 0.20F * combo);
+                        if (sp.level() instanceof ServerLevel sl) {
+                            sl.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1.0, target.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+                        }
+                        com.wereworld.network.StatusAlertPayload.send(sp, "claws_combo", "✦ Combo Garras x" + (combo + 1) + " (+" + (combo * 20) + "%)", 0xFB7185, 2200);
+                    }
+                    sp.getPersistentData().putString("wereworld_claws_target", targetId);
+                    sp.getPersistentData().putLong("wereworld_claws_time", now);
+                    sp.getPersistentData().putInt("wereworld_claws_combo", combo);
+                }
+            }
             event.setAmount(dmg);
         }
         if (event.getSource().getDirectEntity() != null
@@ -221,6 +253,16 @@ public class WeaponEffectsHandler {
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof Player || !(event.getEntity().level() instanceof ServerLevel sl)) return;
+        for (ItemEntity drop : event.getDrops()) {
+            ItemStack stack = drop.getItem();
+            if (!stack.isEmpty()) {
+                net.minecraft.nbt.CompoundTag tag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+                tag.putBoolean("wereworld_mob_drop", true);
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.of(tag));
+            }
+        }
         if (event.getSource().getEntity() instanceof ServerPlayer sp) {
             if (sp.getMainHandItem().is(ModItems.PRIMORDIAL_WOLF_FANG.get())) {
                 // Saqueo x10 nativo

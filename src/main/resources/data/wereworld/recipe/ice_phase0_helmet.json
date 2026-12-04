@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": "minecraft:blue_ice"
+  },
+  "result": {
+    "id": "wereworld:ice_phase0_helmet",
+    "count": 1
+  }
+}

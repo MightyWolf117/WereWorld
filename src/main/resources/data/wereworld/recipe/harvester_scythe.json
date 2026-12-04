@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    " SW",
+    "S  "
+  ],
+  "key": {
+    "W": "wereworld:wolfite_ingot",
+    "S": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "wereworld:harvester_scythe",
+    "count": 1
+  }
+}

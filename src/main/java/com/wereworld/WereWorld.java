@@ -111,6 +111,21 @@ public class WereWorld {
                 com.wereworld.network.DamageIndicatorPayload::handle
         );
         registrar.playToClient(
+                com.wereworld.network.StatusAlertPayload.TYPE,
+                com.wereworld.network.StatusAlertPayload.STREAM_CODEC,
+                com.wereworld.network.StatusAlertPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncCombatIndicatorsPayload.TYPE,
+                com.wereworld.network.SyncCombatIndicatorsPayload.STREAM_CODEC,
+                com.wereworld.network.SyncCombatIndicatorsPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.ToggleBrutalSprintPayload.TYPE,
+                com.wereworld.network.ToggleBrutalSprintPayload.STREAM_CODEC,
+                com.wereworld.network.ToggleBrutalSprintPayload::handle
+        );
+        registrar.playToClient(
                 com.wereworld.network.SyncWorldDifficultyPayload.TYPE,
                 com.wereworld.network.SyncWorldDifficultyPayload.STREAM_CODEC,
                 com.wereworld.network.SyncWorldDifficultyPayload::handle

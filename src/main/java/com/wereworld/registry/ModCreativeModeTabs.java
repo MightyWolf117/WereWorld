@@ -23,8 +23,9 @@ public class ModCreativeModeTabs {
                         // Libro Guía de WereWorld
                         output.accept(ModItems.GUIDE_BOOK.get());
 
-                        // Carbón Vegetal
+                        // Carbón Vegetal y Almacenamiento
                         output.accept(ModBlocks.CHARCOAL_BLOCK.get());
+                        output.accept(ModBlocks.SUGAR_CANE_BLOCK.get());
 
                         // Familia de la Plata
                         output.accept(ModBlocks.SILVER_ORE.get());
@@ -226,6 +227,29 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.SILVER_BOW.get());
                         output.accept(ModItems.ASCENDED_HUNTER_BOW.get());
                         output.accept(ModItems.CURSED_WARRIOR_AXE.get());
+
+                        // v2.1 Bolsa de Caza, Guadaña y Garras Blindadas
+                        output.accept(ModItems.HUNTING_BAG.get());
+                        output.accept(ModItems.HARVESTER_SCYTHE.get());
+                        output.accept(ModItems.SILVER_ARMORED_CLAWS.get());
+                        output.accept(ModItems.STEEL_ARMORED_CLAWS.get());
+                        output.accept(ModItems.GALENA_ARMORED_CLAWS.get());
+                        output.accept(ModItems.WOLFITE_ARMORED_CLAWS.get());
+                        output.accept(ModItems.TRUE_WOLFITE_ARMORED_CLAWS.get());
+
+                        // v2.1 Armaduras de Bestia
+                        output.accept(ModItems.ICE_PHASE0_HELMET.get());
+                        output.accept(ModItems.ICE_PHASE0_CHESTPLATE.get());
+                        output.accept(ModItems.ICE_PHASE0_LEGGINGS.get());
+                        output.accept(ModItems.ICE_PHASE0_BOOTS.get());
+                        output.accept(ModItems.INFERNAL_GUARDIAN_HELMET.get());
+                        output.accept(ModItems.INFERNAL_GUARDIAN_CHESTPLATE.get());
+                        output.accept(ModItems.INFERNAL_GUARDIAN_LEGGINGS.get());
+                        output.accept(ModItems.INFERNAL_GUARDIAN_BOOTS.get());
+                        output.accept(ModItems.LUPINE_SAMURAI_HELMET.get());
+                        output.accept(ModItems.LUPINE_SAMURAI_CHESTPLATE.get());
+                        output.accept(ModItems.LUPINE_SAMURAI_LEGGINGS.get());
+                        output.accept(ModItems.LUPINE_SAMURAI_BOOTS.get());
 
                         // Familia de Madera Pino Oscuro (Dark Pine)
                         output.accept(ModBlocks.DARK_PINE_LOG.get());

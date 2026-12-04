@@ -21,7 +21,8 @@ public record SyncLycanthropyPayload(
         int alphaDef,
         int alphaSpd,
         int alphaJump,
-        int alphaAtk
+        int alphaAtk,
+        boolean isBrutalSprint
 ) implements CustomPacketPayload {
 
     public static final Type<SyncLycanthropyPayload> TYPE =
@@ -45,6 +46,7 @@ public record SyncLycanthropyPayload(
         buf.writeInt(alphaSpd);
         buf.writeInt(alphaJump);
         buf.writeInt(alphaAtk);
+        buf.writeBoolean(isBrutalSprint);
     }
 
     public static SyncLycanthropyPayload read(ByteBuf buf) {
@@ -60,7 +62,8 @@ public record SyncLycanthropyPayload(
                 buf.readInt(),
                 buf.readInt(),
                 buf.readInt(),
-                buf.readInt()
+                buf.readInt(),
+                buf.readBoolean()
         );
     }
 

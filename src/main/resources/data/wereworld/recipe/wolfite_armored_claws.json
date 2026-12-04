@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "I I",
+    " L "
+  ],
+  "key": {
+    "I": "wereworld:wolfite_ingot",
+    "L": "wereworld:werewolf_leather"
+  },
+  "result": {
+    "id": "wereworld:wolfite_armored_claws",
+    "count": 1
+  }
+}

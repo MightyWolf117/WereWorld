@@ -278,6 +278,69 @@ public class ModItems {
                             .rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     // ==========================================
+    // v2.1 BOLSA DE CAZA, GUADAÑA Y GARRAS BLINDADAS
+    // ==========================================
+    public static final DeferredItem<Item> HUNTING_BAG = ITEMS.registerItem("hunting_bag",
+            props -> new com.wereworld.item.HuntingBagItem(props.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> HARVESTER_SCYTHE = ITEMS.registerItem("harvester_scythe",
+            props -> new com.wereworld.item.weapons.HarvesterScytheItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.WOLFITE, 7.0F, -2.5F)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final DeferredItem<Item> SILVER_ARMORED_CLAWS = ITEMS.registerItem("silver_armored_claws",
+            props -> new com.wereworld.item.weapons.ArmoredClawsItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.SILVER, 3.5F, -1.6F)
+                            .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> STEEL_ARMORED_CLAWS = ITEMS.registerItem("steel_armored_claws",
+            props -> new com.wereworld.item.weapons.ArmoredClawsItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.STEEL, 4.0F, -1.5F)
+                            .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> GALENA_ARMORED_CLAWS = ITEMS.registerItem("galena_armored_claws",
+            props -> new com.wereworld.item.weapons.ArmoredClawsItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.GALENA, 4.5F, -1.5F)
+                            .rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> WOLFITE_ARMORED_CLAWS = ITEMS.registerItem("wolfite_armored_claws",
+            props -> new com.wereworld.item.weapons.ArmoredClawsItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.WOLFITE, 5.5F, -1.4F)
+                            .rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> TRUE_WOLFITE_ARMORED_CLAWS = ITEMS.registerItem("true_wolfite_armored_claws",
+            props -> new com.wereworld.item.weapons.ArmoredClawsItem(
+                    props.sword(com.wereworld.item.ModToolMaterials.TRUE_WOLFITE, 7.0F, -1.3F)
+                            .fireResistant()
+                            .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    // ==========================================
+    // v2.1 ARMADURAS DE BESTIA (EQUIPABLES Y VISIBLES EN FORMA LICÁNTROPA)
+    // ==========================================
+    public static final DeferredItem<Item> ICE_PHASE0_HELMET = ITEMS.registerItem("ice_phase0_helmet",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.ICE_PHASE0, net.minecraft.world.item.equipment.ArmorType.HELMET).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> ICE_PHASE0_CHESTPLATE = ITEMS.registerItem("ice_phase0_chestplate",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.ICE_PHASE0, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> ICE_PHASE0_LEGGINGS = ITEMS.registerItem("ice_phase0_leggings",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.ICE_PHASE0, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> ICE_PHASE0_BOOTS = ITEMS.registerItem("ice_phase0_boots",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.ICE_PHASE0, net.minecraft.world.item.equipment.ArmorType.BOOTS).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final DeferredItem<Item> INFERNAL_GUARDIAN_HELMET = ITEMS.registerItem("infernal_guardian_helmet",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.INFERNAL_GUARDIAN, net.minecraft.world.item.equipment.ArmorType.HELMET).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> INFERNAL_GUARDIAN_CHESTPLATE = ITEMS.registerItem("infernal_guardian_chestplate",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.INFERNAL_GUARDIAN, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> INFERNAL_GUARDIAN_LEGGINGS = ITEMS.registerItem("infernal_guardian_leggings",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.INFERNAL_GUARDIAN, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> INFERNAL_GUARDIAN_BOOTS = ITEMS.registerItem("infernal_guardian_boots",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.INFERNAL_GUARDIAN, net.minecraft.world.item.equipment.ArmorType.BOOTS).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final DeferredItem<Item> LUPINE_SAMURAI_HELMET = ITEMS.registerItem("lupine_samurai_helmet",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.LUPINE_SAMURAI, net.minecraft.world.item.equipment.ArmorType.HELMET).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> LUPINE_SAMURAI_CHESTPLATE = ITEMS.registerItem("lupine_samurai_chestplate",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.LUPINE_SAMURAI, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> LUPINE_SAMURAI_LEGGINGS = ITEMS.registerItem("lupine_samurai_leggings",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.LUPINE_SAMURAI, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> LUPINE_SAMURAI_BOOTS = ITEMS.registerItem("lupine_samurai_boots",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.LUPINE_SAMURAI, net.minecraft.world.item.equipment.ArmorType.BOOTS).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    // ==========================================
     // AGRICULTURA Y ALIMENTOS (CULTIVOS)
     // ==========================================
     public static final DeferredItem<Item> RICE_SEEDS = ITEMS.registerItem("rice_seeds",

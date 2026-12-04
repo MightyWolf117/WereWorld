@@ -14,6 +14,14 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
+/**
+ * Propuesta Mejorada v2.1 - WerewolfModel:
+ * - Respeta 100% la jerarquía y nombres de nodos actuales.
+ * - Corrige desbordamiento UV (>128) y colisiones de santa_hat con jaw/ears/chest_hunch (reubicado a 76..126, 96..127).
+ * - Unifica simetría espejo (mirror) en muslos, orejas, garras y mechones laterales.
+ * - Añade colmillos 3D superiores/inferiores, garras 3D esculpidas en manos/pies y mechones en antebrazos.
+ * - Corrige bug donde el bloque else de sigilo sobreescribía hipY (9.5F / galope) con 12.0F fijo.
+ */
 public class WerewolfModel extends EntityModel<WerewolfRenderState> {
     private final ModelPart body;
     private final ModelPart chest;
@@ -71,13 +79,13 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        // 1. Abdomen / Cintura Muscular (Base del Torso en V)
+        // 1. Abdomen / Cintura Muscular Simétrica
         PartDefinition body = partdefinition.addOrReplaceChild("body",
                 CubeListBuilder.create()
                         .texOffs(0, 56).addBox(-5.5F, -10.0F, -3.5F, 11.0F, 10.0F, 7.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 9.5F, 1.0F, 0.12F, 0.0F, 0.0F));
 
-        // 2. Pecho Masivo, Joroba Lupina (Hunch Mane) y Melena de Cuello
+        // 2. Pecho Masivo, Joroba Lupina y Melena de Cuello
         PartDefinition chest = body.addOrReplaceChild("chest",
                 CubeListBuilder.create()
                         .texOffs(0, 22).addBox(-8.5F, -13.0F, -5.5F, 17.0F, 13.0F, 11.0F, new CubeDeformation(0.0F))
@@ -85,27 +93,35 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
                         .texOffs(0, 46).addBox(-6.5F, -13.5F, -6.8F, 13.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, -9.5F, 0.0F, 0.22F, 0.0F, 0.0F));
 
-        // 3. Cabeza Lupina Adelantada con Mechones Laterales, Mandíbula Articulada y Orejas
+        // 3. Cabeza Lupina Simétrica + Hocico + Colmillos Superiores 3D (UV libre 0..16, 112..120)
         PartDefinition head = chest.addOrReplaceChild("head",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-4.5F, -5.5F, -6.5F, 9.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
                         .texOffs(34, 0).addBox(-6.0F, -2.5F, -5.5F, 12.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
-                        .texOffs(70, 0).addBox(-2.5F, -2.0F, -12.5F, 5.0F, 4.0F, 6.0F, new CubeDeformation(0.0F)),
+                        .texOffs(70, 0).addBox(-2.5F, -2.0F, -12.5F, 5.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                        // Colmillos superiores simétricos
+                        .texOffs(0, 112).addBox(-2.1F, 1.8F, -11.8F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 112).mirror().addBox(1.1F, 1.8F, -11.8F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, -11.5F, -5.0F, -0.24F, 0.0F, 0.0F));
 
+        // Gorro festivo reubicado a cuadrante libre (76..126, 96..127) sin colisiones UV ni desborde >128
         head.addOrReplaceChild("santa_hat",
                 CubeListBuilder.create()
-                        .texOffs(100, 0).addBox(-5.0F, -7.2F, -7.0F, 10.0F, 2.0F, 9.0F, new CubeDeformation(0.0F))
-                        .texOffs(100, 11).addBox(-3.5F, -11.0F, -5.5F, 7.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
-                        .texOffs(100, 21).addBox(-2.0F, -13.5F, -3.5F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-                        .texOffs(116, 21).addBox(-1.5F, -14.5F, -1.5F, 3.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)),
+                        .texOffs(76, 96).addBox(-5.0F, -7.2F, -7.0F, 10.0F, 2.0F, 8.0F, new CubeDeformation(0.25F))
+                        .texOffs(76, 106).addBox(-3.5F, -11.0F, -5.5F, 7.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                        .texOffs(76, 116).addBox(-2.0F, -13.5F, -3.5F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
+                        .texOffs(92, 116).addBox(-1.5F, -14.5F, -1.5F, 3.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)),
                 PartPose.ZERO);
 
         head.addOrReplaceChild("jaw",
                 CubeListBuilder.create()
-                        .texOffs(92, 0).addBox(-2.0F, -0.5F, -6.0F, 4.0F, 2.0F, 6.0F, new CubeDeformation(0.0F)),
+                        .texOffs(92, 0).addBox(-2.0F, -0.5F, -6.0F, 4.0F, 2.0F, 6.0F, new CubeDeformation(0.0F))
+                        // Colmillos inferiores simétricos
+                        .texOffs(4, 112).addBox(-1.8F, -1.8F, -5.6F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
+                        .texOffs(4, 112).mirror().addBox(0.8F, -1.8F, -5.6F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 2.0F, -6.0F, 0.14F, 0.0F, 0.0F));
 
+        // Orejas con simetría espejo exacta
         head.addOrReplaceChild("right_ear",
                 CubeListBuilder.create()
                         .texOffs(112, 0).addBox(-1.5F, -5.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)),
@@ -113,10 +129,10 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         head.addOrReplaceChild("left_ear",
                 CubeListBuilder.create()
-                        .texOffs(112, 8).addBox(-1.5F, -5.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)),
+                        .texOffs(112, 0).mirror().addBox(-1.5F, -5.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(3.5F, -5.0F, -1.5F, -0.28F, 0.15F, 0.22F));
 
-        // 4. Brazos Articulados en 3 Segmentos (Hombro/Bíceps -> Antebrazo con Grillete -> Mano con Garras)
+        // 4. Brazos Articulados en 3 Segmentos + Mechones de Antebrazo + Garras 3D Simétricas
         PartDefinition rightArm = chest.addOrReplaceChild("right_arm",
                 CubeListBuilder.create()
                         .texOffs(0, 74).addBox(-5.5F, -3.5F, -4.0F, 7.0F, 7.0F, 8.0F, new CubeDeformation(0.0F))
@@ -125,12 +141,14 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         PartDefinition rightForearm = rightArm.addOrReplaceChild("right_forearm",
                 CubeListBuilder.create()
-                        .texOffs(54, 74).addBox(-3.0F, 0.0F, -3.5F, 6.0F, 10.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(54, 74).addBox(-3.0F, 0.0F, -3.5F, 6.0F, 10.0F, 7.0F, new CubeDeformation(0.0F))
+                        .texOffs(32, 112).addBox(-1.0F, 1.5F, 3.2F, 2.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(-2.0F, 11.0F, 0.0F, -0.48F, 0.0F, 0.0F));
 
         rightForearm.addOrReplaceChild("right_hand",
                 CubeListBuilder.create()
-                        .texOffs(80, 74).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
+                        .texOffs(80, 74).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F))
+                        .texOffs(12, 112).addBox(-2.5F, 5.5F, -3.6F, 5.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 9.5F, -0.5F, 0.18F, 0.0F, 0.08F));
 
         PartDefinition leftArm = chest.addOrReplaceChild("left_arm",
@@ -141,15 +159,17 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         PartDefinition leftForearm = leftArm.addOrReplaceChild("left_forearm",
                 CubeListBuilder.create()
-                        .texOffs(54, 74).mirror().addBox(-3.0F, 0.0F, -3.5F, 6.0F, 10.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(54, 74).mirror().addBox(-3.0F, 0.0F, -3.5F, 6.0F, 10.0F, 7.0F, new CubeDeformation(0.0F))
+                        .texOffs(32, 112).mirror().addBox(-1.0F, 1.5F, 3.2F, 2.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(2.0F, 11.0F, 0.0F, -0.48F, 0.0F, 0.0F));
 
         leftForearm.addOrReplaceChild("left_hand",
                 CubeListBuilder.create()
-                        .texOffs(80, 74).mirror().addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
+                        .texOffs(80, 74).mirror().addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F))
+                        .texOffs(12, 112).mirror().addBox(-2.5F, 5.5F, -3.6F, 5.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 9.5F, -0.5F, 0.18F, 0.0F, -0.08F));
 
-        // 5. Piernas Digitígradas en 3 Segmentos (Muslo con Vendas -> Canilla/Corvejón -> Zarpa con Garras)
+        // 5. Piernas Digitígradas 100% Simétricas (ambos muslos espejados sobre 0,96 + garras podales 3D)
         PartDefinition rightLeg = partdefinition.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
                         .texOffs(0, 96).addBox(-3.5F, -1.0F, -4.0F, 7.0F, 9.0F, 7.0F, new CubeDeformation(0.0F)),
@@ -162,12 +182,13 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         rightShin.addOrReplaceChild("right_foot",
                 CubeListBuilder.create()
-                        .texOffs(48, 96).addBox(-3.0F, 0.0F, -4.5F, 6.0F, 3.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(48, 96).addBox(-3.0F, 0.0F, -4.5F, 6.0F, 3.0F, 7.0F, new CubeDeformation(0.0F))
+                        .texOffs(44, 112).addBox(-2.5F, 1.0F, -6.2F, 5.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 5.2F, 0.5F, -0.38F, 0.0F, 0.0F));
 
         PartDefinition leftLeg = partdefinition.addOrReplaceChild("left_leg",
                 CubeListBuilder.create()
-                        .texOffs(0, 112).mirror().addBox(-3.5F, -1.0F, -4.0F, 7.0F, 9.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(0, 96).mirror().addBox(-3.5F, -1.0F, -4.0F, 7.0F, 9.0F, 7.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(4.8F, 9.5F, 1.0F, -0.38F, -0.06F, -0.04F));
 
         PartDefinition leftShin = leftLeg.addOrReplaceChild("left_shin",
@@ -177,7 +198,8 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
 
         leftShin.addOrReplaceChild("left_foot",
                 CubeListBuilder.create()
-                        .texOffs(48, 96).mirror().addBox(-3.0F, 0.0F, -4.5F, 6.0F, 3.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(48, 96).mirror().addBox(-3.0F, 0.0F, -4.5F, 6.0F, 3.0F, 7.0F, new CubeDeformation(0.0F))
+                        .texOffs(44, 112).mirror().addBox(-2.5F, 1.0F, -6.2F, 5.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offsetAndRotation(0.0F, 5.2F, 0.5F, -0.38F, 0.0F, 0.0F));
 
         // 6. Cola Tupida Articulada en 2 Segmentos
@@ -223,48 +245,36 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         float limbSwingAmount = state.walkAnimationSpeed;
         float age = state.ageInTicks;
 
-        // =========================================================================
-        // 1. RESPIRACIÓN EN REPOSO (Expansión y contracción física del pecho en 3D)
-        // =========================================================================
         float breathRate = state.isAggressive ? 0.14F : 0.085F;
-        float breath = Mth.sin(age * breathRate); // -1.0 a 1.0
-        float breathExpand = (breath + 1.0F) * 0.5F; // 0.0 a 1.0
+        float breath = Mth.sin(age * breathRate);
+        float breathExpand = (breath + 1.0F) * 0.5F;
         float diaphragmBreath = Mth.sin(age * breathRate - 0.65F);
 
-        // El tórax se expande y contrae físicamente en los 3 ejes al inhalar/exhalar
         this.chest.xScale = 1.0F + breath * 0.048F;
         this.chest.yScale = 1.0F + breath * 0.036F;
         this.chest.zScale = 1.0F + breath * 0.072F;
 
-        // El abdomen/diafragma acompaña con un ligero desfase orgánico
         this.body.xScale = 1.0F + diaphragmBreath * 0.025F;
         this.body.zScale = 1.0F + diaphragmBreath * 0.035F;
 
-        // Factor de carrera cuadrúpeda (apoyándose en las 4 extremidades al perseguir o esprintar; nunca al agacharse/nadar/dormir/bailar)
-        boolean wantsQuadGallop = !state.isEating && !state.isCrouching && !state.isSwimming && !state.isSleeping && !state.isDancing
-                && (state.isFeralSprint || (state.isAggressive && limbSwingAmount > 0.12F));
-        float quadFactor = wantsQuadGallop ? Mth.clamp((limbSwingAmount - 0.08F) * 2.2F, 0.0F, 1.0F) : 0.0F;
+        boolean wantsQuadGallop = state.isBrutalSprint || (!state.isEating && !state.isCrouching && !state.isSwimming && !state.isSleeping && !state.isDancing
+                && (state.isFeralSprint || (state.isAggressive && limbSwingAmount > 0.12F)));
+        float quadFactor = state.isBrutalSprint ? 1.0F : (wantsQuadGallop ? Mth.clamp((limbSwingAmount - 0.08F) * 2.2F, 0.0F, 1.0F) : 0.0F);
         if (state.attackTime > 0.0F) {
-            // Al lanzar un zarpazo, se incorpora parcialmente sobre las patas traseras para desgarrar
             quadFactor *= (1.0F - Mth.sin(state.attackTime * Mth.PI) * 0.75F);
         }
         float crouchFactor = (state.isCrouching || state.isEating) ? 1.0F : 0.0F;
 
-        // =========================================================================
-        // 2. POSTURA DEL TORSO Y COLUMNA (Bípedo en reposo vs. Galope en 4 extremidades)
-        // =========================================================================
         float gallopFreq = 0.62F;
         float gallopPhase = limbSwing * gallopFreq;
         float spineFlex = Mth.sin(gallopPhase) * limbSwingAmount;
         float spineBounce = Mth.cos(gallopPhase) * limbSwingAmount;
 
-        // Bípedo (reposo / caminata lenta)
         float bipedBodyY = 9.5F + Mth.abs(Mth.cos(limbSwing * 0.55F)) * 0.8F * limbSwingAmount + crouchFactor * 2.2F;
         float bipedBodyZ = 1.0F + crouchFactor * 1.5F;
         float bipedBodyXRot = 0.12F + diaphragmBreath * 0.025F + crouchFactor * 0.28F + Mth.cos(limbSwing * 1.1F) * 0.06F * limbSwingAmount;
         float bipedChestXRot = 0.22F - breath * 0.055F + crouchFactor * 0.18F;
 
-        // Cuadrúpedo (persecución apoyado en las 4 extremidades con flexión espinal)
         float quadBodyY = 14.2F + spineBounce * 1.65F;
         float quadBodyZ = 3.8F;
         float quadBodyXRot = 0.78F + spineFlex * 0.18F;
@@ -278,22 +288,17 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.chest.xRot = Mth.lerp(quadFactor, bipedChestXRot, quadChestXRot);
         this.chest.yRot = -Mth.cos(limbSwing * 0.55F) * 0.10F * limbSwingAmount * (1.0F - quadFactor * 0.5F);
 
-        // =========================================================================
-        // 3. CABEZA, MANDÍBULA Y OREJAS (Movimiento sutil en reposo + compensación en carrera)
-        // =========================================================================
         float headYaw = state.yRot * (Mth.PI / 180F);
         float headPitch = state.xRot * (Mth.PI / 180F);
         float idleHeadSwayY = Mth.sin(age * 0.042F) * 0.05F * (1.0F - limbSwingAmount);
         float idleHeadSwayZ = Mth.cos(age * 0.055F) * 0.038F * (1.0F - limbSwingAmount);
 
-        // En carrera a 4 patas, el cuello se eleva para mirar al frente hacia la presa
         this.head.y = -11.5F + quadFactor * 2.2F;
         this.head.z = -5.0F - quadFactor * 1.6F;
         this.head.yRot = headYaw * 0.85F + idleHeadSwayY;
         this.head.xRot = -0.24F + headPitch * 0.80F - breath * 0.048F - quadFactor * 0.98F - spineFlex * 0.12F * quadFactor;
         this.head.zRot = idleHeadSwayZ;
 
-        // Mandíbula: jadeo rítmico con la respiración en reposo, gruñido feroz al perseguir o atacar
         float aggressiveFactor = (state.isAggressive || quadFactor > 0.2F) ? 1.0F : 0.0F;
         float jawOpen = 0.12F + breathExpand * 0.11F + aggressiveFactor * (0.18F + Mth.sin(age * 0.25F) * 0.06F);
         if (state.attackTime > 0.0F) {
@@ -301,7 +306,6 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         }
         this.jaw.xRot = jawOpen;
 
-        // Orejas: movimiento reactivo independiente
         float earTwitchR = Mth.sin(age * 0.13F) * 0.045F + Mth.sin(age * 0.31F) * 0.025F;
         float earTwitchL = Mth.cos(age * 0.11F) * 0.045F - Mth.sin(age * 0.27F) * 0.025F;
         this.rightEar.xRot = -0.28F - aggressiveFactor * 0.30F - quadFactor * 0.18F + earTwitchR;
@@ -309,14 +313,9 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.rightEar.zRot = -0.22F - aggressiveFactor * 0.12F;
         this.leftEar.zRot = 0.22F + aggressiveFactor * 0.12F;
 
-        // =========================================================================
-        // 4. EXTREMIDADES DELANTERAS (Respiración en reposo vs. Apoyo frontal en carrera)
-        // =========================================================================
-        // Elevación de hombros al inhalar
         this.rightArm.y = -10.5F - breath * 0.42F;
         this.leftArm.y = -10.5F - breath * 0.42F;
 
-        // Fase bípeda (balanceo alternado de caminata)
         float bipedRightArmSwing = Mth.cos(limbSwing * 0.55F + Mth.PI) * limbSwingAmount;
         float bipedLeftArmSwing = Mth.cos(limbSwing * 0.55F) * limbSwingAmount;
         float idleArmPendulum = Mth.cos(age * breathRate - 0.45F) * 0.055F;
@@ -330,22 +329,17 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         float bipedRHandX = 0.18F + breath * 0.06F;
         float bipedLHandX = 0.18F + breath * 0.06F;
 
-        // Fase cuadrúpeda (zancada de galope apoyando brazos y manos en el suelo)
-        // En galope lupino rotatorio, los dos brazos delanteros avanzan con ligero desfase (0.55 rad)
         float quadRightArmWave = Mth.cos(gallopPhase);
         float quadLeftArmWave = Mth.cos(gallopPhase + 0.55F);
         float quadRightArmLift = Math.max(0.0F, -Mth.sin(gallopPhase));
         float quadLeftArmLift = Math.max(0.0F, -Mth.sin(gallopPhase + 0.55F));
 
-        // Como el torso+pecho están inclinados ~1.26 rad hacia adelante, xRot = -1.22F apunta los brazos directo al suelo
         float quadRArmX = -1.22F + quadRightArmWave * 0.88F * limbSwingAmount;
         float quadLArmX = -1.22F + quadLeftArmWave * 0.88F * limbSwingAmount;
         float quadRArmZ = 0.14F;
         float quadLArmZ = -0.14F;
-        // Flexión de codo al levantar la zarpa delantera y extensión al apoyar en tierra
         float quadRForeX = -0.42F - quadRightArmLift * 0.65F * limbSwingAmount;
         float quadLForeX = -0.42F - quadLeftArmLift * 0.65F * limbSwingAmount;
-        // Las manos se apoyan planas con las garras sobre el terreno al empujar
         float quadRHandX = 0.48F - quadRightArmWave * 0.35F * limbSwingAmount;
         float quadLHandX = 0.48F - quadLeftArmWave * 0.35F * limbSwingAmount;
 
@@ -364,10 +358,7 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.rightHand.zRot = 0.08F * (1.0F - quadFactor);
         this.leftHand.zRot = -0.08F * (1.0F - quadFactor);
 
-        // =========================================================================
-        // 5. EXTREMIDADES TRASERAS DIGITÍGRADAS (Caminata vs. Impulso de Galope)
-        // =========================================================================
-        // Alinear la cadera con la pelvis cuando baja a postura cuadrúpeda
+        // CORRECCIÓN: conservar hipY interpolado (9.5F en reposo, 12.2F+bounce en galope) sin sobreescribirlo con 12.0F fijo
         float hipY = Mth.lerp(quadFactor, 9.5F + crouchFactor * 2.0F, 12.2F + spineBounce * 1.2F);
         float hipZ = Mth.lerp(quadFactor, 1.0F + crouchFactor * 1.5F, 4.2F);
         this.rightLeg.y = hipY;
@@ -375,13 +366,11 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.rightLeg.z = hipZ;
         this.leftLeg.z = hipZ;
 
-        // Caminata bípeda alternada
         float bipedRLegPhase = Mth.cos(limbSwing * 0.55F) * limbSwingAmount;
         float bipedLLegPhase = Mth.cos(limbSwing * 0.55F + Mth.PI) * limbSwingAmount;
         float bipedRKneeLift = Math.max(0.0F, Mth.sin(limbSwing * 0.55F)) * limbSwingAmount;
         float bipedLKneeLift = Math.max(0.0F, Mth.sin(limbSwing * 0.55F + Mth.PI)) * limbSwingAmount;
 
-        // Impulso trasero en galope cuadrúpedo (en oposición de fase a los brazos delanteros)
         float quadRLegPhase = Mth.cos(gallopPhase + Mth.PI) * limbSwingAmount;
         float quadLLegPhase = Mth.cos(gallopPhase + Mth.PI + 0.55F) * limbSwingAmount;
         float quadRKneeLift = Math.max(0.0F, Mth.sin(gallopPhase + Mth.PI)) * limbSwingAmount;
@@ -400,36 +389,25 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
         this.leftShin.xRot = 0.76F + lKneeLift * 0.65F - lLegPhase * 0.25F;
         this.leftFoot.xRot = -0.38F - lLegPhase * 0.45F + lKneeLift * 0.25F;
 
-        // =========================================================================
-        // 6. ANIMACIÓN DE COMER (Sujeta la comida entre ambas manos y mastica)
-        // =========================================================================
         if (state.isEating) {
             float eatTime = state.eatTicks > 0.0F ? state.eatTicks : age;
-            float chewWave = Mth.sin(eatTime * 1.25F); // Ciclo rápido de mordida y masticación
-            float chewSnap = (chewWave + 1.0F) * 0.5F; // 0.0 (cerrado) a 1.0 (abierto)
-            float tearSide = Mth.sin(eatTime * 0.625F); // Desgarre lateral con el hocico
+            float chewWave = Mth.sin(eatTime * 1.25F);
+            float chewSnap = (chewWave + 1.0F) * 0.5F;
+            float tearSide = Mth.sin(eatTime * 0.625F);
 
-            // El pecho se encorva ligeramente sobre las garras
             this.chest.xRot = 0.34F + chewWave * 0.045F;
             this.chest.yRot = tearSide * 0.04F;
-
-            // La cabeza baja hacia las manos y hace el movimiento de morder/masticar
             this.head.y = -11.0F;
             this.head.z = -5.5F;
             this.head.xRot = 0.22F + chewWave * 0.14F;
             this.head.yRot = headYaw * 0.35F + tearSide * 0.08F;
             this.head.zRot = Mth.cos(eatTime * 0.625F) * 0.075F;
-
-            // La mandíbula inferior se abre y cierra vigorosamente masticando la comida
             this.jaw.xRot = 0.05F + chewSnap * 0.52F;
-
-            // Las orejas se relajan hacia los lados mientras mastica
             this.rightEar.xRot = -0.35F + chewWave * 0.05F;
             this.leftEar.xRot = -0.35F - chewWave * 0.05F;
             this.rightEar.zRot = -0.30F;
             this.leftEar.zRot = 0.30F;
 
-            // Ambos brazos, antebrazos y manos con garras se juntan frente al hocico sujetando la comida
             this.rightArm.xRot = -0.92F - chewWave * 0.06F;
             this.rightArm.yRot = -0.56F;
             this.rightArm.zRot = -0.24F;
@@ -449,9 +427,6 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.leftHand.zRot = 0.45F;
         }
 
-        // =========================================================================
-        // 7. ATAQUE DE ZARPAZO Y REACCIÓN AL DAÑO
-        // =========================================================================
         if (state.attackTime > 0.0F) {
             float atk = state.attackTime;
             float windup = Mth.sin(atk * Mth.PI);
@@ -480,20 +455,12 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.jaw.xRot += hurt * 0.35F;
         }
 
-        // =========================================================================
-        // 7. COLA ARTICULADA (Ondulación suave en reposo + Timón horizontal en carrera)
-        // =========================================================================
-        // En carrera cuadrúpeda, dado que el abdomen se inclina hacia adelante, la cola se alinea horizontalmente hacia atrás
         float baseTailX = Mth.lerp(quadFactor, 0.68F, 0.32F - spineFlex * 0.22F);
         this.tail.xRot = baseTailX + Mth.sin(age * 0.075F) * 0.075F;
         this.tail.yRot = Mth.sin(age * 0.055F) * 0.16F + Mth.cos(limbSwing * 0.55F) * 0.35F * limbSwingAmount;
-
         this.tailTip.xRot = 0.32F * (1.0F - quadFactor * 0.5F) + Mth.sin(age * 0.075F - 0.85F) * 0.10F;
         this.tailTip.yRot = Mth.sin(age * 0.055F - 0.75F) * 0.22F + Mth.cos(limbSwing * 0.55F - 0.7F) * 0.28F * limbSwingAmount;
 
-        // =========================================================================
-        // 8. AGACHARSE Y CAMINAR AGACHADO (Sigilo de depredador)
-        // =========================================================================
         if (state.isCrouching && !state.isSwimming && !state.isSleeping) {
             float sneakStride = Mth.sin(limbSwing * 0.65F) * limbSwingAmount;
             this.body.y = 13.8F + Mth.abs(sneakStride) * 0.6F;
@@ -513,14 +480,8 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.leftArm.xRot = -0.55F + sneakStride * 0.45F;
             this.rightForearm.xRot = -0.85F;
             this.leftForearm.xRot = -0.85F;
-        } else {
-            this.rightLeg.y = 12.0F;
-            this.leftLeg.y = 12.0F;
         }
 
-        // =========================================================================
-        // 9. ANIMACIÓN DE NADAR (Nado horizontal con brazada rítmica)
-        // =========================================================================
         if (state.isSwimming && !state.isSleeping) {
             float swimPhase = age * 0.26F + limbSwing * 0.4F;
             float strokeR = Mth.sin(swimPhase);
@@ -543,9 +504,6 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.tail.yRot = Mth.sin(swimPhase * 1.4F) * 0.38F;
         }
 
-        // =========================================================================
-        // 10. ANIMACIÓN DE DORMIR (Acurrucado con respiración lenta)
-        // =========================================================================
         if (state.isSleeping) {
             float sleepBreath = Mth.sin(age * 0.04F);
             this.body.y = 19.8F;
@@ -570,9 +528,6 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.tail.yRot = 0.72F + sleepBreath * 0.08F;
         }
 
-        // =========================================================================
-        // 11. ANIMACIÓN DE BAILE DE MANADA (/bailar, /dance, tocadiscos o aleatorio)
-        // =========================================================================
         if (state.isDancing && !state.isSleeping && !state.isSwimming) {
             float beat = age * 0.36F;
             float bounce = Math.abs(Mth.sin(beat));
@@ -604,9 +559,6 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
             this.tailTip.yRot = Mth.cos(beat * 1.5F) * 0.55F;
         }
 
-        // =========================================================================
-        // 12. LICÁNTROPO DRUIDA (Sostiene báculo mágico y canaliza hechizos)
-        // =========================================================================
         if (state.isDruid && !state.isSleeping && !state.isDancing) {
             if (state.isDruidCasting) {
                 float castWave = Mth.sin(age * 0.35F);

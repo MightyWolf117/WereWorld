@@ -38,4 +38,10 @@ public class ClientRpgStatsData {
 
     public static int fortressCooldownTicks = 0;
     public static int okamiCooldownTicks = 0;
+
+    // Indicadores de combate v2.1
+    public static double vengeancePts = 0.0;
+    public static boolean overwhelmPrep = false;
+    public static int pierceLockSecs = 0;
+    public static int snatchSecs = 0;
 }

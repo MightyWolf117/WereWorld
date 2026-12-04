@@ -5,6 +5,52 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.1.0] - 2026-12-04
+
+### Encantamientos Especiales, Arsenal de Caza y Armaduras de Bestia
+- **5 Encantamientos Especiales (`ModEnchantments`, `EnchantmentEffectsHandler`, `data/wereworld/enchantment/`)**: Obtenibles en Mesa de Encantamientos y Aldeanos Libreros.
+  - **Arrebatar I–III (`snatch`)**: Aplicable a armas; al golpear aplica robo de estadísticas durante `15s` reduciendo `8% / 15% / 24%` al enemigo y sumándolo al jugador mientras el mob siga vivo (se revierte al morir).
+  - **Abrumar (`overwhelm`)**: Tras `10s` sin recibir ni infligir daño otorga *Preparación* (`100%` perforación en el siguiente golpe; si deja al objetivo `< 10%` vida máxima lo ejecuta por la vida faltante e inflige `200%` del daño de ejecución ignorando resistencias a mobs cercanos; si falla el umbral fija la perforación a `0` durante `1 minuto`).
+  - **Venganza I–IV (`vengeance`)**: Encantamiento de armadura; convierte `2.5% / 3.0% / 3.5% / 4.5%` del daño recibido en puntos de contraataque hasta `500`, liberando `+500` de daño en el siguiente golpe (excluido de Robo de Vida).
+  - **Mano Benévola (`benevolent_hand`)**: Otorga `+2` de Suerte (`+20%` Suerte final por pieza si se equipa set completo del mismo material con este encantamiento) y aumenta un `+15%` por cada `10` puntos de Suerte tanto los efectos como las probabilidades de *Saqueo*, *Fortuna* e *Irrompibilidad*.
+  - **Aguante I–III (`endurance`)**: Aumenta la durabilidad máxima en `+30% / +60% / +90%`.
+- **Bolsa de Caza, Guadaña de Cosechador y Garras Blindadas (`HuntingBagItem`, `HarvesterScytheItem`, `ArmoredClawsItem`)**:
+  - **Bolsa de Caza (`hunting_bag`)**: Contenedor de `15` slots (`HuntingBagMenu`/`Screen`) que solo acepta drops de mobs.
+  - **Guadaña de Cosechador (`harvester_scythe`)**: Guadaña enorme lanzable (`ThrownHarvesterScytheEntity`) que gira en el aire dañando por tick válido, vuela hasta `10` bloques, gira `3s` en el último punto y regresa al slot original de la hotbar (o al más cercano libre).
+  - **Garras Blindadas (`*_armored_claws`, 5 tiers)**: Duplican el ataque en forma de licántropo, aplican *Sangrado* y permiten encadenar golpes continuos si no pasan más de `3s` entre cada impacto.
+- **3 Armaduras de Bestia con Renderizado 3D en Forma Licántropa (`BeastArmorHandler`, `WereWorldClient`, `ModArmorMaterials`)**:
+  - **Armadura de Hielo Fase 0 (`ice_phase0_*`)**: Fabricada con hielo azul; inmunidad a quemaduras/calor (`x10` desgaste por daño de calor) y congelación temporal de agua bajo los pies.
+  - **Armadura de Guardián Infernal (`infernal_guardian_*`)**: Derrite nieve cercana y convierte al jugador en fuente de calor; el fuego/lava solo inflige un `10%` de vida máxima una única vez y recarga la durabilidad (mínimo `20`); fuera de calor drena durabilidad en el tiempo otorgando espinas ígneas (Espinas III + fuego + `5%` vida máxima al atacante) hasta llegar a `20`.
+  - **Armadura de Samurái Lupino (`lupine_samurai_*`)**: `x2` alcance y velocidad de blandido, `x2` potencia de flechas, combate mixto con parábola de `3` bloques sobre el jugador + auto-cambio de slot + ataque giratorio al recuperar armas lanzadas, y combate con dos espadas combinando daño y efectos con cooldown `0` entre ataques cargados.
+- **Pulido Pixel Art Vanilla e Indicadores Visuales (`RpgPlayerHudOverlay`, `StatusAlertPayload`)**:
+  - Rehechas en pixel art estilo vanilla (`16x16` / `32x32` y capas humanoides `64x32` mapeadas al UV exacto de Minecraft) las texturas de las 3 Armaduras de Bestia, `hunting_bag`, `harvester_scythe` (orientación corregida en mano) y las 5 `*_armored_claws`, además de alinear los overlays `128x128` al UV exacto de `WerewolfModel`.
+  - Añadidos indicadores visuales en HUD (`StatusAlertPayload`) y ráfagas de partículas al activar **Sangrado**, **Arrebatar (Robo de stats)**, **Abrumar (Preparación / Ejecución / Bloqueo)**, **Venganza (Carga / Liberación)**, **Combos de Garras**, **Hielo Fase 0**, **Guardián Infernal** y **Samurái Lupino**.
+  - Restauradas las texturas originales estilo vanilla de las herramientas minerales (`silver`, `steel`, `galena`, `wolfite`, `true_wolfite` × `sword`, `pickaxe`, `axe`, `shovel`, `hoe`, `knife`) y corregida la orientación horizontal de las texturas frontales de la **Fundición (`foundry_left_front*` / `foundry_right_front*`)**.
+  - Añadidos al HUD (`RpgPlayerHudOverlay`, `SyncCombatIndicatorsPayload`) los indicadores numéricos en tiempo real de **acumulación de daño de contraataque (Venganza `0..500`)**, **estados de Abrumar y Arrebatar**, y **durabilidad del equipamiento** (casco, pechera, grebas, botas y manos con ícono, barra y valores exactos).
+- **Utilidades, Validación de Crafteos y Optimización de Rendimiento**:
+  - Nuevo **Fardo de Caña de Azúcar (`sugar_cane_block`)** con crafteo bidireccional (`9` cañas <-> `1` bloque) y textura `16x16` estilo vanilla; nuevo crafteo de **Grava (`gravel_from_flint`)** con `4` unidades de pedernal (`2x2`); y ajustada la receta de la **Armadura de Guardián Infernal** (`wolfite_ingot` + `1 cerberus_heart` por pieza).
+  - Optimización por tick: congelación de agua de *Hielo Fase 0* limitada a movimiento/agua cada `2` ticks, modificadores de atributo de *Samurái Lupino* aplicados solo en cambios de estado, sincronización delta de indicadores (`SyncCombatIndicatorsPayload`) sin tráfico en reposo y renderizado de durabilidad sin alocaciones por frame.
+- **Rama Salvaje/Dominación Nv. 51–100 y Diagnóstico Ōkami**:
+  - **Niveles 51–99 (`DominationHandler`)**: Otorga `+1%` de daño infligido por nivel en forma licántropa (hasta `+49%` al Nv. 99).
+  - **Nivel 100 — Carrera Brutal (`ToggleBrutalSprintPayload`, tecla `B`, `WerewolfModel`)**: Postura permanente a `4` patas que bloquea otras acciones (atacar, interactuar, picar, usar ítems), reduce un `15%` el daño por caída, triplica la altura de salto (`3x`), otorga `+50%` de velocidad de movimiento y reduce un `30%` el consumo de saturación y hambre por movimiento.
+  - **Rama Ōkami (`LycanthropeMenu`, `RpgSkillTreeScreen`)**: Sincronización inmediata al evolucionar a Alfa en `LycanthropeMenu` y visualización explícita de los 4 requisitos (`Licántropo`, `Alfa`, `3x50`, `1+ Pasiva`) en la interfaz de Ōkami cuando falte alguno.
+- **Mejoras de Rendimiento Masivas (`MobPerformanceManager`, `MobRenderPerformanceHandler`, `Config`)**:
+  - **Hibernación Inteligente de IA y Colisiones (`MobPerformanceManager`)**: Mobs hostiles sin objetivo ni jugador a `<= 60` bloques (y neutrales/pacíficos sin jugador cercano `<= 60` bloques ni efectos activos/combate) suspenden su IA (`NoAI`), navegación y colisiones pesadas, despertando al instante si se acerca un jugador, adquieren objetivo, reciben daño o efectos (configurable vía `mobOptimizationEnabled` y `mobHibernationDistance`).
+  - **Renderizado Mínimo en Cliente (`MobRenderPerformanceHandler`)**: Mobs más allá de `60` bloques eliminan sombras proyectadas (`shadowRadius = 0`), congelan animaciones (`walkAnimationSpeed = 0`, `ageInTicks = 0`) y desactivan contornos para renderizar a la mínima calidad posible.
+
+## [2.0.1] - 2026-12-04
+
+### Renovación de Modelos 3D, Corrección de Simetría UV y Texturas 64x64 HD
+- **Modelos y Skins de Entidades (`WerewolfModel.java`, `CerberusModel.java`, `textures/entity/`)**:
+  - `WerewolfModel`: Reubicado `santa_hat` al cuadrante libre `(76..126, 96..127)` eliminando el desbordamiento UV (`>128`) y las colisiones con `jaw`, `ears` y `chest_hunch`; unificada la simetría espejo `.mirror()` en muslos y orejas; añadidos **colmillos 3D**, **garras 3D** en manos/pies y **mechones en antebrazos**; y corregido `hipY` en reposo y galope.
+  - `CerberusModel` y `cerberus.png`: Reemplazadas las dimensiones decimales por enteros exactos + `CubeDeformation` para mapeo UV 1:1; corregido `.mirror()` en garras y pies izquierdos; añadidos **faldón frontal acorazado**, **brazales**, **pinchos de rodillera** y **colmillos 3D**; y textura `128x128` pintada cara por cara con simetría bilateral exacta.
+  - Simetrización bilateral en las 9 variantes de bioma de licántropo, base, festivo, Alfa, Nyxar, brazos en 1.ª persona y `hunter.png` (con hebilla y remaches de plata).
+- **Mesas de Trabajo 3D y Texturas 64x64 (`models/block/`, `textures/block/`, `ModBlocks.java`)**:
+  - Nuevos modelos 3D con relieve y `.noOcclusion()` para `extraction_table` (3 tubos condensadores simétricos + plinto), `food_processing_table` (tablero, tabla de corte elevada, estante y 4 patas), `beverage_barrel` y `fermentation_barrel` (duelas retranqueadas, aros 3D, espita frontal y esclusa superior) y `bread_oven` (arco/repisa frontal y chimenea superior).
+  - Unificadas todas las texturas de estaciones (`beverage_barrel`, `fermentation_barrel`, `food_processing_table`, `bread_oven`, `cooking_pot`, `large_glass_jar`, `extraction_table`, `foundry`) a `64x64` simétrico.
+- **Herramientas Minerales y Armas Temáticas 64x64 (`textures/item/`)**:
+  - Generados en `64x64` con simetría axial diagonal exacta y biselado especular los 5 sets minerales completos (`silver`, `steel`, `galena`, `wolfite`, `true_wolfite` × `sword`, `pickaxe`, `axe`, `shovel`, `hoe`, `knife`), incluyendo tiras animadas `64x512` (8 frames interpolados + `.mcmeta`) para *Wolfita* y *Wolfita Verdadera*, además de las armas temáticas v2.0, arcos (`base` + `_pulling_0..2`) y `druid_staff`.
+
 ## [2.0.0] - 2026-12-01
 
 ### Grandes Sistemas de WereWorld 2.0

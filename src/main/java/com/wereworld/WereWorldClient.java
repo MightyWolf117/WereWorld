@@ -14,6 +14,7 @@ import com.wereworld.client.renderer.WerewolfRenderState;
 import com.wereworld.client.renderer.WerewolfRenderer;
 import com.wereworld.lycanthropy.LycanthropyManager;
 import com.wereworld.registry.ModEntities;
+import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMenus;
 
 import net.minecraft.client.KeyMapping;
@@ -70,6 +71,12 @@ public class WereWorldClient {
             CATEGORY_WEREWORLD
     );
 
+    public static final KeyMapping KEY_BRUTAL_SPRINT = new KeyMapping(
+            "key.wereworld.brutal_sprint",
+            InputConstants.KEY_B,
+            CATEGORY_WEREWORLD
+    );
+
     public WereWorldClient(ModContainer container, IEventBus modEventBus) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(this::registerScreens);
@@ -103,11 +110,13 @@ public class WereWorldClient {
         event.register(ModMenus.BEVERAGE_BARREL_MENU.get(), com.wereworld.client.gui.BeverageBarrelScreen::new);
         event.register(ModMenus.RPG_GEAR_MENU.get(), com.wereworld.client.gui.RpgGearScreen::new);
         event.register(ModMenus.RPG_SKILL_TREE_MENU.get(), com.wereworld.client.gui.RpgSkillTreeScreen::new);
+        event.register(ModMenus.HUNTING_BAG_MENU.get(), com.wereworld.client.gui.HuntingBagScreen::new);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(KEY_LYCANTHROPE_MENU);
         event.register(KEY_TOGGLE_FORM);
+        event.register(KEY_BRUTAL_SPRINT);
     }
 
     @SubscribeEvent
@@ -123,6 +132,14 @@ public class WereWorldClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.getConnection() != null) {
                 mc.getConnection().sendCommand("wereworld form");
+            }
+        }
+
+        while (KEY_BRUTAL_SPRINT.consumeClick()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.getConnection() != null) {
+                mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
+                        new com.wereworld.network.ToggleBrutalSprintPayload()));
             }
         }
     }
@@ -180,7 +197,8 @@ public class WereWorldClient {
                     wwState.attackTime = player.getSwingAnimation(partialTick);
                     wwState.hurtProgress = player.hurtTime > 0 ? Math.max(0.0F, (player.hurtTime - partialTick) / 10.0F) : 0.0F;
                     wwState.isFeralSprint = !wwState.isEating && (player.isSprinting() || state.walkAnimationSpeed > 0.62F);
-                    wwState.isAggressive = wwState.isFeralSprint || wwState.attackTime > 0.0F;
+                    wwState.isBrutalSprint = (player == mc.player) && com.wereworld.client.ClientLycanthropyData.isBrutalSprint;
+                    wwState.isAggressive = wwState.isFeralSprint || wwState.isBrutalSprint || wwState.attackTime > 0.0F;
                     wwState.isSwimming = player.isSwimming() || (player.isInWater() && !player.onGround());
                     wwState.isSleeping = player.isSleeping();
                     wwState.isDancing = com.wereworld.network.SyncDancePayload.isEntityDancingClient(
@@ -211,6 +229,15 @@ public class WereWorldClient {
                     model.setupAnim(wwState);
                     collector.submitModel(model, wwState, poseStack, renderType, state.lightCoords, overlayCoords, -1, null, state.outlineColor);
 
+                    // Renderizar Armaduras de Bestia (y Blindaje Ligero) visualmente en 3D sobre el modelo del Licántropo
+                    Identifier beastArmorTex = resolveBeastArmorOverlay(player);
+                    if (beastArmorTex != null) {
+                        poseStack.pushPose();
+                        poseStack.scale(1.045F, 1.035F, 1.045F);
+                        collector.submitModel(model, wwState, poseStack, model.renderType(beastArmorTex), state.lightCoords, overlayCoords, -1, null, state.outlineColor);
+                        poseStack.popPose();
+                    }
+
                     // Renderizar objetos equipados en las manos con garras del licántropo
                     submitHeldItem(model, state.rightHandItemState, HumanoidArm.RIGHT, wwState.isEating, poseStack, collector, state.lightCoords, state.outlineColor);
                     submitHeldItem(model, state.leftHandItemState, HumanoidArm.LEFT, wwState.isEating, poseStack, collector, state.lightCoords, state.outlineColor);
@@ -219,6 +246,34 @@ public class WereWorldClient {
                 }
             }
         }
+    }
+
+    private static Identifier resolveBeastArmorOverlay(net.minecraft.world.entity.player.Player player) {
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
+                net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.HEAD,
+                net.minecraft.world.entity.EquipmentSlot.LEGS,
+                net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            var stack = player.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+            if (stack.is(ModItems.LUPINE_SAMURAI_HELMET.get()) || stack.is(ModItems.LUPINE_SAMURAI_CHESTPLATE.get())
+                    || stack.is(ModItems.LUPINE_SAMURAI_LEGGINGS.get()) || stack.is(ModItems.LUPINE_SAMURAI_BOOTS.get())) {
+                return Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf/armor_lupine_samurai.png");
+            }
+            if (stack.is(ModItems.INFERNAL_GUARDIAN_HELMET.get()) || stack.is(ModItems.INFERNAL_GUARDIAN_CHESTPLATE.get())
+                    || stack.is(ModItems.INFERNAL_GUARDIAN_LEGGINGS.get()) || stack.is(ModItems.INFERNAL_GUARDIAN_BOOTS.get())) {
+                return Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf/armor_infernal_guardian.png");
+            }
+            if (stack.is(ModItems.ICE_PHASE0_HELMET.get()) || stack.is(ModItems.ICE_PHASE0_CHESTPLATE.get())
+                    || stack.is(ModItems.ICE_PHASE0_LEGGINGS.get()) || stack.is(ModItems.ICE_PHASE0_BOOTS.get())) {
+                return Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf/armor_ice_phase0.png");
+            }
+            if (stack.is(ModItems.WEREWOLF_LIGHT_HELMET.get()) || stack.is(ModItems.WEREWOLF_LIGHT_CHESTPLATE.get())
+                    || stack.is(ModItems.WEREWOLF_LIGHT_LEGGINGS.get()) || stack.is(ModItems.WEREWOLF_LIGHT_BOOTS.get())) {
+                return Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf/armor_werewolf_light.png");
+            }
+        }
+        return null;
     }
 
     private static void submitHeldItem(
@@ -275,6 +330,7 @@ public class WereWorldClient {
         event.registerEntityRenderer(ModEntities.CERBERUS_BOSS.get(), com.wereworld.client.renderer.CerberusRenderer::new);
         event.registerEntityRenderer(ModEntities.THROWN_GREATSWORD.get(), com.wereworld.client.renderer.ThrownWeaponRenderer::new);
         event.registerEntityRenderer(ModEntities.THROWN_CURSED_AXE.get(), com.wereworld.client.renderer.ThrownWeaponRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_HARVESTER_SCYTHE.get(), com.wereworld.client.renderer.ThrownWeaponRenderer::new);
     }
 
     private void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {

@@ -136,6 +136,11 @@ public class LycanthropyManager {
 
         int controlLevel = data.getIntOr("wereworld_control_level", 0);
         int wildLevel = data.getIntOr("wereworld_wild_level", 0);
+        boolean isBrutalSprint = isLycan && isTransformed && wildLevel >= 100
+                && data.getBooleanOr("wereworld_brutal_sprint", false);
+        if (!isBrutalSprint && data.getBooleanOr("wereworld_brutal_sprint", false)) {
+            data.putBoolean("wereworld_brutal_sprint", false);
+        }
 
         int alphaHp = data.getIntOr("wereworld_alpha_health", 0);
         int alphaDef = data.getIntOr("wereworld_alpha_defense", 0);
@@ -168,8 +173,8 @@ public class LycanthropyManager {
         if (speedAttr != null) {
             speedAttr.removeModifier(SPEED_MODIFIER_ID);
             if (isLycan && isTransformed) {
-                // Velocidad x1.5 base (+50%) + bonificación de velocidad Alfa (0.5 escala = +0.015 por punto)
-                double speedBonus = 0.50 + (alphaSpd * 0.015);
+                // Velocidad x1.5 base (+50%) + bonificación de velocidad Alfa (0.5 escala = +0.015 por punto) + Carrera Brutal (+50%)
+                double speedBonus = 0.50 + (alphaSpd * 0.015) + (isBrutalSprint ? 0.50 : 0.0);
                 speedAttr.addPermanentModifier(new AttributeModifier(SPEED_MODIFIER_ID, speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
         }
@@ -233,12 +238,12 @@ public class LycanthropyManager {
             }
         }
 
-        // 7. SALTO (Stat Alfa: Salto en forma de Licántropo)
+        // 7. SALTO (Stat Alfa + Carrera Brutal x3 altura)
         AttributeInstance jumpAttr = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (jumpAttr != null) {
             jumpAttr.removeModifier(JUMP_MODIFIER_ID);
-            if (isLycan && isTransformed && alphaJump > 0) {
-                double jumpBonus = alphaJump * 0.025; // +2.5% por punto (escala total hasta +50%)
+            if (isLycan && isTransformed && (alphaJump > 0 || isBrutalSprint)) {
+                double jumpBonus = (alphaJump * 0.025) + (isBrutalSprint ? 0.732 : 0.0);
                 jumpAttr.addPermanentModifier(new AttributeModifier(JUMP_MODIFIER_ID, jumpBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
         }
@@ -281,7 +286,8 @@ public class LycanthropyManager {
                 data.getIntOr("wereworld_alpha_defense", 0),
                 data.getIntOr("wereworld_alpha_speed", 0),
                 data.getIntOr("wereworld_alpha_jump", 0),
-                data.getIntOr("wereworld_alpha_attack", 0)
+                data.getIntOr("wereworld_alpha_attack", 0),
+                data.getBooleanOr("wereworld_brutal_sprint", false)
         );
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
     }

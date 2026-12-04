@@ -310,6 +310,13 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         extractor.text(this.font, (wildLvl >= 20 ? "§c" : "§8") + "• Curación veloz (Nv.20)", col2X, wY + 39, 0xFFFFFFFF, false);
         extractor.text(this.font, (wildLvl >= 25 ? "§c" : "§8") + "• +1% Daño/% HP (Nv.25)", col2X, wY + 52, 0xFFFFFFFF, false);
         extractor.text(this.font, (wildLvl >= 50 ? "§c" : "§8") + "• Dieta carnívora (Nv.50)", col2X, wY + 65, 0xFFFFFFFF, false);
+        if (wildLvl > 50) {
+            int extraPct = Math.min(99, wildLvl) - 50;
+            extractor.text(this.font, "§c• +" + extraPct + "% Daño Licán. (51-99)", col2X, wY + 77, 0xFFFF7777, false);
+        } else {
+            extractor.text(this.font, "§8• +1% Daño/nv (51-99)", col2X, wY + 77, 0xFF888888, false);
+        }
+        extractor.text(this.font, (wildLvl >= 100 ? "§c" : "§8") + "• Carrera Brutal [B] (Nv.100)", col2X, wY + 89, 0xFFFFFFFF, false);
     }
 
     private void renderEvolutionTab(GuiGraphicsExtractor extractor, int x, int y) {

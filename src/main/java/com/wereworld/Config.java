@@ -42,6 +42,12 @@ public class Config {
     public static final ModConfigSpec.EnumValue<PredatorFilterMode> HUNTER_SENSE_FILTER;
     public static final ModConfigSpec.IntValue HUNTER_SENSE_MAX_COUNT;
 
+    // ==========================================
+    // MASSIVE PERFORMANCE OPTIMIZATION
+    // ==========================================
+    public static final ModConfigSpec.BooleanValue MOB_OPTIMIZATION_ENABLED;
+    public static final ModConfigSpec.IntValue MOB_HIBERNATION_DISTANCE;
+
     public enum PredatorFilterMode {
         ALL,
         HOSTILE,
@@ -192,6 +198,15 @@ public class Config {
         VITAL_HUD_OFFSET_Y = BUILDER
                 .comment("Vertical offset in pixels (or exact Y when vitalHudAnchor=CUSTOM) for the RPG Vital Bars")
                 .defineInRange("vitalHudOffsetY", 0, -2000, 2000);
+        BUILDER.pop();
+
+        BUILDER.push("performance");
+        MOB_OPTIMIZATION_ENABLED = BUILDER
+                .comment("Enable smart AI, collision, animation, and low-detail render hibernation for distant mobs")
+                .define("mobOptimizationEnabled", true);
+        MOB_HIBERNATION_DISTANCE = BUILDER
+                .comment("Distance in blocks beyond which mobs without active targets/effects enter hibernation")
+                .defineInRange("mobHibernationDistance", 60, 24, 160);
         BUILDER.pop();
     }
 

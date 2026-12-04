@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:sugar_cane"
+  },
+  "result": {
+    "id": "wereworld:sugar_cane_block",
+    "count": 1
+  }
+}

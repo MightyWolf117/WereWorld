@@ -21,6 +21,9 @@ public class ModArmorMaterials {
     public static final ResourceKey<EquipmentAsset> WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "wolfite"));
     public static final ResourceKey<EquipmentAsset> TRUE_WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "true_wolfite"));
     public static final ResourceKey<EquipmentAsset> WEREWOLF_LIGHT_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "werewolf_light"));
+    public static final ResourceKey<EquipmentAsset> ICE_PHASE0_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "ice_phase0"));
+    public static final ResourceKey<EquipmentAsset> INFERNAL_GUARDIAN_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "infernal_guardian"));
+    public static final ResourceKey<EquipmentAsset> LUPINE_SAMURAI_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "lupine_samurai"));
 
     public static final TagKey<Item> SILVER_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/silver"));
     public static final TagKey<Item> STEEL_REPAIR = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/steel"));
@@ -91,5 +94,38 @@ public class ModArmorMaterials {
             0.0F,
             WEREWOLF_LIGHT_REPAIR,
             WEREWOLF_LIGHT_ASSET
+    );
+
+    public static final ArmorMaterial ICE_PHASE0 = new ArmorMaterial(
+            36,
+            makeDefense(3, 6, 8, 3, 18),
+            18,
+            SoundEvents.ARMOR_EQUIP_DIAMOND,
+            2.0F,
+            0.05F,
+            WEREWOLF_LIGHT_REPAIR,
+            ICE_PHASE0_ASSET
+    );
+
+    public static final ArmorMaterial INFERNAL_GUARDIAN = new ArmorMaterial(
+            42,
+            makeDefense(4, 7, 9, 4, 22),
+            20,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            3.0F,
+            0.15F,
+            WOLFITE_REPAIR,
+            INFERNAL_GUARDIAN_ASSET
+    );
+
+    public static final ArmorMaterial LUPINE_SAMURAI = new ArmorMaterial(
+            48,
+            makeDefense(4, 8, 9, 4, 24),
+            24,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            3.5F,
+            0.15F,
+            TRUE_WOLFITE_REPAIR,
+            LUPINE_SAMURAI_ASSET
     );
 }

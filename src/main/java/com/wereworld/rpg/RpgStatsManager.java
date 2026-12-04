@@ -177,6 +177,8 @@ public class RpgStatsManager {
         if (profile.lifestealExpireAt > now) lifesteal += 50.0;
         profile.finalLifestealPct = lifesteal * lifeMult;
 
+        com.wereworld.enchantment.EnchantmentEffectsHandler.applyRpgStatHooks(player, profile, luckAttr);
+
         // 4. Aplicar únicamente el delta sobre la base original
         double finalHp = profile.getFinalMaxHealth();
         double finalDef = profile.getFinalDefense();

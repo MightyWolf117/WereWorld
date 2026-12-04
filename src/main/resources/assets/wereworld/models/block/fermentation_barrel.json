@@ -1,8 +1,141 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "wereworld:block/fermentation_barrel_top",
-    "bottom": "wereworld:block/fermentation_barrel_bottom",
+    "particle": "wereworld:block/fermentation_barrel_side",
+    "up": "wereworld:block/fermentation_barrel_top",
+    "down": "wereworld:block/fermentation_barrel_bottom",
+    "north": "wereworld:block/fermentation_barrel_side",
     "side": "wereworld:block/fermentation_barrel_side"
-  }
+  },
+  "elements": [
+    {
+      "name": "staves",
+      "from": [
+        0.5,
+        0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        16,
+        15.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down"
+        },
+        "north": {
+          "texture": "#north"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "lower_hoop",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "upper_hoop",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "airlock_bung",
+      "from": [
+        6.5,
+        16,
+        6.5
+      ],
+      "to": [
+        9.5,
+        17.5,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#up"
+        },
+        "north": {
+          "texture": "#up"
+        },
+        "south": {
+          "texture": "#up"
+        },
+        "west": {
+          "texture": "#up"
+        },
+        "east": {
+          "texture": "#up"
+        }
+      }
+    }
+  ]
 }

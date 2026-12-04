@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "WCW",
+    "WWW"
+  ],
+  "key": {
+    "W": "wereworld:wolfite_ingot",
+    "C": "wereworld:cerberus_heart"
+  },
+  "result": {
+    "id": "wereworld:infernal_guardian_chestplate",
+    "count": 1
+  }
+}

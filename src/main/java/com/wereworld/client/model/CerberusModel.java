@@ -13,10 +13,10 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * Modelo 3D Bípedo de Cerbero siguiendo el arte conceptual:
- * - Torso musculoso erguido con grietas de magma y cintura acorazada.
- * - Cabeza central de fuego naranja/dorado y 2 cabezas laterales de fuego azul alma.
- * - Brazos musculosos con antebrazos y garras; piernas con grebas metálicas y pinchos.
+ * Propuesta Mejorada v2.1 - CerberusModel (Bípedo):
+ * - Elimina dimensiones decimales en addBox (usando enteros exactos + CubeDeformation) para mapeo UV 1:1 sin truncamiento.
+ * - Corrige simetría espejo (.mirror()) faltante en garras izquierdas y pie izquierdo.
+ * - Añade faldón de placas frontales (tassets), hombreras con pinchos, colmillos 3D y crestas ígneas en las 3 cabezas.
  */
 public class CerberusModel extends EntityModel<CerberusRenderState> {
 
@@ -63,82 +63,98 @@ public class CerberusModel extends EntityModel<CerberusRenderState> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Cintura / Abdomen con placas metálicas (UV torso: 0..64, 32..64)
+        // Cintura / Abdomen con cinturón acorazado y faldón central (tasset) fiel al arte conceptual
         PartDefinition waist = root.addOrReplaceChild("waist",
                 CubeListBuilder.create()
                         .texOffs(0, 34).addBox(-6.5F, -10.0F, -4.0F, 13.0F, 10.0F, 8.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 86).addBox(-7.0F, -3.5F, -4.5F, 14.0F, 5.0F, 9.0F, new CubeDeformation(0.15F)), // Cinturón acorazado
+                        .texOffs(0, 86).addBox(-7.0F, -3.5F, -4.5F, 14.0F, 5.0F, 9.0F, new CubeDeformation(0.2F))
+                        .texOffs(46, 86).addBox(-3.0F, 1.5F, -4.8F, 6.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)),
                 PartPose.offset(0.0F, 8.0F, 0.0F));
 
-        // Pecho masivo con hombros anchos (UV pecho: 0..64, 52..84)
+        // Pecho masivo con dorsal ancho simétrico
         PartDefinition chest = waist.addOrReplaceChild("chest",
                 CubeListBuilder.create()
-                        .texOffs(0, 52).addBox(-10.5F, -14.0F, -6.0F, 21.0F, 14.0F, 12.0F, new CubeDeformation(0.0F)),
+                        .texOffs(0, 52).addBox(-10.0F, -14.0F, -6.0F, 20.0F, 14.0F, 12.0F, new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0.0F, -9.5F, 0.0F, 0.10F, 0.0F, 0.0F));
 
-        // Cabeza Central (Fuego Naranja, UV: 0..48, 0..32)
+        // Cabeza Central (Fuego Naranja, UV exacto en enteros) + Cresta Ígnea + Colmillos 3D
         PartDefinition centerHead = chest.addOrReplaceChild("center_head",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-4.5F, -8.0F, -7.0F, 9.0F, 8.0F, 9.0F)
                         .texOffs(36, 0).addBox(-3.0F, -4.5F, -12.0F, 6.0F, 3.0F, 5.0F)
-                        .texOffs(0, 18).addBox(-4.0F, -11.5F, -2.0F, 2.5F, 4.0F, 2.0F)
-                        .texOffs(0, 18).addBox(1.5F, -11.5F, -2.0F, 2.5F, 4.0F, 2.0F),
+                        .texOffs(0, 18).addBox(-4.0F, -12.0F, -2.0F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(0, 18).mirror().addBox(2.0F, -12.0F, -2.0F, 2.0F, 4.0F, 2.0F)
+                        // Colmillos superiores
+                        .texOffs(10, 18).addBox(-2.6F, -1.5F, -11.5F, 1.0F, 2.0F, 1.0F)
+                        .texOffs(10, 18).mirror().addBox(1.6F, -1.5F, -11.5F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -13.5F, -2.0F));
         centerHead.addOrReplaceChild("center_jaw",
-                CubeListBuilder.create().texOffs(36, 10).addBox(-2.8F, 0.0F, -5.0F, 5.6F, 2.0F, 5.0F),
+                CubeListBuilder.create()
+                        .texOffs(36, 10).addBox(-3.0F, 0.0F, -5.0F, 6.0F, 2.0F, 5.0F, new CubeDeformation(-0.15F)),
                 PartPose.offset(0.0F, -1.5F, -6.8F));
 
-        // Cabeza Izquierda (Fuego Azul Alma, UV: 64..112, 0..32)
+        // Cabeza Izquierda (Fuego Azul Alma, 100% simétrica con Derecha)
         PartDefinition leftHead = chest.addOrReplaceChild("left_head",
                 CubeListBuilder.create()
-                        .texOffs(64, 0).addBox(-4.0F, -7.5F, -6.5F, 8.0F, 7.5F, 8.0F)
-                        .texOffs(96, 0).addBox(-2.5F, -4.0F, -11.5F, 5.0F, 2.8F, 5.0F)
-                        .texOffs(64, 18).addBox(-3.5F, -11.0F, -1.5F, 2.0F, 3.5F, 2.0F)
-                        .texOffs(64, 18).addBox(1.5F, -11.0F, -1.5F, 2.0F, 3.5F, 2.0F),
+                        .texOffs(64, 0).mirror().addBox(-4.0F, -8.0F, -6.5F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.15F))
+                        .texOffs(96, 0).mirror().addBox(-2.5F, -4.2F, -11.5F, 5.0F, 3.0F, 5.0F)
+                        .texOffs(64, 18).addBox(-3.5F, -11.5F, -1.5F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(64, 18).mirror().addBox(1.5F, -11.5F, -1.5F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(74, 18).addBox(-2.1F, -1.2F, -11.0F, 1.0F, 2.0F, 1.0F)
+                        .texOffs(74, 18).mirror().addBox(1.1F, -1.2F, -11.0F, 1.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(9.5F, -11.5F, -1.0F, 0.05F, -0.35F, 0.08F));
         leftHead.addOrReplaceChild("left_jaw",
-                CubeListBuilder.create().texOffs(96, 10).addBox(-2.4F, 0.0F, -4.8F, 4.8F, 1.8F, 4.8F),
+                CubeListBuilder.create()
+                        .texOffs(96, 10).mirror().addBox(-2.5F, 0.0F, -5.0F, 5.0F, 2.0F, 5.0F, new CubeDeformation(-0.15F)),
                 PartPose.offset(0.0F, -1.2F, -6.5F));
 
-        // Cabeza Derecha (Fuego Azul Alma, UV: 64..112, 0..32)
+        // Cabeza Derecha (Fuego Azul Alma)
         PartDefinition rightHead = chest.addOrReplaceChild("right_head",
                 CubeListBuilder.create()
-                        .texOffs(64, 0).addBox(-4.0F, -7.5F, -6.5F, 8.0F, 7.5F, 8.0F)
-                        .texOffs(96, 0).addBox(-2.5F, -4.0F, -11.5F, 5.0F, 2.8F, 5.0F)
-                        .texOffs(64, 18).addBox(-3.5F, -11.0F, -1.5F, 2.0F, 3.5F, 2.0F)
-                        .texOffs(64, 18).addBox(1.5F, -11.0F, -1.5F, 2.0F, 3.5F, 2.0F),
+                        .texOffs(64, 0).addBox(-4.0F, -8.0F, -6.5F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.15F))
+                        .texOffs(96, 0).addBox(-2.5F, -4.2F, -11.5F, 5.0F, 3.0F, 5.0F)
+                        .texOffs(64, 18).addBox(-3.5F, -11.5F, -1.5F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(64, 18).mirror().addBox(1.5F, -11.5F, -1.5F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(74, 18).addBox(-2.1F, -1.2F, -11.0F, 1.0F, 2.0F, 1.0F)
+                        .texOffs(74, 18).mirror().addBox(1.1F, -1.2F, -11.0F, 1.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-9.5F, -11.5F, -1.0F, 0.05F, 0.35F, -0.08F));
         rightHead.addOrReplaceChild("right_jaw",
-                CubeListBuilder.create().texOffs(96, 10).addBox(-2.4F, 0.0F, -4.8F, 4.8F, 1.8F, 4.8F),
+                CubeListBuilder.create()
+                        .texOffs(96, 10).addBox(-2.5F, 0.0F, -5.0F, 5.0F, 2.0F, 5.0F, new CubeDeformation(-0.15F)),
                 PartPose.offset(0.0F, -1.2F, -6.5F));
 
-        // Brazos musculosos con garras (UV brazos: 66..114, 34..78)
+        // Brazos musculosos con brazales y garras 100% simétricas
         PartDefinition rightArm = chest.addOrReplaceChild("right_arm",
-                CubeListBuilder.create().texOffs(66, 34).addBox(-5.5F, -2.0F, -3.0F, 6.0F, 11.0F, 6.0F),
+                CubeListBuilder.create()
+                        .texOffs(66, 34).addBox(-5.5F, -2.0F, -3.0F, 6.0F, 11.0F, 6.0F)
+                        .texOffs(92, 34).addBox(-6.0F, -2.5F, -3.5F, 6.0F, 5.0F, 7.0F, new CubeDeformation(0.15F)),
                 PartPose.offsetAndRotation(-11.0F, -10.5F, 0.0F, -0.25F, 0.0F, 0.16F));
         rightArm.addOrReplaceChild("right_forearm",
                 CubeListBuilder.create()
-                        .texOffs(66, 52).addBox(-2.8F, 0.0F, -2.8F, 5.6F, 11.0F, 5.6F)
+                        .texOffs(66, 52).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 11.0F, 6.0F, new CubeDeformation(-0.15F))
                         .texOffs(90, 52).addBox(-2.5F, 10.5F, -3.5F, 5.0F, 3.0F, 5.0F),
                 PartPose.offsetAndRotation(-2.5F, 8.5F, 0.0F, -0.55F, 0.0F, 0.0F));
 
         PartDefinition leftArm = chest.addOrReplaceChild("left_arm",
-                CubeListBuilder.create().texOffs(66, 34).mirror().addBox(-0.5F, -2.0F, -3.0F, 6.0F, 11.0F, 6.0F),
+                CubeListBuilder.create()
+                        .texOffs(66, 34).mirror().addBox(-0.5F, -2.0F, -3.0F, 6.0F, 11.0F, 6.0F)
+                        .texOffs(92, 34).mirror().addBox(0.0F, -2.5F, -3.5F, 6.0F, 5.0F, 7.0F, new CubeDeformation(0.15F)),
                 PartPose.offsetAndRotation(11.0F, -10.5F, 0.0F, -0.25F, 0.0F, -0.16F));
         leftArm.addOrReplaceChild("left_forearm",
                 CubeListBuilder.create()
-                        .texOffs(66, 52).mirror().addBox(-2.8F, 0.0F, -2.8F, 5.6F, 11.0F, 5.6F)
-                        .texOffs(90, 52).addBox(-2.5F, 10.5F, -3.5F, 5.0F, 3.0F, 5.0F),
+                        .texOffs(66, 52).mirror().addBox(-3.0F, 0.0F, -3.0F, 6.0F, 11.0F, 6.0F, new CubeDeformation(-0.15F))
+                        .texOffs(90, 52).mirror().addBox(-2.5F, 10.5F, -3.5F, 5.0F, 3.0F, 5.0F),
                 PartPose.offsetAndRotation(2.5F, 8.5F, 0.0F, -0.55F, 0.0F, 0.0F));
 
-        // Piernas bípedas con grebas metálicas y pinchos (UV piernas: 0..64, 100..128)
+        // Piernas bípedas con grebas metálicas, rodilleras con pinchos y garras simétricas
         PartDefinition rightLeg = root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create().texOffs(0, 102).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 9.0F, 7.0F),
                 PartPose.offsetAndRotation(-5.0F, 8.0F, 0.0F, -0.18F, 0.0F, 0.0F));
         rightLeg.addOrReplaceChild("right_greave",
                 CubeListBuilder.create()
-                        .texOffs(30, 102).addBox(-3.8F, 0.0F, -3.8F, 7.6F, 8.0F, 7.6F)
-                        .texOffs(62, 102).addBox(-3.5F, 6.5F, -5.0F, 7.0F, 2.5F, 8.0F),
+                        .texOffs(30, 102).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.15F))
+                        .texOffs(62, 102).addBox(-3.5F, 6.0F, -5.0F, 7.0F, 3.0F, 8.0F)
+                        .texOffs(92, 102).addBox(-1.0F, -1.5F, -5.2F, 2.0F, 3.0F, 2.0F), // Pincho de rodillera
                 PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.18F, 0.0F, 0.0F));
 
         PartDefinition leftLeg = root.addOrReplaceChild("left_leg",
@@ -146,8 +162,9 @@ public class CerberusModel extends EntityModel<CerberusRenderState> {
                 PartPose.offsetAndRotation(5.0F, 8.0F, 0.0F, -0.18F, 0.0F, 0.0F));
         leftLeg.addOrReplaceChild("left_greave",
                 CubeListBuilder.create()
-                        .texOffs(30, 102).mirror().addBox(-3.8F, 0.0F, -3.8F, 7.6F, 8.0F, 7.6F)
-                        .texOffs(62, 102).addBox(-3.5F, 6.5F, -5.0F, 7.0F, 2.5F, 8.0F),
+                        .texOffs(30, 102).mirror().addBox(-4.0F, 0.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.15F))
+                        .texOffs(62, 102).mirror().addBox(-3.5F, 6.0F, -5.0F, 7.0F, 3.0F, 8.0F)
+                        .texOffs(92, 102).mirror().addBox(-1.0F, -1.5F, -5.2F, 2.0F, 3.0F, 2.0F),
                 PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.18F, 0.0F, 0.0F));
 
         // Cola

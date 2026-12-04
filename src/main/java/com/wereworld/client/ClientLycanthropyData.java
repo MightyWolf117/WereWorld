@@ -15,6 +15,7 @@ public class ClientLycanthropyData {
     public static int alphaSpd = 0;
     public static int alphaJump = 0;
     public static int alphaAtk = 0;
+    public static boolean isBrutalSprint = false;
 
     public static void update(SyncLycanthropyPayload payload) {
         isLycanthrope = payload.isLycanthrope();
@@ -29,5 +30,6 @@ public class ClientLycanthropyData {
         alphaSpd = payload.alphaSpd();
         alphaJump = payload.alphaJump();
         alphaAtk = payload.alphaAtk();
+        isBrutalSprint = payload.isBrutalSprint();
     }
 }

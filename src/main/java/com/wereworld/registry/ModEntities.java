@@ -33,6 +33,8 @@ public class ModEntities {
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_greatsword"));
     public static final ResourceKey<EntityType<?>> THROWN_CURSED_AXE_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_cursed_axe"));
+    public static final ResourceKey<EntityType<?>> THROWN_HARVESTER_SCYTHE_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_harvester_scythe"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WerewolfEntity>> WEREWOLF =
             ENTITIES.register("werewolf", () ->
@@ -93,6 +95,14 @@ public class ModEntities {
                             .clientTrackingRange(8)
                             .updateInterval(10)
                             .build(THROWN_CURSED_AXE_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.ThrownHarvesterScytheEntity>> THROWN_HARVESTER_SCYTHE =
+            ENTITIES.register("thrown_harvester_scythe", () ->
+                    EntityType.Builder.<com.wereworld.entity.ThrownHarvesterScytheEntity>of(com.wereworld.entity.ThrownHarvesterScytheEntity::new, MobCategory.MISC)
+                            .sized(1.15F, 0.75F)
+                            .clientTrackingRange(10)
+                            .updateInterval(2)
+                            .build(THROWN_HARVESTER_SCYTHE_KEY));
 
     public static void register(IEventBus eventBus) {
         ENTITIES.register(eventBus);

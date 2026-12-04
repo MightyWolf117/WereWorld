@@ -46,6 +46,8 @@ public class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<com.wereworld.menu.RpgSkillTreeMenu>> RPG_SKILL_TREE_MENU =
             MENUS.register("rpg_skill_tree_menu", () -> IMenuTypeExtension.create(com.wereworld.menu.RpgSkillTreeMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.wereworld.menu.HuntingBagMenu>> HUNTING_BAG_MENU =
+            MENUS.register("hunting_bag_menu", () -> IMenuTypeExtension.create(com.wereworld.menu.HuntingBagMenu::new));
 
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);

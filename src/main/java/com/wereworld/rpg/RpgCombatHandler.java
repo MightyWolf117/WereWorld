@@ -225,7 +225,13 @@ public class RpgCombatHandler {
 
         if (attacker instanceof ServerPlayer spAttacker) {
             RpgStatsProfile atkProfile = RpgStatsManager.getProfile(spAttacker);
-            attackerPiercing = atkProfile.getFinalPiercing();
+            if (com.wereworld.enchantment.EnchantmentEffectsHandler.isPiercingLocked(spAttacker)) {
+                attackerPiercing = 0.0;
+            } else if (com.wereworld.enchantment.EnchantmentEffectsHandler.hasOverwhelmPrep(spAttacker)) {
+                attackerPiercing = 100.0;
+            } else {
+                attackerPiercing = atkProfile.getFinalPiercing();
+            }
 
             // Pasiva [Depredador APEX]: +1% daño adicional por cada 1% de vida restante
             if (atkProfile.hasApexPassive) {
@@ -288,6 +294,11 @@ public class RpgCombatHandler {
 
         // Robo de vida temporal +50% de Ōkami no kami (almacena excedente sobre MaxHP) e indicador de daño flotante
         if (event.getSource().getEntity() instanceof ServerPlayer attackerPlayer) {
+            double noLs = attackerPlayer.getPersistentData().getDoubleOr("wereworld_no_lifesteal_bonus", 0.0);
+            if (noLs > 0.0) {
+                attackerPlayer.getPersistentData().remove("wereworld_no_lifesteal_bonus");
+                dmg = Math.max(0.0F, dmg - (float) noLs);
+            }
             boolean wasCrit = Boolean.TRUE.equals(PENDING_CRIT_MAP.remove(attackerPlayer.getUUID()));
             LivingEntity victim = event.getEntity();
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(attackerPlayer,

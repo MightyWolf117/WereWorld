@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wereworld:ice_phase0"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wereworld:ice_phase0"
+      }
+    ]
+  }
+}

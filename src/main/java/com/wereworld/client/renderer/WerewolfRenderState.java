@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 public class WerewolfRenderState extends LivingEntityRenderState {
     public boolean isAggressive;
     public boolean isFeralSprint;
+    public boolean isBrutalSprint;
     public boolean isCrouching;
     public boolean isEating;
     public float eatTicks;

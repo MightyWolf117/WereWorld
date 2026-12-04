@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": "minecraft:blue_ice"
+  },
+  "result": {
+    "id": "wereworld:ice_phase0_leggings",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": {
+    "translate": "enchantment.wereworld.overwhelm"
+  },
+  "supported_items": "#minecraft:enchantable/weapon",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 22,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 55,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 6,
+  "slots": [
+    "mainhand"
+  ]
+}

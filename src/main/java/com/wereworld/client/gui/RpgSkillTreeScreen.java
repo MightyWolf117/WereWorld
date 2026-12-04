@@ -159,6 +159,21 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
                 var b = SkillTreeData.getOkamiTotal(steps);
                 summary1 = String.format("Todas las Stats: +%.1f%%/60%%", b.pctAllStats());
                 summary2 = String.format("Daño Recibido: +%.0f%%/250%%", b.pctDamageTaken());
+                boolean isLycan = ClientLycanthropyData.isLycanthrope;
+                boolean isAlpha = ClientLycanthropyData.isAlpha;
+                boolean all150 = ClientRpgStatsData.predationSteps >= 50
+                        && ClientRpgStatsData.mysticismSteps >= 50
+                        && ClientRpgStatsData.duskSteps >= 50;
+                boolean oneUlt = ClientRpgStatsData.hasApexPassive
+                        || ClientRpgStatsData.hasSpiritMagic
+                        || ClientRpgStatsData.hasImmovableWall;
+                if (!(isLycan && isAlpha && all150 && oneUlt)) {
+                    String req = (isLycan ? "§a✔Licántropo" : "§c✗Licántropo")
+                            + "  " + (isAlpha ? "§a✔Alfa" : "§c✗Alfa")
+                            + "  " + (all150 ? "§a✔3x50" : "§c✗3x50")
+                            + "  " + (oneUlt ? "§a✔Pasiva" : "§c✗Pasiva");
+                    g.text(this.font, req, x + 14, y + 105, 0xFFFF8A80, false);
+                }
             }
         }
         g.text(this.font, summary1, x + 14, y + 78, 0xFFE0E6ED, false);

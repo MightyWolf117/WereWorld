@@ -277,7 +277,19 @@ public class SpecialGearHandler {
         return stack.is(ModItems.WEREWOLF_LIGHT_HELMET.get())
                 || stack.is(ModItems.WEREWOLF_LIGHT_CHESTPLATE.get())
                 || stack.is(ModItems.WEREWOLF_LIGHT_LEGGINGS.get())
-                || stack.is(ModItems.WEREWOLF_LIGHT_BOOTS.get());
+                || stack.is(ModItems.WEREWOLF_LIGHT_BOOTS.get())
+                || stack.is(ModItems.ICE_PHASE0_HELMET.get())
+                || stack.is(ModItems.ICE_PHASE0_CHESTPLATE.get())
+                || stack.is(ModItems.ICE_PHASE0_LEGGINGS.get())
+                || stack.is(ModItems.ICE_PHASE0_BOOTS.get())
+                || stack.is(ModItems.INFERNAL_GUARDIAN_HELMET.get())
+                || stack.is(ModItems.INFERNAL_GUARDIAN_CHESTPLATE.get())
+                || stack.is(ModItems.INFERNAL_GUARDIAN_LEGGINGS.get())
+                || stack.is(ModItems.INFERNAL_GUARDIAN_BOOTS.get())
+                || stack.is(ModItems.LUPINE_SAMURAI_HELMET.get())
+                || stack.is(ModItems.LUPINE_SAMURAI_CHESTPLATE.get())
+                || stack.is(ModItems.LUPINE_SAMURAI_LEGGINGS.get())
+                || stack.is(ModItems.LUPINE_SAMURAI_BOOTS.get());
     }
 
     public static int countWerewolfLightArmorPieces(Player player) {

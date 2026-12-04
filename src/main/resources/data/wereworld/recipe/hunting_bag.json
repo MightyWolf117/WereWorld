@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "LCL",
+    "LLL"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "G": "wereworld:silver_ingot",
+    "L": "wereworld:werewolf_leather",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "wereworld:hunting_bag",
+    "count": 1
+  }
+}

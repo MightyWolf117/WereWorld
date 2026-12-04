@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "wereworld:infernal_guardian"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "wereworld:infernal_guardian"
+      }
+    ]
+  }
+}

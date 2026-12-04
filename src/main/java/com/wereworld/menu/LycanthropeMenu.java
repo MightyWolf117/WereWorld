@@ -181,6 +181,9 @@ public class LycanthropeMenu extends AbstractContainerMenu {
             case 7 -> upgradeAlphaStat(player, "wereworld_alpha_jump", "JMP");
             case 8 -> upgradeAlphaStat(player, "wereworld_alpha_attack", "ATK");
         }
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            LycanthropyManager.syncToClient(sp);
+        }
         return true;
     }
 
