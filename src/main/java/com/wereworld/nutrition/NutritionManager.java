@@ -203,6 +203,7 @@ public class NutritionManager {
         data.setDirty();
         pushToVanillaFoodData(sp.getFoodData(), p);
         syncTo(sp, p);
+        FoodStatBuffManager.onEatFood(sp, stack);
         RpgStatsManager.recalculateAndApply(sp);
     }
 

@@ -265,11 +265,11 @@ public class ModItems {
 
     public static final DeferredItem<Item> SILVER_BOW = ITEMS.registerItem("silver_bow",
             props -> new com.wereworld.item.weapons.AscendedHunterBowItem(
-                    props.durability(650).rarity(net.minecraft.world.item.Rarity.UNCOMMON), false));
+                    props.durability(650).enchantable(15).rarity(net.minecraft.world.item.Rarity.UNCOMMON), false));
 
     public static final DeferredItem<Item> ASCENDED_HUNTER_BOW = ITEMS.registerItem("ascended_hunter_bow",
             props -> new com.wereworld.item.weapons.AscendedHunterBowItem(
-                    props.durability(1200).rarity(net.minecraft.world.item.Rarity.EPIC), true));
+                    props.durability(1200).enchantable(22).rarity(net.minecraft.world.item.Rarity.EPIC), true));
 
     public static final DeferredItem<Item> CURSED_WARRIOR_AXE = ITEMS.registerItem("cursed_warrior_axe",
             props -> new com.wereworld.item.weapons.CursedWarriorAxeItem(
@@ -392,6 +392,21 @@ public class ModItems {
     public static final DeferredItem<Item> TASTY_BREAD_ROLL = ITEMS.registerItem("tasty_bread_roll",
             props -> new Item(props.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH)
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(9).saturationModifier(1.0F).build())));
+
+    // ==========================================
+    // v2.1.1 COMIDAS ESPECIALES DE BUFFS RPG
+    // ==========================================
+    public static final DeferredItem<Item> ALPHA_FEAST_STEW = ITEMS.registerItem("alpha_feast_stew",
+            props -> new Item(props.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)
+                    .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(12).saturationModifier(1.2F).alwaysEdible().build())));
+    public static final DeferredItem<Item> LUNAR_ROOT_TART = ITEMS.registerItem("lunar_root_tart",
+            props -> new Item(props.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(10).saturationModifier(1.1F).alwaysEdible().build())));
+    public static final DeferredItem<Item> ARMORED_MARROW_BROTH = ITEMS.registerItem("armored_marrow_broth",
+            props -> new Item(props.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)
+                    .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(11).saturationModifier(1.2F).alwaysEdible().build())));
 
     public static final DeferredItem<Item> ARTISAN_BREAD = ITEMS.registerItem("artisan_bread",
             props -> new com.wereworld.item.ArtisanBreadItem(props.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH)));

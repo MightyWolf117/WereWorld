@@ -42,6 +42,7 @@ public class WereWorld {
         ModMenus.register(modEventBus);
         ModMobEffects.register(modEventBus);
         ModPotions.register(modEventBus);
+        com.wereworld.registry.ModRecipeSerializers.register(modEventBus);
 
         modEventBus.addListener(this::registerEntityAttributes);
         modEventBus.addListener(this::registerSpawnPlacements);
@@ -120,10 +121,75 @@ public class WereWorld {
                 com.wereworld.network.SyncCombatIndicatorsPayload.STREAM_CODEC,
                 com.wereworld.network.SyncCombatIndicatorsPayload::handle
         );
+        registrar.playToClient(
+                com.wereworld.network.SyncNyxarCompassPayload.TYPE,
+                com.wereworld.network.SyncNyxarCompassPayload.STREAM_CODEC,
+                com.wereworld.network.SyncNyxarCompassPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.AlphaCinematicPayload.TYPE,
+                com.wereworld.network.AlphaCinematicPayload.STREAM_CODEC,
+                com.wereworld.network.AlphaCinematicPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.ActivateFangStormPayload.TYPE,
+                com.wereworld.network.ActivateFangStormPayload.STREAM_CODEC,
+                com.wereworld.network.ActivateFangStormPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.OpenFangStormFilterPayload.TYPE,
+                com.wereworld.network.OpenFangStormFilterPayload.STREAM_CODEC,
+                com.wereworld.network.OpenFangStormFilterPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.StartFangStormPayload.TYPE,
+                com.wereworld.network.StartFangStormPayload.STREAM_CODEC,
+                com.wereworld.network.StartFangStormPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.CancelFangStormPayload.TYPE,
+                com.wereworld.network.CancelFangStormPayload.STREAM_CODEC,
+                com.wereworld.network.CancelFangStormPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.FangStormCinematicPayload.TYPE,
+                com.wereworld.network.FangStormCinematicPayload.STREAM_CODEC,
+                com.wereworld.network.FangStormCinematicPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncProgressionPayload.TYPE,
+                com.wereworld.network.SyncProgressionPayload.STREAM_CODEC,
+                com.wereworld.network.SyncProgressionPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.InvestSkillPointPayload.TYPE,
+                com.wereworld.network.InvestSkillPointPayload.STREAM_CODEC,
+                com.wereworld.network.InvestSkillPointPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.ResetBuildPayload.TYPE,
+                com.wereworld.network.ResetBuildPayload.STREAM_CODEC,
+                com.wereworld.network.ResetBuildPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.CreativeProgressionBoostPayload.TYPE,
+                com.wereworld.network.CreativeProgressionBoostPayload.STREAM_CODEC,
+                com.wereworld.network.CreativeProgressionBoostPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.BossRoarEffectPayload.TYPE,
+                com.wereworld.network.BossRoarEffectPayload.STREAM_CODEC,
+                com.wereworld.network.BossRoarEffectPayload::handle
+        );
         registrar.playToServer(
                 com.wereworld.network.ToggleBrutalSprintPayload.TYPE,
                 com.wereworld.network.ToggleBrutalSprintPayload.STREAM_CODEC,
                 com.wereworld.network.ToggleBrutalSprintPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.UpdateCreativeStatsPayload.TYPE,
+                com.wereworld.network.UpdateCreativeStatsPayload.STREAM_CODEC,
+                com.wereworld.network.UpdateCreativeStatsPayload::handle
         );
         registrar.playToClient(
                 com.wereworld.network.SyncWorldDifficultyPayload.TYPE,

@@ -54,8 +54,10 @@ public class WereWorldClient {
     public static final Identifier ALPHA_WEREWOLF_PLAYER_SKIN = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/alpha_werewolf_player_skin.png");
     public static final Identifier WEREWOLF_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf.png");
     public static final Identifier ALPHA_WEREWOLF_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/alpha_werewolf.png");
+    public static final Identifier ALPHA_PLAYER_WEREWOLF_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/alpha_player_werewolf.png");
 
     private static WerewolfModel playerWerewolfModel;
+    private static WerewolfModel playerAlphaWerewolfModel;
 
     public static final KeyMapping.Category CATEGORY_WEREWORLD = new KeyMapping.Category(Identifier.fromNamespaceAndPath(WereWorld.MODID, "keys"));
 
@@ -74,6 +76,12 @@ public class WereWorldClient {
     public static final KeyMapping KEY_BRUTAL_SPRINT = new KeyMapping(
             "key.wereworld.brutal_sprint",
             InputConstants.KEY_B,
+            CATEGORY_WEREWORLD
+    );
+
+    public static final KeyMapping KEY_FANG_STORM = new KeyMapping(
+            "key.wereworld.fang_storm",
+            InputConstants.KEY_X,
             CATEGORY_WEREWORLD
     );
 
@@ -98,6 +106,13 @@ public class WereWorldClient {
         return playerWerewolfModel;
     }
 
+    private static WerewolfModel getOrBakePlayerAlphaWerewolfModel() {
+        if (playerAlphaWerewolfModel == null) {
+            playerAlphaWerewolfModel = new WerewolfModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModModelLayers.PLAYER_ALPHA_WEREWOLF));
+        }
+        return playerAlphaWerewolfModel;
+    }
+
     private void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.FOUNDRY_MENU.get(), FoundryScreen::new);
         event.register(ModMenus.EXTRACTION_TABLE_MENU.get(), ExtractionTableScreen::new);
@@ -117,6 +132,7 @@ public class WereWorldClient {
         event.register(KEY_LYCANTHROPE_MENU);
         event.register(KEY_TOGGLE_FORM);
         event.register(KEY_BRUTAL_SPRINT);
+        event.register(KEY_FANG_STORM);
     }
 
     @SubscribeEvent
@@ -140,6 +156,14 @@ public class WereWorldClient {
             if (mc.player != null && mc.getConnection() != null) {
                 mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
                         new com.wereworld.network.ToggleBrutalSprintPayload()));
+            }
+        }
+
+        while (KEY_FANG_STORM.consumeClick()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.getConnection() != null) {
+                mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
+                        new com.wereworld.network.ActivateFangStormPayload()));
             }
         }
     }
@@ -176,9 +200,9 @@ public class WereWorldClient {
                         );
                     }
 
-                    // Renderizar el modelo 3D multi-articulado completo del Licántropo (128x128) para el jugador
+                    // Renderizar el modelo 3D multi-articulado completo del Licántropo (128x128) o Alfa Único con gabardina
                     event.setCanceled(true);
-                    WerewolfModel model = getOrBakePlayerWerewolfModel();
+                    WerewolfModel model = isAlpha ? getOrBakePlayerAlphaWerewolfModel() : getOrBakePlayerWerewolfModel();
                     WerewolfRenderState wwState = new WerewolfRenderState();
 
                     float partialTick = event.getPartialTick();
@@ -204,7 +228,7 @@ public class WereWorldClient {
                     wwState.isDancing = com.wereworld.network.SyncDancePayload.isEntityDancingClient(
                             player.getId(), player.level().getGameTime());
 
-                    Identifier tex = isAlpha ? ALPHA_WEREWOLF_ENTITY_TEXTURE : WEREWOLF_ENTITY_TEXTURE;
+                    Identifier tex = isAlpha ? ALPHA_PLAYER_WEREWOLF_TEXTURE : WEREWOLF_ENTITY_TEXTURE;
                     var renderType = model.renderType(tex);
                     int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 
@@ -238,11 +262,22 @@ public class WereWorldClient {
                         poseStack.popPose();
                     }
 
-                    // Renderizar objetos equipados en las manos con garras del licántropo
-                    submitHeldItem(model, state.rightHandItemState, HumanoidArm.RIGHT, wwState.isEating, poseStack, collector, state.lightCoords, state.outlineColor);
+                    // Renderizar objetos equipados en las manos con garras del licántropo (y Mazo 3D extendido en combo de caída)
+                    boolean maceSlam = (player == mc.player) && com.wereworld.client.ClientProgressionData.maceSlamActive;
+                    if (maceSlam && !state.rightHandItemState.isEmpty()) {
+                        poseStack.pushPose();
+                        poseStack.translate(0.0F, 0.25F, -0.35F);
+                        poseStack.rotateDegrees(Axis.XP, 75.0F);
+                        poseStack.scale(2.2F, 2.2F, 2.2F);
+                        submitHeldItem(model, state.rightHandItemState, HumanoidArm.RIGHT, false, poseStack, collector, state.lightCoords, state.outlineColor);
+                        poseStack.popPose();
+                    } else {
+                        submitHeldItem(model, state.rightHandItemState, HumanoidArm.RIGHT, wwState.isEating, poseStack, collector, state.lightCoords, state.outlineColor);
+                    }
                     submitHeldItem(model, state.leftHandItemState, HumanoidArm.LEFT, wwState.isEating, poseStack, collector, state.lightCoords, state.outlineColor);
 
                     poseStack.popPose();
+                    com.wereworld.client.AlphaCinematicClientHandler.submitLightBeams(poseStack, collector, state.ageInTicks, state.lightCoords);
                 }
             }
         }
@@ -336,6 +371,7 @@ public class WereWorldClient {
     private void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ModModelLayers.WEREWOLF, WerewolfModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.ALPHA_WEREWOLF, WerewolfModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.PLAYER_ALPHA_WEREWOLF, WerewolfModel::createPlayerAlphaBodyLayer);
         event.registerLayerDefinition(ModModelLayers.NYXAR_BOSS, WerewolfModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.CERBERUS, com.wereworld.client.model.CerberusModel::createBodyLayer);
     }

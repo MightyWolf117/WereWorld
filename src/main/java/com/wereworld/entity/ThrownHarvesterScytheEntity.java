@@ -25,7 +25,8 @@ public class ThrownHarvesterScytheEntity extends ThrowableItemProjectile {
 
     private Vec3 startPos;
     private int originSlot = 0;
-    private int hoverTicks = -1; // -1 = volando, 0..60 = girando en último punto, >= 60 = regresando
+    private int hoverTicks = -1; // -1 = volando, 0..maxHoverTicks = girando en último punto, >= maxHoverTicks = regresando
+    private int maxHoverTicks = 60;
     private boolean returning = false;
 
     public ThrownHarvesterScytheEntity(EntityType<? extends ThrownHarvesterScytheEntity> type, Level level) {
@@ -51,11 +52,39 @@ public class ThrownHarvesterScytheEntity extends ThrowableItemProjectile {
         if (!(this.level() instanceof ServerLevel sl)) return;
         if (this.startPos == null) this.startPos = this.position();
 
+        boolean hasBloodHarvest = com.wereworld.enchantment.ModEnchantments.getLevel(
+                sl, this.getItem(), com.wereworld.enchantment.ModEnchantments.BLOOD_HARVEST) > 0;
+        boolean hitAnyThisTick = false;
+
         // Dañar en cada tick válido (cuando hurtTime <= 2) a entidades tocadas
         for (LivingEntity target : sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(1.25),
                 e -> e.isAlive() && e != this.getOwner())) {
             if (target.hurtTime <= 2) {
-                target.hurtServer(sl, this.damageSources().thrown(this, this.getOwner()), 8.0F);
+                if (hasBloodHarvest && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    var profile = com.wereworld.rpg.RpgStatsManager.getProfile(sp);
+                    float atk = (float) Math.max(8.0, sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
+                    if (sp.hasEffect(com.wereworld.registry.ModMobEffects.BLOODY_BATTLE)) {
+                        atk *= 1.25F;
+                    }
+                    boolean isCrit = sp.getRandom().nextDouble() * 100.0 < profile.getFinalCritChance();
+                    if (isCrit) {
+                        atk *= (float) (1.0 + profile.getFinalCritDamage() / 100.0);
+                        sl.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + 1.0, target.getZ(), 10, 0.3, 0.4, 0.3, 0.08);
+                    }
+                    target.hurtServer(sl, sp.damageSources().playerAttack(sp), atk);
+                    this.getItem().hurtEnemy(target, sp);
+                    sl.sendParticles(ParticleTypes.CRIMSON_SPORE, target.getX(), target.getY() + 1.0, target.getZ(), 8, 0.3, 0.4, 0.3, 0.04);
+                } else {
+                    target.hurtServer(sl, this.damageSources().thrown(this, this.getOwner()), 8.0F);
+                }
+                hitAnyThisTick = true;
+            }
+        }
+
+        if (hasBloodHarvest && hitAnyThisTick) {
+            this.maxHoverTicks += 100; // +5 segundos por golpe (una sola vez por tick de golpe)
+            if (this.getOwner() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.wereworld.network.StatusAlertPayload.send(sp, "blood_harvest", "✦ Cosecha Sangrienta (+5s Giro)", 0xDC2626, 2200);
             }
         }
 
@@ -72,7 +101,7 @@ public class ThrownHarvesterScytheEntity extends ThrowableItemProjectile {
             } else {
                 this.setDeltaMovement(Vec3.ZERO);
                 this.hoverTicks++;
-                if (this.hoverTicks >= 60) { // 3 segundos
+                if (this.hoverTicks >= this.maxHoverTicks) { // 3s base + 5s por golpe con Cosecha Sangrienta
                     this.returning = true;
                 }
             }

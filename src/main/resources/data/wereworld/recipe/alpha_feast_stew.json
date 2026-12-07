@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "wereworld:cooked_alpha_werewolf_meat",
+    "minecraft:blaze_powder",
+    "minecraft:carrot"
+  ],
+  "result": {
+    "id": "wereworld:alpha_feast_stew",
+    "count": 1
+  }
+}

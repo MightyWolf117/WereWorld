@@ -2,25 +2,40 @@ package com.wereworld.client.gui;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.wereworld.WereWorld;
+import com.wereworld.client.ClientProgressionData;
 import com.wereworld.menu.LycanthropeMenu;
+import com.wereworld.network.CreativeProgressionBoostPayload;
+import com.wereworld.network.InvestSkillPointPayload;
+import com.wereworld.network.ResetBuildPayload;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/lycanthrope_screen.png");
 
-    private int currentTab = 0; // 0 = Karma, 1 = Dominación, 2 = Evolución Alfa
+    private int currentTab = 0; // 0 = Karma, 1 = Dominación, 2 = Evolución Alfa, 3 = Progresión & Agilidad
 
     private Button formToggleButton;
     private Button tabKarmaButton;
     private Button tabDominationButton;
     private Button tabEvolutionButton;
+    private Button tabProgressionButton;
+
+    // Tab 3: Progresión & Agilidad
+    private Button investAtkButton;
+    private Button investDefButton;
+    private Button investLifeButton;
+    private Button resetBuildButton;
+    private Button creativeLvl1Button;
+    private Button creativeLvl10Button;
+    private Button creativeAgi5Button;
 
     // Tab 1: Dominación
     private Button upgradeControlButton;
@@ -58,19 +73,25 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         // 2. Pestañas de navegación
         this.tabKarmaButton = this.addRenderableWidget(
             Button.builder(Component.literal("Karma"), b -> switchTab(0))
-                .bounds(x + 6, y + 26, 72, 17)
+                .bounds(x + 6, y + 26, 54, 17)
                 .build()
         );
 
         this.tabDominationButton = this.addRenderableWidget(
-            Button.builder(Component.literal("Dominación"), b -> switchTab(1))
-                .bounds(x + 81, y + 26, 78, 17)
+            Button.builder(Component.literal("Dominac."), b -> switchTab(1))
+                .bounds(x + 63, y + 26, 54, 17)
                 .build()
         );
 
         this.tabEvolutionButton = this.addRenderableWidget(
-            Button.builder(Component.literal("Evolución"), b -> switchTab(2))
-                .bounds(x + 162, y + 26, 72, 17)
+            Button.builder(Component.literal("Evoluc."), b -> switchTab(2))
+                .bounds(x + 120, y + 26, 54, 17)
+                .build()
+        );
+
+        this.tabProgressionButton = this.addRenderableWidget(
+            Button.builder(Component.literal("Progreso"), b -> switchTab(3))
+                .bounds(x + 177, y + 26, 57, 17)
                 .build()
         );
 
@@ -124,7 +145,68 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
                 .build()
         );
 
+        // 5. Botones de Progresión & Agilidad (Tab 3)
+        this.investAtkButton = this.addRenderableWidget(
+            Button.builder(Component.literal("+1% Atq"), b -> sendInvest("attack", isCreativeMode() ? 5 : 1))
+                .bounds(x + 12, y + 106, 68, 18)
+                .build()
+        );
+        this.investDefButton = this.addRenderableWidget(
+            Button.builder(Component.literal("+1% Def"), b -> sendInvest("defense", isCreativeMode() ? 5 : 1))
+                .bounds(x + 86, y + 106, 68, 18)
+                .build()
+        );
+        this.investLifeButton = this.addRenderableWidget(
+            Button.builder(Component.literal("+1% Vida"), b -> sendInvest("life", isCreativeMode() ? 5 : 1))
+                .bounds(x + 160, y + 106, 68, 18)
+                .build()
+        );
+        this.creativeLvl1Button = this.addRenderableWidget(
+            Button.builder(Component.literal("§d+1 Nv"), b -> sendCreativeBoost(1, 0))
+                .bounds(x + 170, y + 50, 28, 14)
+                .build()
+        );
+        this.creativeLvl10Button = this.addRenderableWidget(
+            Button.builder(Component.literal("§d+10"), b -> sendCreativeBoost(10, 0))
+                .bounds(x + 200, y + 50, 28, 14)
+                .build()
+        );
+        this.creativeAgi5Button = this.addRenderableWidget(
+            Button.builder(Component.literal("§b+5 Agi"), b -> sendCreativeBoost(0, 5))
+                .bounds(x + 178, y + 130, 50, 14)
+                .build()
+        );
+        this.resetBuildButton = this.addRenderableWidget(
+            Button.builder(Component.translatable("gui.wereworld.prog.reset_btn", ClientProgressionData.resetCost), b -> sendResetBuild())
+                .bounds(x + 12, y + 192, 216, 18)
+                .build()
+        );
+
         updateWidgetVisibility();
+    }
+
+    private boolean isCreativeMode() {
+        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isCreative();
+    }
+
+    private void sendCreativeBoost(int progLvls, int agiLvls) {
+        if (this.minecraft != null && this.minecraft.getConnection() != null) {
+            this.minecraft.getConnection().send(new ServerboundCustomPayloadPacket(
+                    new CreativeProgressionBoostPayload(progLvls, agiLvls)));
+        }
+    }
+
+    private void sendInvest(String category, int amount) {
+        if (this.minecraft != null && this.minecraft.getConnection() != null) {
+            this.minecraft.getConnection().send(new ServerboundCustomPayloadPacket(
+                    new InvestSkillPointPayload(category, amount)));
+        }
+    }
+
+    private void sendResetBuild() {
+        if (this.minecraft != null && this.minecraft.getConnection() != null) {
+            this.minecraft.getConnection().send(new ServerboundCustomPayloadPacket(new ResetBuildPayload()));
+        }
     }
 
     private void clickMenuButton(int id) {
@@ -142,6 +224,35 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         this.tabKarmaButton.active = (this.currentTab != 0);
         this.tabDominationButton.active = (this.currentTab != 1);
         this.tabEvolutionButton.active = (this.currentTab != 2);
+        this.tabProgressionButton.active = (this.currentTab != 3);
+
+        // Visibilidad Tab 3 (Progresión & Agilidad)
+        boolean showProg = (this.currentTab == 3);
+        boolean hasPts = ClientProgressionData.skillPoints > 0;
+        boolean creative = isCreativeMode();
+        this.investAtkButton.visible = showProg;
+        this.investDefButton.visible = showProg;
+        this.investLifeButton.visible = showProg;
+        this.resetBuildButton.visible = showProg;
+        this.creativeLvl1Button.visible = showProg && creative;
+        this.creativeLvl10Button.visible = showProg && creative;
+        this.creativeAgi5Button.visible = showProg && creative;
+
+        this.investAtkButton.setMessage(Component.literal(creative ? "+5% Atq" : "+1% Atq"));
+        this.investDefButton.setMessage(Component.literal(creative ? "+5% Def" : "+1% Def"));
+        this.investLifeButton.setMessage(Component.literal(creative ? "+5% Vida" : "+1% Vida"));
+
+        this.investAtkButton.active = showProg && hasPts;
+        this.investDefButton.active = showProg && hasPts;
+        this.investLifeButton.active = showProg && hasPts;
+        this.creativeLvl1Button.active = showProg && creative && ClientProgressionData.progLevel < 100;
+        this.creativeLvl10Button.active = showProg && creative && ClientProgressionData.progLevel < 100;
+        this.creativeAgi5Button.active = showProg && creative;
+
+        int investedTotal = ClientProgressionData.invAttack + ClientProgressionData.invDefense + ClientProgressionData.invLife;
+        int xpLvl = (this.minecraft != null && this.minecraft.player != null) ? this.minecraft.player.experienceLevel : 0;
+        this.resetBuildButton.setMessage(Component.translatable("gui.wereworld.prog.reset_btn", ClientProgressionData.resetCost));
+        this.resetBuildButton.active = showProg && investedTotal > 0 && (creative || xpLvl >= ClientProgressionData.resetCost);
 
         // Visibilidad Tab 1 (Dominación)
         boolean showDom = (this.currentTab == 1);
@@ -205,11 +316,12 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         // 2. Línea indicadora de pestaña activa
         int tabIndicatorX = switch (this.currentTab) {
             case 0 -> x + 6;
-            case 1 -> x + 81;
-            case 2 -> x + 162;
+            case 1 -> x + 63;
+            case 2 -> x + 120;
+            case 3 -> x + 177;
             default -> x + 6;
         };
-        int tabWidth = (this.currentTab == 1) ? 78 : 72;
+        int tabWidth = (this.currentTab == 3) ? 57 : 54;
         extractor.fill(tabIndicatorX, y + 43, tabIndicatorX + tabWidth, y + 45, 0xFFCC2233);
 
         // 3. Renderizado de contenido según la pestaña activa
@@ -217,6 +329,7 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
             case 0 -> renderKarmaTab(extractor, x, y);
             case 1 -> renderDominationTab(extractor, x, y);
             case 2 -> renderEvolutionTab(extractor, x, y);
+            case 3 -> renderProgressionTab(extractor, x, y);
         }
     }
 
@@ -368,6 +481,21 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         if (barWidth > 0) {
             extractor.fill(x + 150, y + 1, x + 150 + barWidth, y + 7, 0xFFCC3333);
         }
+    }
+
+    private void renderProgressionTab(GuiGraphicsExtractor extractor, int x, int y) {
+        int lvl = ClientProgressionData.progLevel;
+        extractor.text(this.font, "§eNivel de Progresión: §f" + lvl + "/100 §7(+" + (lvl * 5) + "% Pasivo)", x + 12, y + 52, 0xFFFFFFFF, true);
+        extractor.text(this.font, "§7XP Progresión: §f" + ClientProgressionData.progXp + " / " + ClientProgressionData.progXpNext, x + 12, y + 64, 0xFFCCCCCC, true);
+        extractor.text(this.font, "§aPuntos Disponibles: §f" + ClientProgressionData.skillPoints + " §7(3/nivel)", x + 12, y + 76, 0xFF88FF88, true);
+        extractor.text(this.font, "§7Invertidos: §cAtq +" + ClientProgressionData.invAttack + "% §7| §bDef +" + ClientProgressionData.invDefense + "% §7| §aVida +" + ClientProgressionData.invLife + "%", x + 12, y + 90, 0xFFDDDDDD, true);
+
+        int agi = ClientProgressionData.agilityLevel;
+        String redStr = String.format("%.1f", Math.min(80.0, agi * 0.1));
+        extractor.text(this.font, "§bAgilidad: §f" + agi + " §7(-" + redStr + "% Caída/Expl.)", x + 12, y + 132, 0xFF7DD3FC, true);
+        extractor.text(this.font, "§7XP Entrenamiento: §f" + ClientProgressionData.trainingXp + " / " + ClientProgressionData.trainingXpNext, x + 12, y + 144, 0xFFCCCCCC, true);
+        extractor.text(this.font, (lvl >= 10 ? "§a✔" : "§8✖") + " Nv.10 Evasión Explosiones  " + (lvl >= 20 ? "§a✔" : "§8✖") + " Nv.20 Pared", x + 12, y + 160, 0xFFDDDDDD, true);
+        extractor.text(this.font, (lvl >= 40 ? "§a✔" : "§8✖") + " Nv.40 Combo Mazo 3D (Licántropo)", x + 12, y + 172, 0xFFDDDDDD, true);
     }
 
     @Override

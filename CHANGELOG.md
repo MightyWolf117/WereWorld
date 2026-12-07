@@ -5,6 +5,90 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.2.0] - 2026-12-06
+
+### Cinemática de Primera Evolución a Licántropo Alfa
+- **Cinemática Especial (`AlphaCinematicManager`, `AlphaCinematicPayload`, `AlphaCinematicClientHandler`)**:
+  - Al evolucionar a Licántropo Alfa por primera vez desde [LycanthropeMenu.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/menu/LycanthropeMenu.java), el jugador se vuelve invulnerable, guarda el tiempo del mundo en ticks y cambia temporalmente a noche (`13000` ticks).
+  - La cámara pasa a 3.ª persona alejada `20` bloques, caen rayos visuales periódicos y el jugador entra en forma licántropa básica cubierto por partículas prominentes y rayos de luz (`beaconBeam`) durante `8` segundos (`160` ticks) mientras `5` licántropos sin IA alrededor ejecutan la animación de `/dance`.
+  - Al finalizar los `8` segundos, el jugador adopta el hitbox y modelo de **Alfa**, los `5` licántropos huyen corriendo hasta `50` bloques de distancia antes de desaparecer y se restaura la hora del día original.
+- **Miedo a Jugadores Alfa y Modelo Único de Alfa con Gabardina**:
+  - **IA de Miedo (`WerewolfEntity.AvoidAlphaPlayerGoal`)**: Los licántropos normales huyen y evitan atacar a los jugadores transformados en Alfa cuando hay menos de `3` licántropos normales cerca y no están acompañados por un `AlphaWerewolfEntity` salvaje.
+  - **Modelo Único del Alfa del Jugador (`ModModelLayers.PLAYER_ALPHA_WEREWOLF`, `WerewolfModel.createPlayerAlphaBodyLayer`, `alpha_player_werewolf.png`)**: Cuerpo y torso más robustos, hombros ligeramente más anchos (`10.5F`) y gabardina 3D cubriendo espalda, costados, cuello alto y hombros manteniendo los brazos descubiertos.
+- **Cinemáticas Especiales de Jefes (`NyxarBossEntity`, `CerberusBossEntity`, `BossRoarEffectPayload`)**:
+  - **Nyxar**: Rugido periódico y en transiciones de fase que hace temblar toda la interfaz del jugador (`RpgPlayerHudOverlay`) y fuerza a cualquier licántropo transformado a volver a su forma humana.
+  - **Cerbero**: Rugido triple donde cada una de sus `3` cabezas ruge y lanza una llamarada de fuego en abanico, limpia la poción de *Resistencia al Fuego* y aplica `ModMobEffects.HEAT_VULNERABILITY` (`-25%` resistencia y `x2` daño recibido de todas las fuentes de calor, con icono `18x18` `heat_vulnerability.png`).
+- **Balance de Cerbero, Armor Trims y Heridas Profundas**:
+  - **Balance de Cerbero (`CerberusBossEntity`, `DeepWoundsAndCerberusHandler`)**: Inmune a Espinas vanilla y Espinas Ígneas; límite máximo del `30%` de su vida máxima por golpe; al alcanzar el cap recupera el `50%` del daño recibido y acumula `+20%` de robo de vida sin límite.
+  - **Plantillas de Decoración (`trimmable_armor.json`)**: Añadidas todas las armaduras restantes del mod (`werewolf_light_*`, `ice_phase0_*`, `infernal_guardian_*`, `lupine_samurai_*`) para aceptar plantillas de decoración vanilla.
+  - **Heridas Profundas (`DeepWoundsSmithingRecipe`, `ModMobEffects.DEEP_WOUNDS`)**: Mejora en Mesa de Herrería usando `minecraft:cactus` con la plantilla estándar de Netherita o las plantillas de Wolfita; cada pieza reduce en `8%` (hasta `32%`) la curación final (robo de vida, regeneración, curación instantánea, etc.) de los enemigos que ataquen al portador.
+  - **Nuevas Stats RPG y Buffs en Comidas (`RpgStatsProfile`, `RpgClientHandler`, `FoodStatBuffManager`)**: Añadidas **Daño Infligido (+%)** en *Attack Stats* y **Heridas Profundas (%)** en *Defense Stats*, integradas también en los buffs de comidas especiales, vanilla y de Farmer's Delight.
+  - **Sincronización Completa de Idiomas en Español (`es_mx.json`, `es_ar.json`, `es_cl.json`, `es_ec.json`, `es_uy.json`, `es_ve.json`)**: Actualizado `es_mx.json` (que estaba desactualizado respecto a `es_es.json`) y las demás variantes regionales de español con el 100% de las claves de ítems, stats, efectos e interacciones.
+
+### Optimización de Rendimiento en Servidor (Singleplayer / TPS)
+- **Reducción de Escaneos de Licántropos (`WerewolfEntity`)**:
+  - `AvoidWolfsbaneGoal.canUse()` reducido en factor `1:8` (de cada `10` ticks a cada `80` ticks).
+  - `hasPlayingJukeboxNearby()` optimizado mediante `ACTIVE_JUKEBOXES` + `JukeboxTracker` (`RightClickBlock` y `NeighborNotifyEvent`), eliminando el escaneo `21x9x21` (`3,969` bloques) cuando no hay ningún tocadiscos activo.
+- **Pasivas de Área Calculadas al Generarse (`WerewolfPassiveHandler`)**:
+  - `PASSIVE_PACK` y `PASSIVE_FORCE_OF_NATURE` ahora calculan su porcentaje una sola vez en `EntityJoinLevelEvent` (persistiendo el porcentaje en `PersistentData` para recargas de chunk) y detienen su evaluación dinámica cada `40` ticks en `onEntityTick`.
+- **Generación Diferida de Estructuras y Dungeons sin Escaneo Pasivo (`WereWorldStructureGenerator`, `PitOfTheFallenManager`, `CerberusBastionManager`)**:
+  - `WereWorldStructureGenerator.onChunkLoad` encola cabañas y calabozos en `PENDING_STRUCTURES` para generarlos de forma diferida en `LevelTickEvent.Post` (1 estructura cada `10` ticks) en lugar de bloquear la carga del chunk.
+  - `PitOfTheFallenManager.onServerTick` omite el escaneo por proximidad y partículas cuando el Foso no está activo (`!pit.runActive`), activándose únicamente al interactuar con el altar (`LODESTONE`).
+  - `CerberusBastionManager.onServerTick` omite las consultas de entidades cuando no hay jugadores en el Nether o cerca del bastión (`<= 96` bloques).
+- **Paridad de Traducciones (`es_es.json`, `es_mx.json`, `es_ar.json`, `es_cl.json`, `es_ec.json`, `es_uy.json`, `es_ve.json`)**: Añadida la clave faltante `message.wereworld.vengeance_unleashed`, logrando `747/747` claves sincronizadas con `en_us.json`.
+- **Minerales Encantados en Mesa de Encantamientos (`EnchantmentMenuMixin`, `EnchantmentMenuFuelSlotMixin`, `wereworld.mixins.json`)**: Permitido usar cualquiera de los `10` minerales encantados propios del mod (`EnchantedMineralItem`) en el slot de combustible de la Mesa de Encantamientos en lugar de lapislázuli, aumentando en un `+20%` la probabilidad base de obtener encantamientos de `wereworld` en la tirada.
+- **Ataque Único en Forma Licántropa — Tormenta de Colmillos (`FangStormManager`, `FangStormClientHandler`, `FangStormFilterScreen`, `KEY_FANG_STORM` [`X`])**:
+  - Requiere forma licántropa activa, `>= 80%` de hambre y saturación (`40.0/50.0`) y armas pequeñas (cuchillos de cualquier mod, `primordial_wolf_fang`, azadas o guadañas; armas grandes muestran `"Demasiado Grande para maniobrar"`).
+  - Congela la IA de los mobs en `20` bloques de radio y `±8` bloques de altura, los agrupa por tipo/etiqueta (`HOSTILE`, `VILLAGER`, `PET`, `NEUTRAL`, `PASSIVE`) y abre un filtro interactivo para elegir a quién atacar.
+  - Ejecuta una cinemática con cámara a `90°` de la espalda elevada `~10` bloques mirando la cabeza del jugador mientras corre en círculo envuelto en partículas durante `10s` (o hasta eliminar los objetivos), atacando en área con escalado `300% -> 80%` del ataque de ambas manos, `40%` del daño crítico, sin *Saqueo* ni *Robo de Vida*, ignorando reducción de daño por pasivas, con desgaste `x1.3` de durabilidad y concentrando todo el botín y XP en el centro inicial.
+  - Al finalizar regresa al centro con el botín, vacía hambre y saturación, revierte a forma humana, inhabilita la transformación `1` minuto y aplica *Debilidad*, *Fatiga Minera* y *Lentitud II* durante `30s`.
+  - Duración mínima garantizada de `8` segundos (`160` ticks) para la cinemática de *Tormenta de colmillos*.
+- **Sistema de Progresión (`0..100`), Puntos de Habilidad, Reinicio de Build y Agilidad (`ProgressionManager`, `AgilityManager`, `LycanthropeScreen`)**:
+  - **Niveles de Progresión (`0..100`)**: Independientes de la XP vanilla; el nivel `1` requiere `1000` XP de progresión obtenida al eliminar mobs (hostiles dan más que neutrales/pacíficos) y al completar logros de cualquier mod (`~200` XP según rareza). Cada nivel aumenta un `+5%` las bonificaciones pasivas (excepto *Robo de Vida* y *Resistencia*) y otorga `3` Puntos de Habilidad.
+  - **Puntos de Habilidad y Reinicio de Build**: Inversión de `+1%` por punto en las categorías generales de **Ataque**, **Defensa** o **Vida**, más botón **Reiniciar Build** (`50` niveles de XP vanilla iniciales, `+10` niveles adicionales por cada reinicio).
+  - **Agilidad (`1+`)**: Gana XP de entrenamiento (`100` para el primer nivel) al sobrevivir caídas, explosiones, correr `1,000` bloques y saltar en carrera; reduce `0.1%` el daño de caídas y explosiones por punto y desbloquea en forma licántropa **Evasión de Explosiones (Nv.10)**, **Impulso de Pared (Nv.20)** y **Combo de Caída Cinemática con Mazo 3D (Nv.40)** con impacto garantizado en radio de `3` bloques.
+  - **Atajos Rápidos en Modo Creativo (`CreativeProgressionBoostPayload`, `LycanthropeScreen`)**: Botones rápidos (`+1 Nv`, `+10 Nv`, `+5 Agi` e inversión rápida `+5%`) visibles únicamente en Modo Creativo para subir niveles, puntos y agilidad al instante.
+
+## [2.1.1] - 2026-12-05
+
+### Hotfix: Rendimiento Masivo, Utilidades, Rama Salvaje 51–100 y Compatibilidad de Tumbas
+- **Utilidades, Validación de Crafteos y Optimización de Tick**:
+  - Nuevo **Fardo de Caña de Azúcar (`sugar_cane_block`)** con crafteo bidireccional (`9` cañas <-> `1` bloque) y textura `16x16` estilo vanilla; nuevo crafteo de **Grava (`gravel_from_flint`)** con `4` unidades de pedernal (`2x2`); y ajustada la receta de la **Armadura de Guardián Infernal** (`wolfite_ingot` + `1 cerberus_heart` por pieza).
+  - Optimización por tick: congelación de agua de *Hielo Fase 0* limitada a movimiento/agua cada `2` ticks, modificadores de atributo de *Samurái Lupino* aplicados solo en cambios de estado, sincronización delta de indicadores (`SyncCombatIndicatorsPayload`) sin tráfico en reposo y renderizado de durabilidad sin alocaciones por frame.
+- **Rama Salvaje/Dominación Nv. 51–100 y Diagnóstico Ōkami**:
+  - **Niveles 51–99 (`DominationHandler`)**: Otorga `+1%` de daño infligido por nivel en forma licántropa (hasta `+49%` al Nv. 99).
+  - **Nivel 100 — Carrera Brutal (`ToggleBrutalSprintPayload`, tecla `B`, `WerewolfModel`)**: Postura permanente a `4` patas que bloquea otras acciones (atacar, interactuar, picar, usar ítems), reduce un `15%` el daño por caída, triplica la altura de salto (`3x`), otorga `+50%` de velocidad de movimiento y reduce un `30%` el consumo de saturación y hambre por movimiento.
+  - **Rama Ōkami (`LycanthropeMenu`, `RpgSkillTreeScreen`)**: Sincronización inmediata al evolucionar a Alfa en `LycanthropeMenu` y visualización explícita de los 4 requisitos (`Licántropo`, `Alfa`, `3x50`, `1+ Pasiva`) en la interfaz de Ōkami cuando falte alguno.
+- **Mejoras de Rendimiento Masivas (`MobPerformanceManager`, `MobRenderPerformanceHandler`, `Config`)**:
+  - **Hibernación Inteligente de IA y Colisiones (`MobPerformanceManager`)**: Mobs hostiles sin objetivo ni jugador a `<= 60` bloques (y neutrales/pacíficos sin jugador cercano `<= 60` bloques ni efectos activos/combate) suspenden su IA (`NoAI`), navegación y colisiones pesadas, despertando al instante si se acerca un jugador, adquieren objetivo, reciben daño o efectos (configurable vía `mobOptimizationEnabled` y `mobHibernationDistance`).
+  - **Renderizado Mínimo en Cliente (`MobRenderPerformanceHandler`)**: Mobs más allá de `60` bloques eliminan sombras proyectadas (`shadowRadius = 0`), congelan animaciones (`walkAnimationSpeed = 0`, `ageInTicks = 0`) y desactivan contornos para renderizar a la mínima calidad posible.
+- **Compatibilidad de Dungeons Protegidas con Mods de Tumbas (`DungeonProtectionManager`)**:
+  - Excluidos de la indestructibilidad (`LeftClickBlock`, `BlockDropsEvent`, `RightClickBlock`) los bloques de tumbas de otros mods (`grave`, `tomb`, `corpse`, `yigd`, `death_chest`, `memorial`, `coffin`, etc.) y las armas clavadas dentro de dungeons protegidas para garantizar que los jugadores siempre puedan recuperar sus objetos.
+- **Compatibilidad con Reparación (`Mending`) y Encantamientos (`tags/item/enchantable/`, `ModItems`)**:
+  - Registradas todas las armas únicas (`primordial_wolf_fang`, `lupine_greatsword`, `infernal_predator_blade`, `cursed_warrior_axe`, `harvester_scythe`, `*_armored_claws`, `silver_bow`, `ascended_hunter_bow`), herramientas y armaduras únicas (`werewolf_light_*`, `ice_phase0_*`, `infernal_guardian_*`, `lupine_samurai_*`) en `#minecraft:enchantable/durability`, `#minecraft:enchantable/weapon`, `#minecraft:enchantable/bow`, `#minecraft:enchantable/armor` y tags de tipo; además añadido `.enchantable(...)` a los arcos en `ModItems`.
+- **4 Encantamientos Únicos por Tipo de Arma (`ModEnchantments`, `data/wereworld/enchantment/`)**:
+  - **Puñalada (`stab`, Espadas)**: Al lanzar el arma, aumenta el daño un `+10%` por bloque recorrido y repite un `150%` adicional del daño como daño de muerte justo en el siguiente tick válido (cuando expiran los i-frames), emitiendo partículas de barrido vanilla (`SWEEP_ATTACK`) (`ThrownGreatswordEntity`, `LupineGreatswordItem`, `EnchantmentEffectsHandler`).
+  - **Cosecha Sangrienta (`blood_harvest`, Guadaña)**: Añade `+5s` (`+100` ticks) al giro máximo una sola vez por golpe válido a entidades y escala con el ataque, golpes críticos y efectos del jugador como *Batalla Sangrienta* (`ThrownHarvesterScytheEntity`).
+  - **Sublimación (`sublimation`, Hachas)**: Al arrojar el hacha, escala `+25%` de daño final por cada bloque ascendido en vertical (máximo `+500%`) e inflige al chocar con el suelo daño de explosión adicional igual al `150%` del ataque actual del jugador (`ThrownCursedAxeEntity`).
+  - **Tiro Certero (`true_shot`, Arcos)**: Los proyectiles aplican golpe crítico completo (`1 + critDamage%`) junto al aumento previo al cálculo final (`critDamage - 100%` o `20%` del daño crítico si es `< 100%`), sincronizado con `RpgCombatHandler` para mostrar el daño real post-mitigación (`EnchantmentEffectsHandler`).
+- **Comidas Especiales y Buffs RPG de Comidas (`FoodStatBuffManager`, `NutritionManager`, `RpgStatsManager`)**:
+  - 3 nuevas comidas especiales crafteables con texturas `16x16` estilo vanilla: **Estofado del Alfa** (`+Attack Stats` 3m), **Tarta de Raíz Lunar** (`+Life Stats` 3m) y **Caldo de Tuétano Blindado** (`+Defense Stats` 3m).
+  - Integrados buffs temporales individuales y de grupo en comidas vanilla (carnes, pescados, estofados, manzanas/zanahorias doradas, pan, miel), comidas previas de WereWorld y platos de **Farmer's Delight**, mostrando alerta HUD al consumirlas.
+- **Interfaz de Stats en Modo Creativo, Contador de Comida y Barra de Defensa Real**:
+  - **Interfaz Exclusiva de Creativo (`CreativeStatsScreen`, `UpdateCreativeStatsPayload`, `RpgStatsManager`)**: Botón `Creativo` en el lateral izquierdo del inventario creativo (visible únicamente en Modo Creativo), permitiendo fijar valores personalizados a todas las stats RPG con explicación en pantalla y conservación opcional en Survival mientras `Override` esté activo.
+  - **Contador de Duración de Buffs de Comida (`SyncCombatIndicatorsPayload`, `RpgPlayerHudOverlay`)**: Muestra en tiempo real en el HUD el nombre del buff de comida activo y su tiempo restante (`mm:ss` / `Xs`).
+  - **Barra de Defensa sin Tope de 30 (`RpgPlayerHudOverlay`)**: La barra de Armadura/Defensa ahora lee `Math.max(Attributes.ARMOR, finalDefense)` con escala dinámica en múltiplos de `30`, reflejando el valor real por encima de `30`.
+- **Auditoría de Traducciones y Actualización del Códice/Bestiario (`es_es.json`, `en_us.json`, `WereWorldCodexScreen`)**:
+  - Paridad 100% entre `es_es.json` y `en_us.json` (`741` claves cada uno), añadiendo las `5` claves faltantes de mensajes de *Abrumar* y *Venganza*.
+  - Añadidas al Códice/Bestiario (`WereWorldCodexScreen` ES/EN) las nuevas páginas con el contenido completo de WereWorld `2.1` y `2.1.1`.
+- **Revisión de la Mazmorra de Nyxar (`WereWorldStructureGenerator`, `DungeonProtectionSavedData`, `RpgPlayerHudOverlay`)**:
+  - **Entrada despejada y visible**: Despeje completo de `9x7x11` bloques alrededor de la entrada, cimiento sólido, pórtico de `6` bloques con balizas de `crying_obsidian` + `STEEL_LANTERN` y escalera de pozo con respaldo sólido.
+  - **Indicador HUD direccional (`SyncNyxarCompassPayload`)**: Al acercarse (`<= 160` bloques), muestra en pantalla la distancia y flecha direccional en tiempo real (`⛩ Nyxar Xm ↗`) hacia la entrada de la mazmorra.
+  - **Sello indestructible en la Cámara de Nyxar**: El piso 5 (`nyxar_chamber_*`) queda protegido como indestructible mientras sigan vivos licántropos en los pisos anteriores (1–4).
+- **Auditoría Completa de Recetas (`data/wereworld/recipe/`, 248 recetas, 0 colisiones)**:
+  - Corregida la colisión entre `lupine_samurai_*` y `true_wolfite_*` diferenciando la **Armadura de Samurái Lupino** con `true_wolfite_ingot` + `gold_ingot` + `werewolf_leather`.
+  - Corregida la colisión entre `wolfite_belt.json` y `wolfite_block.json` cambiando el marco exterior de `wolfite_belt` a `werewolf_leather` con núcleo de `wolfite_ingot`.
+
 ## [2.1.0] - 2026-12-04
 
 ### Encantamientos Especiales, Arsenal de Caza y Armaduras de Bestia
@@ -27,16 +111,6 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
   - Añadidos indicadores visuales en HUD (`StatusAlertPayload`) y ráfagas de partículas al activar **Sangrado**, **Arrebatar (Robo de stats)**, **Abrumar (Preparación / Ejecución / Bloqueo)**, **Venganza (Carga / Liberación)**, **Combos de Garras**, **Hielo Fase 0**, **Guardián Infernal** y **Samurái Lupino**.
   - Restauradas las texturas originales estilo vanilla de las herramientas minerales (`silver`, `steel`, `galena`, `wolfite`, `true_wolfite` × `sword`, `pickaxe`, `axe`, `shovel`, `hoe`, `knife`) y corregida la orientación horizontal de las texturas frontales de la **Fundición (`foundry_left_front*` / `foundry_right_front*`)**.
   - Añadidos al HUD (`RpgPlayerHudOverlay`, `SyncCombatIndicatorsPayload`) los indicadores numéricos en tiempo real de **acumulación de daño de contraataque (Venganza `0..500`)**, **estados de Abrumar y Arrebatar**, y **durabilidad del equipamiento** (casco, pechera, grebas, botas y manos con ícono, barra y valores exactos).
-- **Utilidades, Validación de Crafteos y Optimización de Rendimiento**:
-  - Nuevo **Fardo de Caña de Azúcar (`sugar_cane_block`)** con crafteo bidireccional (`9` cañas <-> `1` bloque) y textura `16x16` estilo vanilla; nuevo crafteo de **Grava (`gravel_from_flint`)** con `4` unidades de pedernal (`2x2`); y ajustada la receta de la **Armadura de Guardián Infernal** (`wolfite_ingot` + `1 cerberus_heart` por pieza).
-  - Optimización por tick: congelación de agua de *Hielo Fase 0* limitada a movimiento/agua cada `2` ticks, modificadores de atributo de *Samurái Lupino* aplicados solo en cambios de estado, sincronización delta de indicadores (`SyncCombatIndicatorsPayload`) sin tráfico en reposo y renderizado de durabilidad sin alocaciones por frame.
-- **Rama Salvaje/Dominación Nv. 51–100 y Diagnóstico Ōkami**:
-  - **Niveles 51–99 (`DominationHandler`)**: Otorga `+1%` de daño infligido por nivel en forma licántropa (hasta `+49%` al Nv. 99).
-  - **Nivel 100 — Carrera Brutal (`ToggleBrutalSprintPayload`, tecla `B`, `WerewolfModel`)**: Postura permanente a `4` patas que bloquea otras acciones (atacar, interactuar, picar, usar ítems), reduce un `15%` el daño por caída, triplica la altura de salto (`3x`), otorga `+50%` de velocidad de movimiento y reduce un `30%` el consumo de saturación y hambre por movimiento.
-  - **Rama Ōkami (`LycanthropeMenu`, `RpgSkillTreeScreen`)**: Sincronización inmediata al evolucionar a Alfa en `LycanthropeMenu` y visualización explícita de los 4 requisitos (`Licántropo`, `Alfa`, `3x50`, `1+ Pasiva`) en la interfaz de Ōkami cuando falte alguno.
-- **Mejoras de Rendimiento Masivas (`MobPerformanceManager`, `MobRenderPerformanceHandler`, `Config`)**:
-  - **Hibernación Inteligente de IA y Colisiones (`MobPerformanceManager`)**: Mobs hostiles sin objetivo ni jugador a `<= 60` bloques (y neutrales/pacíficos sin jugador cercano `<= 60` bloques ni efectos activos/combate) suspenden su IA (`NoAI`), navegación y colisiones pesadas, despertando al instante si se acerca un jugador, adquieren objetivo, reciben daño o efectos (configurable vía `mobOptimizationEnabled` y `mobHibernationDistance`).
-  - **Renderizado Mínimo en Cliente (`MobRenderPerformanceHandler`)**: Mobs más allá de `60` bloques eliminan sombras proyectadas (`shadowRadius = 0`), congelan animaciones (`walkAnimationSpeed = 0`, `ageInTicks = 0`) y desactivan contornos para renderizar a la mínima calidad posible.
 
 ## [2.0.1] - 2026-12-04
 

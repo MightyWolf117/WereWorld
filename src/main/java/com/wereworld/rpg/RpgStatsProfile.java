@@ -221,11 +221,13 @@ public class RpgStatsProfile {
     }
 
     public double getFinalMaxHealth() {
+        if (this.creativeOverride) return Math.max(1.0, this.creativeHp);
         return Math.max(1.0, (this.baseMaxHealth + this.flatMaxHealth + this.gearFlatMaxHealth + this.skillFlatMaxHealth)
                 * (1.0 + (this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats) / 100.0));
     }
 
     public double getFinalDefense() {
+        if (this.creativeOverride) return Math.max(0.0, this.creativeDef);
         double resOverflow = Math.max(0.0, getRawResistance() - 100.0);
         double fortressPct = this.fortressDefenseStacks * 0.8;
         return Math.max(0.0, (this.baseDefense + this.flatDefense + this.gearFlatDefense + this.skillFlatDefense + this.spiritMagicDefense)
@@ -233,6 +235,7 @@ public class RpgStatsProfile {
     }
 
     public double getFinalAttack() {
+        if (this.creativeOverride) return this.creativeAtk;
         double pierceOverflow = Math.max(0.0, getRawPiercing() - 100.0);
         double consecutivePct = this.hasApexPassive ? (this.consecutiveCrits * 10.0) : 0.0;
         return Math.max(0.5, (this.baseAttack + this.flatAttack + this.gearFlatAttack + this.skillFlatAttack)
@@ -240,22 +243,32 @@ public class RpgStatsProfile {
     }
 
     public double getFinalResistance() {
+        if (this.creativeOverride) return Math.clamp(this.creativeRes, 0.0, 95.0);
         return Math.clamp(getRawResistance(), 0.0, 100.0);
     }
 
     public double getFinalPiercing() {
+        if (this.creativeOverride) return Math.clamp(this.creativePierce, 0.0, 100.0);
         return Math.clamp(getRawPiercing(), 0.0, 100.0);
     }
 
     public double getFinalCritChance() {
+        if (this.creativeOverride) return Math.clamp(this.creativeCc, 0.0, 100.0);
         return Math.clamp(getRawCritChance(), 0.0, 100.0);
     }
 
     public double getFinalCritDamage() {
+        if (this.creativeOverride) return Math.max(0.0, this.creativeCd);
         double critOverflow = Math.max(0.0, getRawCritChance() - 100.0);
         return Math.max(0.0, (DEFAULT_CRIT_DAMAGE + this.flatCritDamage + this.gearFlatCritDamage + this.skillFlatCritDamage)
                 * (1.0 + (this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats) / 100.0) + critOverflow);
     }
+
+    public transient boolean creativeOverride = false;
+    public transient double creativeHp = 20.0, creativeDef = 0.0, creativeAtk = 1.0;
+    public transient double creativeRes = 0.0, creativePierce = 0.0, creativeCc = 5.0, creativeCd = 50.0;
+    public transient double finalDeepWoundsPct = 0.0;
+    public transient double finalDamageDealtPct = 0.0;
 
     public double getFlatBonusMaxHealth() { return this.flatMaxHealth + this.gearFlatMaxHealth + this.skillFlatMaxHealth; }
     public double getPctBonusMaxHealth() { return this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats; }

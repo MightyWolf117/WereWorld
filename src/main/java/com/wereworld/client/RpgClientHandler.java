@@ -48,6 +48,33 @@ public class RpgClientHandler {
 
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.inventory.SmithingScreen smithingScreen) {
+            com.wereworld.event.DeepWoundsAndCerberusHandler.patchSmithingAdditionSlot(smithingScreen.getMenu());
+            return;
+        }
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen creativeInv) {
+            Minecraft mcCheck = Minecraft.getInstance();
+            if (mcCheck.player != null && mcCheck.player.isCreative()) {
+                int cLeft = (creativeInv.width - 195) / 2;
+                int cTop = (creativeInv.height - 136) / 2;
+                if (leftPosField != null && topPosField != null) {
+                    try {
+                        cLeft = leftPosField.getInt(creativeInv);
+                        cTop = topPosField.getInt(creativeInv);
+                    } catch (Exception ignored) {}
+                }
+                Button creativeBtn = Button.builder(Component.translatable("gui.wereworld.creative_stats_button"), b -> {
+                            Minecraft mc = Minecraft.getInstance();
+                            if (mc != null && mc.gui != null && mc.player != null && mc.player.isCreative()) {
+                                mc.gui.setScreen(new com.wereworld.client.gui.CreativeStatsScreen(creativeInv));
+                            }
+                        })
+                        .bounds(Math.max(4, cLeft - 58), cTop + 4, 54, 16)
+                        .build();
+                event.addListener(creativeBtn);
+            }
+            return;
+        }
         if (!(event.getScreen() instanceof InventoryScreen inv)) {
             return;
         }
@@ -144,6 +171,19 @@ public class RpgClientHandler {
                 .bounds(left + 140, top - 32, 48, 14)
                 .build();
         event.addListener(achBtn);
+
+        Minecraft mcCheck = Minecraft.getInstance();
+        if (mcCheck.player != null && mcCheck.player.isCreative()) {
+            Button creativeBtn = Button.builder(Component.translatable("gui.wereworld.creative_stats_button"), b -> {
+                        Minecraft mc = Minecraft.getInstance();
+                        if (mc != null && mc.gui != null && mc.player != null && mc.player.isCreative()) {
+                            mc.gui.setScreen(new com.wereworld.client.gui.CreativeStatsScreen(inv));
+                        }
+                    })
+                    .bounds(left + 166, top - 48, 52, 14)
+                    .build();
+            event.addListener(creativeBtn);
+        }
     }
 
     @SubscribeEvent
@@ -162,7 +202,7 @@ public class RpgClientHandler {
         }
 
         int panelW = 204;
-        int panelH = 268;
+        int panelH = 292;
         int px = left - panelW - 4;
         // Si el libro de recetas desplazó el inventario o no cabe a la izquierda, colocar a la derecha sin solapar el inventario
         if (left > (inv.width - 176) / 2 + 10 || px < 4) {
@@ -218,6 +258,9 @@ public class RpgClientHandler {
         y += step;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_damage"),
                 formatStatBonus(ClientRpgStatsData.finalCritDamage, ClientRpgStatsData.flatCritDamage, ClientRpgStatsData.pctCritDamage, true), 0xFFFF5252);
+        y += step;
+        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_dealt"),
+                String.format(Locale.ROOT, "+%.1f%%", ClientRpgStatsData.finalDamageDealt), 0xFFFF7043);
         y += step + 3;
 
         // GRUPO 3: STATS DE DEFENSA
@@ -245,6 +288,9 @@ public class RpgClientHandler {
         double totalDmgRed = (1.0 - (1.0 - armorRed) * (1.0 - resPct) * (1.0 - dietDr)) * 100.0;
         drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_reduction"),
                 String.format(Locale.ROOT, "%.1f%%", totalDmgRed), 0xFF4DD0E1);
+        y += step;
+        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.deep_wounds"),
+                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalDeepWounds), 0xFF66BB6A);
 
         // Sección de Habilidades Adquiridas y Cooldowns
         y += step + 4;

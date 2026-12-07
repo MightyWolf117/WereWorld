@@ -1,13 +1,22 @@
 package com.wereworld.entity;
 
+import com.wereworld.WereWorld;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
 
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -34,7 +43,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 public class WerewolfEntity extends Monster {
     private static final Identifier NIGHT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath("wereworld",
@@ -52,6 +68,41 @@ public class WerewolfEntity extends Monster {
 
     protected float infectionChance = 0.24F;
     private int danceTicks = 0;
+
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> ACTIVE_JUKEBOXES = new ConcurrentHashMap<>();
+
+    public static void trackActiveJukebox(Level level, BlockPos pos) {
+        if (!level.isClientSide()) {
+            ACTIVE_JUKEBOXES.computeIfAbsent(level.dimension(), k -> ConcurrentHashMap.newKeySet()).add(pos.immutable());
+        }
+    }
+
+    @EventBusSubscriber(modid = WereWorld.MODID)
+    public static class JukeboxTracker {
+        @SubscribeEvent
+        public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+            if (event.getLevel().isClientSide()) return;
+            var state = event.getLevel().getBlockState(event.getPos());
+            if (state.is(Blocks.JUKEBOX) || event.getItemStack().has(DataComponents.JUKEBOX_PLAYABLE)) {
+                trackActiveJukebox(event.getLevel(), event.getPos());
+            }
+        }
+
+        @SubscribeEvent
+        public static void onNeighborNotify(BlockEvent.NeighborNotifyEvent event) {
+            if (event.getLevel() instanceof Level level && !level.isClientSide()) {
+                var state = event.getState();
+                if (state.is(Blocks.JUKEBOX) && state.getValue(JukeboxBlock.HAS_RECORD)) {
+                    trackActiveJukebox(level, event.getPos());
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void onServerStopping(ServerStoppingEvent event) {
+            ACTIVE_JUKEBOXES.clear();
+        }
+    }
 
     public WerewolfEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -153,6 +204,7 @@ public class WerewolfEntity extends Monster {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AvoidWolfsbaneGoal(this, 8.0D, 1.35D));
+        this.goalSelector.addGoal(1, new AvoidAlphaPlayerGoal(this, 24.0D, 1.35D));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25D, false));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -160,10 +212,15 @@ public class WerewolfEntity extends Monster {
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !(target instanceof Player p
-                        && !(this instanceof NyxarBossEntity)
-                        && com.wereworld.event.SpecialGearHandler.hasFullWerewolfLightArmor(p)
-                        && this.getLastHurtByMob() != p)));
+                (target, level) -> {
+                    if (!(target instanceof Player p)) return false;
+                    if (!(this instanceof NyxarBossEntity)
+                            && com.wereworld.event.SpecialGearHandler.hasFullWerewolfLightArmor(p)
+                            && this.getLastHurtByMob() != p) {
+                        return false;
+                    }
+                    return !this.shouldFearAlphaPlayer(p);
+                }));
     }
 
     public boolean isImmuneToSilver() {
@@ -172,6 +229,87 @@ public class WerewolfEntity extends Monster {
 
     public boolean avoidsWolfsbane() {
         return true;
+    }
+
+    public boolean shouldFearAlphaPlayer(Player p) {
+        if (this instanceof AlphaWerewolfEntity || this instanceof NyxarBossEntity || this instanceof DruidWerewolfEntity) {
+            return false;
+        }
+        var pd = p.getPersistentData();
+        if (!pd.getBooleanOr("wereworld_is_alpha", false) || !pd.getBooleanOr("wereworld_transformed", false)) {
+            return false;
+        }
+        if (this.level().isClientSide()) return false;
+        var box = p.getBoundingBox().inflate(24.0);
+        var nearby = this.level().getEntitiesOfClass(WerewolfEntity.class, box,
+                w -> w.isAlive() && !(w instanceof NyxarBossEntity));
+        int normalCount = 0;
+        for (WerewolfEntity w : nearby) {
+            if (w instanceof AlphaWerewolfEntity) {
+                return false; // Acompañados de un Alfa salvaje -> sin miedo
+            }
+            if (!(w instanceof DruidWerewolfEntity)) {
+                normalCount++;
+            }
+        }
+        return normalCount < 3;
+    }
+
+    private static class AvoidAlphaPlayerGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final WerewolfEntity mob;
+        private final double detectRadius;
+        private final double fleeSpeed;
+        private Player fearedAlpha;
+
+        public AvoidAlphaPlayerGoal(WerewolfEntity mob, double detectRadius, double fleeSpeed) {
+            this.mob = mob;
+            this.detectRadius = detectRadius;
+            this.fleeSpeed = fleeSpeed;
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob instanceof AlphaWerewolfEntity || mob instanceof NyxarBossEntity || mob instanceof DruidWerewolfEntity) {
+                return false;
+            }
+            if ((mob.tickCount + mob.getId()) % 10 != 0) {
+                return false;
+            }
+            Player nearest = mob.level().getNearestPlayer(mob, detectRadius);
+            if (nearest != null && mob.shouldFearAlphaPlayer(nearest)) {
+                this.fearedAlpha = nearest;
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return fearedAlpha != null && fearedAlpha.isAlive()
+                    && mob.distanceToSqr(fearedAlpha) < detectRadius * detectRadius
+                    && mob.shouldFearAlphaPlayer(fearedAlpha)
+                    && !mob.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (fearedAlpha != null) {
+                if (mob.getTarget() == fearedAlpha) {
+                    mob.setTarget(null);
+                }
+                var away = mob.position().subtract(fearedAlpha.position());
+                var dir = away.horizontalDistanceSqr() > 0.01
+                        ? new net.minecraft.world.phys.Vec3(away.x, 0, away.z).normalize()
+                        : new net.minecraft.world.phys.Vec3(1, 0, 0);
+                mob.getNavigation().moveTo(mob.getX() + dir.x * 16.0, mob.getY(), mob.getZ() + dir.z * 16.0, fleeSpeed);
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.fearedAlpha = null;
+        }
     }
 
     private static class AvoidWolfsbaneGoal extends net.minecraft.world.entity.ai.goal.Goal {
@@ -192,7 +330,8 @@ public class WerewolfEntity extends Monster {
             if (!mob.avoidsWolfsbane()) {
                 return false;
             }
-            if ((mob.tickCount + mob.getId()) % 10 != 0) {
+            // Reducido 1:8 (de cada 10 ticks a cada 80 ticks) para evitar escaneos intensivos de bloques
+            if ((mob.tickCount + mob.getId()) % 80 != 0) {
                 return false;
             }
             net.minecraft.world.phys.Vec3 threatPos = findNearestWolfsbaneThreat();
@@ -349,12 +488,23 @@ public class WerewolfEntity extends Monster {
     }
 
     private boolean hasPlayingJukeboxNearby() {
-        net.minecraft.core.BlockPos origin = this.blockPosition();
-        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
-                origin.offset(-10, -4, -10), origin.offset(10, 4, 10))) {
+        Set<BlockPos> tracked = ACTIVE_JUKEBOXES.get(this.level().dimension());
+        if (tracked == null || tracked.isEmpty()) {
+            return false;
+        }
+        BlockPos origin = this.blockPosition();
+        Iterator<BlockPos> it = tracked.iterator();
+        while (it.hasNext()) {
+            BlockPos pos = it.next();
+            if (!this.level().isLoaded(pos)) {
+                continue;
+            }
             var state = this.level().getBlockState(pos);
-            if (state.is(net.minecraft.world.level.block.Blocks.JUKEBOX)
-                    && state.getValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD)) {
+            if (!state.is(Blocks.JUKEBOX) || !state.getValue(JukeboxBlock.HAS_RECORD)) {
+                it.remove();
+                continue;
+            }
+            if (pos.distSqr(origin) <= 100.0D) {
                 return true;
             }
         }

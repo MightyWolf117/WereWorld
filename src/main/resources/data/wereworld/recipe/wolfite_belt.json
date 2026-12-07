@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "M": "wereworld:wolfite_ingot",
+    "M": "wereworld:werewolf_leather",
     "W": "wereworld:wolfite_ingot"
   },
   "pattern": [

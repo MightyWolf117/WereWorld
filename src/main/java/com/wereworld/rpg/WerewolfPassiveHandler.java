@@ -99,6 +99,35 @@ public class WerewolfPassiveHandler {
                     net.minecraft.network.chat.Component.translatable("entity.wereworld.passive_tag." + passive));
             ww.setCustomNameVisible(true);
         }
+
+        // Calcular pasivas de área una sola vez al generarse (y reaplicar desde NBT al recargar chunk)
+        if (ww.level() instanceof ServerLevel sl) {
+            if (PASSIVE_PACK.equals(passive)) {
+                double pct;
+                if (data.contains("wereworld_passive_pack_pct")) {
+                    pct = data.getDoubleOr("wereworld_passive_pack_pct", 0.0);
+                } else {
+                    int count = sl.getEntitiesOfClass(WerewolfEntity.class, ww.getBoundingBox().inflate(100.0),
+                            other -> other != ww && other.isAlive()).size();
+                    pct = Math.min(40.0, count * 8.0) / 100.0;
+                    data.putDouble("wereworld_passive_pack_pct", pct);
+                }
+                setModifier(ww.getAttribute(Attributes.MAX_HEALTH), PACK_BUFF_ID, pct, true, ww);
+                setModifier(ww.getAttribute(Attributes.ATTACK_DAMAGE), PACK_BUFF_ID, pct, false, ww);
+                setModifier(ww.getAttribute(Attributes.ARMOR), PACK_BUFF_ID, pct, false, ww);
+            } else if (PASSIVE_FORCE_OF_NATURE.equals(passive)) {
+                double pct;
+                if (data.contains("wereworld_passive_nature_pct")) {
+                    pct = data.getDoubleOr("wereworld_passive_nature_pct", 0.0);
+                } else {
+                    int entities = sl.getEntitiesOfClass(LivingEntity.class, ww.getBoundingBox().inflate(30.0),
+                            e -> e != ww && e.isAlive()).size();
+                    pct = Math.min(80.0, entities * 10.0) / 100.0;
+                    data.putDouble("wereworld_passive_nature_pct", pct);
+                }
+                setModifier(ww.getAttribute(Attributes.MAX_HEALTH), NATURE_HP_ID, pct, true, ww);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -138,28 +167,6 @@ public class WerewolfPassiveHandler {
                     if (curCrit < 80) {
                         ww.getPersistentData().putInt(TAG_SHARP_CRIT_CHANCE, Math.min(80, curCrit + 8));
                     }
-                }
-            }
-            case PASSIVE_PACK -> {
-                // Cada 2 segundos: contar licántropos en 100 bloques -> +8% todas stats (máx
-                // 40%)
-                if (staggeredTick % 40 == 0) {
-                    int count = sl.getEntitiesOfClass(WerewolfEntity.class, ww.getBoundingBox().inflate(100.0),
-                            other -> other != ww && other.isAlive()).size();
-                    double pct = Math.min(40.0, count * 8.0) / 100.0;
-                    setModifier(ww.getAttribute(Attributes.MAX_HEALTH), PACK_BUFF_ID, pct, true, ww);
-                    setModifier(ww.getAttribute(Attributes.ATTACK_DAMAGE), PACK_BUFF_ID, pct, false, ww);
-                    setModifier(ww.getAttribute(Attributes.ARMOR), PACK_BUFF_ID, pct, false, ww);
-                }
-            }
-            case PASSIVE_FORCE_OF_NATURE -> {
-                // Cada 2 segundos: +10% Vida Máxima por cada entidad viva en 30 bloques (tope
-                // +80% para evitar inflación)
-                if (staggeredTick % 40 == 0) {
-                    int entities = sl.getEntitiesOfClass(LivingEntity.class, ww.getBoundingBox().inflate(30.0),
-                            e -> e != ww && e.isAlive()).size();
-                    double pct = Math.min(80.0, entities * 10.0) / 100.0;
-                    setModifier(ww.getAttribute(Attributes.MAX_HEALTH), NATURE_HP_ID, pct, true, ww);
                 }
             }
             case PASSIVE_CURSED_SILVER -> {
@@ -230,7 +237,8 @@ public class WerewolfPassiveHandler {
 
         // Pasiva 1: Hijo de la Luna (+20% Resistencia por cada renovación de Batalla
         // Sangrienta)
-        if (victim instanceof WerewolfEntity wwVictim) {
+        if (victim instanceof WerewolfEntity wwVictim
+                && !wwVictim.getPersistentData().getBooleanOr(com.wereworld.lycanthropy.FangStormManager.TAG_IGNORE_PASSIVE_DR, false)) {
             String victimPassive = wwVictim.getPersistentData().getStringOr(TAG_PASSIVE, "");
             if (PASSIVE_SON_OF_MOON.equals(victimPassive) && wwVictim.hasEffect(ModMobEffects.BLOODY_BATTLE)) {
                 int renewals = wwVictim.getPersistentData().getIntOr(TAG_BB_RENEWALS, 0);

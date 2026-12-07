@@ -110,10 +110,20 @@ public class EnchantmentEffectsHandler {
         SnatchEntry snatch = ACTIVE_SNATCHES.get(sp.getUUID());
         int snatchSecs = (snatch != null && snatch.expiresAt() > now) ? (int) Math.ceil((snatch.expiresAt() - now) / 20.0) : 0;
 
-        int packed = (int) Math.round(vPts) ^ (prep ? 1 << 20 : 0) ^ (lockSecs << 10) ^ (snatchSecs << 22);
+        var foodBuff = com.wereworld.nutrition.FoodStatBuffManager.getActiveBuff(sp);
+        String fbLabel = foodBuff != null ? foodBuff.label() : "";
+        int fbColor = foodBuff != null ? foodBuff.colorRgb() : 0x22C55E;
+        int fbSecs = foodBuff != null ? (int) Math.ceil((foodBuff.expiresAtTick() - now) / 20.0) : 0;
+
+        var profile = RpgStatsManager.getProfile(sp);
+        double dwPct = profile.finalDeepWoundsPct;
+        double ddPct = profile.finalDamageDealtPct;
+
+        int packed = (int) Math.round(vPts) ^ (prep ? 1 << 20 : 0) ^ (lockSecs << 10) ^ (snatchSecs << 22)
+                ^ (fbSecs << 4) ^ fbLabel.hashCode() ^ ((int) Math.round(dwPct) << 14) ^ ((int) Math.round(ddPct) << 24);
         if (pd.getIntOr("wereworld_last_ind_hash", Integer.MIN_VALUE) != packed) {
             pd.putInt("wereworld_last_ind_hash", packed);
-            com.wereworld.network.SyncCombatIndicatorsPayload.send(sp, vPts, prep, lockSecs, snatchSecs);
+            com.wereworld.network.SyncCombatIndicatorsPayload.send(sp, vPts, prep, lockSecs, snatchSecs, fbLabel, fbColor, fbSecs, dwPct, ddPct);
         }
     }
 
@@ -199,6 +209,35 @@ public class EnchantmentEffectsHandler {
 
         if (event.getEntity() instanceof ServerPlayer spVictim) {
             spVictim.getPersistentData().putLong("wereworld_last_combat_tick", now);
+        }
+
+        // Tiro Certero (Arcos): crítico basado en stats del jugador antes del cálculo final
+        if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+                && arrow.getPersistentData().getBooleanOr("wereworld_true_shot", false)
+                && arrow.getOwner() instanceof ServerPlayer spShooter) {
+            var profile = RpgStatsManager.getProfile(spShooter);
+            double critChance = profile.getFinalCritChance();
+            double critDmgPct = profile.getFinalCritDamage();
+            if (profile.hasApexPassive) {
+                double missingPct = Math.max(0.0, (1.0 - (spShooter.getHealth() / Math.max(1.0F, spShooter.getMaxHealth()))) * 100.0);
+                double steps = missingPct / 1.5;
+                critChance = Math.min(100.0, critChance + steps * 2.5);
+                critDmgPct += steps * 3.0;
+            }
+            if (critChance > 0.0 && spShooter.getRandom().nextDouble() * 100.0 < critChance) {
+                double extraPct = (critDmgPct >= 100.0) ? (critDmgPct - 100.0) : (critDmgPct * 0.20);
+                double critMult = 1.0 + (critDmgPct / 100.0);
+                float boosted = event.getAmount() * (float) ((1.0 + extraPct / 100.0) * critMult);
+                event.setAmount(boosted);
+                com.wereworld.rpg.RpgCombatHandler.markPendingCrit(spShooter.getUUID());
+                LivingEntity victim = event.getEntity();
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                        victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 16, 0.3, 0.4, 0.3, 0.12);
+                sl.playSound(null, spShooter.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.05F);
+                com.wereworld.network.StatusAlertPayload.send(spShooter, "true_shot",
+                        "✦ Tiro Certero Crítico (+" + Math.round(extraPct) + "%)", 0xFACC15, 2500);
+            }
         }
 
         if (event.getSource().getEntity() instanceof ServerPlayer spAttacker) {
@@ -320,6 +359,50 @@ public class EnchantmentEffectsHandler {
         if (attr != null) {
             attr.removeModifier(id);
             attr.addTransientModifier(new AttributeModifier(id, mult, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity living) || living.level().isClientSide()) return;
+        if (!(living.level() instanceof ServerLevel sl)) return;
+        var lpd = living.getPersistentData();
+        float deathDmg = lpd.getFloatOr("wereworld_stab_death_dmg", 0.0F);
+        if (deathDmg <= 0.0F) return;
+
+        long atTick = lpd.getLongOr("wereworld_stab_death_at", 0L);
+        if (sl.getGameTime() >= atTick && living.hurtTime <= 0 && living.isAlive()) {
+            String atkId = lpd.getStringOr("wereworld_stab_attacker", "");
+            lpd.remove("wereworld_stab_death_dmg");
+            lpd.remove("wereworld_stab_death_at");
+            lpd.remove("wereworld_stab_attacker");
+
+            ServerPlayer attacker = null;
+            if (!atkId.isEmpty()) {
+                try {
+                    attacker = sl.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(atkId));
+                } catch (IllegalArgumentException ignored) {}
+            }
+            lpd.putBoolean("wereworld_ignore_def_res_once", true);
+            living.hurtServer(sl, attacker != null ? attacker.damageSources().playerAttack(attacker) : sl.damageSources().magic(), deathDmg);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
+                    living.getX(), living.getY() + living.getBbHeight() * 0.55, living.getZ(),
+                    3, 0.25, 0.15, 0.25, 0.0);
+            sl.playSound(null, living.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1.1F);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel sl)) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+                && arrow.getOwner() instanceof ServerPlayer sp) {
+            ItemStack bow = sp.getUseItem().isEmpty() ? sp.getMainHandItem() : sp.getUseItem();
+            if (ModEnchantments.getLevel(sl, bow, ModEnchantments.TRUE_SHOT) > 0
+                    || ModEnchantments.getLevel(sl, sp.getOffhandItem(), ModEnchantments.TRUE_SHOT) > 0) {
+                arrow.getPersistentData().putBoolean("wereworld_true_shot", true);
+            }
         }
     }
 

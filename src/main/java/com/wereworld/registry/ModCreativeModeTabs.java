@@ -251,6 +251,11 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.LUPINE_SAMURAI_LEGGINGS.get());
                         output.accept(ModItems.LUPINE_SAMURAI_BOOTS.get());
 
+                        // v2.1.1 Comidas Especiales de Buffs RPG
+                        output.accept(ModItems.ALPHA_FEAST_STEW.get());
+                        output.accept(ModItems.LUNAR_ROOT_TART.get());
+                        output.accept(ModItems.ARMORED_MARROW_BROTH.get());
+
                         // Familia de Madera Pino Oscuro (Dark Pine)
                         output.accept(ModBlocks.DARK_PINE_LOG.get());
                         output.accept(ModBlocks.STRIPPED_DARK_PINE_LOG.get());

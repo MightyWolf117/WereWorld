@@ -51,12 +51,19 @@ public class RpgCombatHandler {
     private static final long OKAMI_LIFESTEAL_TICKS = 1200L;    // 1 minuto
     private static final java.util.Map<java.util.UUID, Boolean> PENDING_CRIT_MAP = new java.util.concurrent.ConcurrentHashMap<>();
 
+    public static void markPendingCrit(java.util.UUID playerId) {
+        PENDING_CRIT_MAP.put(playerId, Boolean.TRUE);
+    }
+
     // =========================================================================
     // 1. CRÍTICOS POR PROBABILIDAD + DEPREDADOR APEX
     // =========================================================================
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onCriticalHit(CriticalHitEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (com.wereworld.lycanthropy.FangStormManager.isInFangStorm(player.getUUID())) {
             return;
         }
 
@@ -117,6 +124,14 @@ public class RpgCombatHandler {
         // Rama 4: +250% daño recibido por pasos de Ōkami
         if (p.skillPctDamageTaken > 0.0) {
             event.setAmount(event.getAmount() * (float) (1.0 + p.skillPctDamageTaken / 100.0));
+        }
+
+        // Vulnerabilidad al Calor x2 (Rugido Triple de Cerbero)
+        if (player.hasEffect(ModMobEffects.HEAT_VULNERABILITY)
+                && (event.getSource().is(DamageTypeTags.IS_FIRE)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.LAVA)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR))) {
+            event.setAmount(event.getAmount() * 2.0F);
         }
 
         // Reducir daño por caída a 1 durante los 30s tras activar Ōkami no kami
@@ -233,6 +248,11 @@ public class RpgCombatHandler {
                 attackerPiercing = atkProfile.getFinalPiercing();
             }
 
+            // Stat RPG [Daño Infligido +%]
+            if (atkProfile.finalDamageDealtPct > 0.0) {
+                damage *= (float) (1.0 + atkProfile.finalDamageDealtPct / 100.0);
+            }
+
             // Pasiva [Depredador APEX]: +1% daño adicional por cada 1% de vida restante
             if (atkProfile.hasApexPassive) {
                 double remainingPct = Math.clamp((spAttacker.getHealth() / Math.max(1.0F, spAttacker.getMaxHealth())) * 100.0, 0.0, 100.0);
@@ -312,7 +332,8 @@ public class RpgCombatHandler {
                 attackerPlayer.addEffect(new MobEffectInstance(ModMobEffects.LYCANTHROPIC_MAGIC, 300, 0, false, true, true));
             }
 
-            if (p.lifestealExpireAt > now) {
+            if (p.lifestealExpireAt > now
+                    && !attackerPlayer.getPersistentData().getBooleanOr(com.wereworld.lycanthropy.FangStormManager.TAG_ACTIVE_HIT, false)) {
                 float healTotal = dmg * 0.50F;
                 float missing = Math.max(0.0F, attackerPlayer.getMaxHealth() - attackerPlayer.getHealth());
                 float direct = Math.min(missing, healTotal);

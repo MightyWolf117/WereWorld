@@ -15,6 +15,10 @@ public class ModEnchantments {
     public static final ResourceKey<Enchantment> VENGEANCE = key("vengeance");
     public static final ResourceKey<Enchantment> BENEVOLENT_HAND = key("benevolent_hand");
     public static final ResourceKey<Enchantment> ENDURANCE = key("endurance");
+    public static final ResourceKey<Enchantment> STAB = key("stab");
+    public static final ResourceKey<Enchantment> BLOOD_HARVEST = key("blood_harvest");
+    public static final ResourceKey<Enchantment> SUBLIMATION = key("sublimation");
+    public static final ResourceKey<Enchantment> TRUE_SHOT = key("true_shot");
 
     private static ResourceKey<Enchantment> key(String name) {
         return ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(WereWorld.MODID, name));

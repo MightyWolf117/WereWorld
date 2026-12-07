@@ -165,6 +165,32 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
             case 3 -> tickPhase3(sl);
             case 4 -> tickPhase4(sl);
         }
+
+        if (this.getTarget() != null && this.getTarget().isAlive()) {
+            if (this.tickCount % 500 == 200) {
+                triggerNyxarRoar(sl);
+            }
+        }
+    }
+
+    private void triggerNyxarRoar(ServerLevel sl) {
+        sl.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.8F, 0.72F);
+        sl.playSound(null, this.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.6F, 0.85F);
+        sl.sendParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getY() + 3.0, this.getZ(), 4, 0.5, 0.6, 0.5, 0.0);
+        sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 2.5, this.getZ(), 45, 2.5, 1.5, 2.5, 0.12);
+        for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(36.0))) {
+            boolean forcedHuman = false;
+            if (com.wereworld.lycanthropy.LycanthropyManager.isLycanthrope(sp)
+                    && com.wereworld.lycanthropy.LycanthropyManager.isTransformed(sp)) {
+                sp.getPersistentData().putBoolean("wereworld_transformed", false);
+                sp.getPersistentData().putBoolean("wereworld_brutal_sprint", false);
+                com.wereworld.lycanthropy.LycanthropyManager.applyAttributes(sp);
+                forcedHuman = true;
+            }
+            com.wereworld.network.BossRoarEffectPayload.send(sp, 50, 5,
+                    forcedHuman ? "👁 ¡Rugido de Nyxar: Forma Humana Forzada!" : "👁 ¡Rugido de Nyxar!",
+                    0xA855F7);
+        }
     }
 
     private void onPhaseTransition(ServerLevel level, int oldPhase, int newPhase) {
@@ -190,6 +216,7 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
         } else if (newPhase == 4) {
             executePhase4Purge(level);
         }
+        triggerNyxarRoar(level);
     }
 
     // FASE 1 (>70% HP): Ataques a distancia e invocación de licántropos al 33% de sus stats originales

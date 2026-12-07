@@ -97,12 +97,28 @@ public class CerberusBossEntity extends Monster {
         this.bossEvent.removePlayer(player);
     }
 
+    private float lifestealPct = 0.0F;
+
+    public float getLifestealPct() {
+        return this.lifestealPct;
+    }
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.IS_FIRE)) {
+        if (source.is(DamageTypeTags.IS_FIRE) || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) {
             return false;
         }
-        return super.hurtServer(level, source, amount);
+        float maxCap = this.getMaxHealth() * 0.30F;
+        boolean hitCap = amount >= maxCap;
+        float capped = Math.min(amount, maxCap);
+        boolean hurt = super.hurtServer(level, source, capped);
+        if (hurt && hitCap && this.isAlive()) {
+            // Al recibir el máximo del cap (30% MaxHP): recupera 50% del daño recibido y acumula +20% robo de vida sin límite
+            this.heal(capped * 0.50F);
+            this.lifestealPct += 0.20F;
+            level.sendParticles(ParticleTypes.CRIMSON_SPORE, this.getX(), this.getY() + 2.0, this.getZ(), 20, 0.8, 0.8, 0.8, 0.06);
+        }
+        return hurt;
     }
 
     @Override
@@ -139,10 +155,47 @@ public class CerberusBossEntity extends Monster {
                 fireballCooldown = Math.max(25, 70 - this.currentPhase * 12);
                 shootTripleHeadFireballs(sl, target);
             }
+            if (this.tickCount % 440 == 160) {
+                triggerTripleHeadFlameRoar(sl, target);
+            }
             if (this.currentPhase >= 2 && --specialCooldown <= 0) {
                 specialCooldown = this.currentPhase == 4 ? 80 : 120;
                 performPhaseSpecial(sl);
             }
+        }
+    }
+
+    private void triggerTripleHeadFlameRoar(ServerLevel sl, LivingEntity target) {
+        Vec3 origin = new Vec3(this.getX(), this.getY() + 2.4, this.getZ());
+        Vec3 baseDir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(origin).normalize();
+        sl.playSound(null, this.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.6F, 0.78F);
+        sl.playSound(null, this.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.5F, 0.55F);
+
+        // Cada una de las 3 cabezas ruge y lanza una llamarada de fuego en abanico
+        for (int head = -1; head <= 1; head++) {
+            Vec3 headDir = baseDir.yRot(head * 0.42F);
+            for (int step = 1; step <= 12; step++) {
+                Vec3 pt = origin.add(headDir.scale(step * 0.95));
+                sl.sendParticles(ParticleTypes.FLAME, pt.x, pt.y, pt.z, 6, 0.35, 0.35, 0.35, 0.04);
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pt.x, pt.y, pt.z, 3, 0.25, 0.25, 0.25, 0.02);
+            }
+            for (int f = -1; f <= 1; f++) {
+                SmallFireball fb = new SmallFireball(sl, this, headDir.yRot(f * 0.10F));
+                fb.setPos(origin.x + headDir.x * 1.2, origin.y, origin.z + headDir.z * 1.2);
+                sl.addFreshEntity(fb);
+            }
+        }
+
+        // Limpia Resistencia al Fuego y aplica Vulnerabilidad al Calor x2
+        for (ServerPlayer sp : sl.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(32.0))) {
+            sp.removeEffect(MobEffects.FIRE_RESISTANCE);
+            sp.addEffect(new MobEffectInstance(com.wereworld.registry.ModMobEffects.HEAT_VULNERABILITY, 300, 0, false, true, true));
+            if (sp.distanceToSqr(this) <= 14.0 * 14.0) {
+                sp.igniteForSeconds(5.0F);
+                sp.hurtServer(sl, this.damageSources().inFire(), 8.0F);
+            }
+            com.wereworld.network.BossRoarEffectPayload.send(sp, 40, 4,
+                    "🔥 ¡Rugido Triple de Cerbero: Calor x2!", 0xF97316);
         }
     }
 
@@ -155,6 +208,9 @@ public class CerberusBossEntity extends Monster {
         if (phase == 4) {
             this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 2400, 1, false, true, true));
             this.addEffect(new MobEffectInstance(MobEffects.SPEED, 2400, 0, false, true, true));
+        }
+        if (this.getTarget() != null) {
+            triggerTripleHeadFlameRoar(sl, this.getTarget());
         }
     }
 

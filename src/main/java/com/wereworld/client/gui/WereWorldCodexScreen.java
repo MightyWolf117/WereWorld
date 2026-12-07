@@ -408,7 +408,23 @@ public class WereWorldCodexScreen extends Screen {
                     "§f• Acero Enc.: §b+8% Defensa       §f• Diamante Enc.: §c+5 Ataque",
                     "§f• Esmeralda Enc.: §a+2% Ataque    §f• Wolfita Enc.: §d+2.5 Vida Máx.",
                     "§f• Wolfita Verd. Enc.: §5+10% Daño Crítico  §f• Plata Enc.: §7+15% Prob. Crítico",
-                    "§f• Plomo Enc.: §9+8% Resistencia   §f• Netherita Enc.: §8+15% Perforación"));
+                    "§f• Plomo Enc.: §9+8% Resistencia   §f• Netherita Enc.: §8+15% Perforación"),
+            List.of(
+                    "§6§lWEREWORLD 2.1: ARSENAL Y ARMADURAS BESTIA",
+                    "§e• Bolsa de Caza: §f15 slots exclusivos para drops de mobs.",
+                    "§b• Guadaña Cosechador: §fLanzable 10m, gira 3s y regresa a tu hotbar.",
+                    "§c• Garras Blindadas (5 tiers): §fx2 daño en licántropo, Sangrado y combos <=3s.",
+                    "§3• Hielo Fase 0 (Hielo Azul): §fInmune a calor (x10 desgaste) y congela agua.",
+                    "§6• Guardián Infernal: §fRecarga en fuego/lava; fuera otorga espinas ígneas.",
+                    "§e• Samurái Lupino: §fx2 alcance/vel./flechas, parábola 3m + giro, doble espada."),
+            List.of(
+                    "§d§lWEREWORLD 2.1.1: ENCANTOS, COMIDAS Y RAMA SALVAJE",
+                    "§d• Encantamientos: §fArrebatar I-III, Abrumar, Venganza I-IV, Mano Benévola,",
+                    "  §fAguante I-III, Puñalada, Cosecha Sangrienta, Sublimación y Tiro Certero.",
+                    "§a• Comidas RPG: §fEstofado Alfa (+Atk), Tarta Lunar (+Life), Caldo (+Def);",
+                    "  §fcomidas vanilla y de Farmer's Delight otorgan buffs temporales.",
+                    "§c• Salvaje 51-100: §f+1% daño/nv (51-99) y §cCarrera Brutal [B] (Nv.100):",
+                    "  §f4 patas, 3x salto, +50% vel., -15% caída, -30% hambre. Fardo Caña & Grava 4x."));
 
     private static final List<List<String>> RECIPES_EN = List.of(
             List.of(
@@ -477,5 +493,21 @@ public class WereWorldCodexScreen extends Screen {
                     "§7• Lupine Greatsword: §f2 Steel Blocks; human penalties, 10 base atk (+200% Alpha/Atk>80), throwable into solid block.",
                     "§6• Infernal Predator Blade: §fBurns HP into chosen stat; Lava grants 10 Incinerator Cannon charges.",
                     "§b• Ascended Hunter Bow: §f3 Bows + 6 Ench. Silver Blocks -> Silver Bow; +50 XP levels -> +90% dmg, rockets, Silver Poison.",
-                    "§5• Cursed Warrior Axe: §f2 True Wolfite Axes + Cerberus Heart; 3rd-person spin slash & 90% max HP burn throw."));
+                    "§5• Cursed Warrior Axe: §f2 True Wolfite Axes + Cerberus Heart; 3rd-person spin slash & 90% max HP burn throw."),
+            List.of(
+                    "§6§lWEREWORLD 2.1: HUNTING ARSENAL & BEAST ARMOR",
+                    "§e• Hunting Bag: §f15 slots restricted exclusively to mob drops.",
+                    "§b• Harvester Scythe: §fThrowable 10m, spins 3s and returns to your hotbar.",
+                    "§c• Armored Claws (5 tiers): §f2x werewolf damage, Bleeding & <=3s hit combos.",
+                    "§3• Ice Phase 0 (Blue Ice): §fHeat immunity (10x wear) & freezes water.",
+                    "§6• Infernal Guardian: §fRecharges in fire/lava; fire thorns aura outside.",
+                    "§e• Lupine Samurai: §f2x reach/speed/arrows, 3m parabola + spin, dual swords."),
+            List.of(
+                    "§d§lWEREWORLD 2.1.1: ENCHANTS, FOODS & SAVAGERY",
+                    "§d• Enchantments: §fSnatch I-III, Overwhelm, Vengeance I-IV, Benevolent Hand,",
+                    "  §fEndurance I-III, Stab, Blood Harvest, Sublimation & True Shot.",
+                    "§a• RPG Foods: §fAlpha Stew (+Atk), Lunar Tart (+Life), Marrow Broth (+Def);",
+                    "  §fvanilla & Farmer's Delight meals also grant timed stat buffs.",
+                    "§c• Savagery 51-100: §f+1% dmg/lv (51-99) & §cBrutal Sprint [B] (Lv.100):",
+                    "  §fQuadruped, 3x jump, +50% speed, -15% fall, -30% hunger. Cane Bale & Flint->Gravel."));
 }

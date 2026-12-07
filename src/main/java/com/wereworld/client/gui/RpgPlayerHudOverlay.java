@@ -39,6 +39,13 @@ public class RpgPlayerHudOverlay {
     private static final List<FloatingDamage> DAMAGE_NUMBERS = new CopyOnWriteArrayList<>();
     private static final List<StatusAlert> STATUS_ALERTS = new CopyOnWriteArrayList<>();
     private static final long INDICATOR_LIFETIME_MS = 1000L;
+    private static long hudShakeUntilMs = 0L;
+    private static int hudShakeIntensity = 0;
+
+    public static void triggerHudShake(int ticks, int intensity) {
+        hudShakeUntilMs = System.currentTimeMillis() + Math.max(200L, ticks * 50L);
+        hudShakeIntensity = Math.max(1, intensity);
+    }
 
     public static void addStatusAlert(String key, String label, int colorRgb, int durationMs) {
         long now = System.currentTimeMillis();
@@ -87,9 +94,18 @@ public class RpgPlayerHudOverlay {
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
 
+        boolean shaking = System.currentTimeMillis() < hudShakeUntilMs && hudShakeIntensity > 0;
+        if (shaking) {
+            float ox = (float) ((Math.random() * 2.0 - 1.0) * hudShakeIntensity);
+            float oy = (float) ((Math.random() * 2.0 - 1.0) * hudShakeIntensity);
+            g.pose().pushMatrix();
+            g.pose().translate(ox, oy);
+        }
+
         // 1. Indicadores flotantes de daño en pantalla y alertas de activación de efectos
         renderFloatingDamageNumbers(g, font, mc, screenW, screenH);
         renderStatusAlerts(g, font, screenW, screenH);
+        renderNyxarEntranceIndicator(g, font, mc.player, screenW);
 
         // 2. Barras RPG numéricas de Vida, Armadura y Hambre (Supervivencia / Aventura)
         if (com.wereworld.Config.VITAL_HUD_ENABLED.get() && mc.gameMode != null && mc.gameMode.canHurtPlayer()) {
@@ -97,6 +113,40 @@ public class RpgPlayerHudOverlay {
             renderCombatIndicators(g, font, screenW, screenH);
             renderEquipmentDurability(g, font, mc.player, screenW, screenH);
         }
+
+        if (shaking) {
+            g.pose().popMatrix();
+        }
+    }
+
+    private static void renderNyxarEntranceIndicator(GuiGraphicsExtractor g, Font font, Player player, int screenW) {
+        if (!ClientRpgStatsData.hasNyxarEntrance) return;
+        double dx = (ClientRpgStatsData.nyxarX + 0.5) - player.getX();
+        double dz = (ClientRpgStatsData.nyxarZ + 0.5) - player.getZ();
+        int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+        // Ángulo relativo respecto a la orientación horizontal del jugador
+        double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+        double rel = net.minecraft.util.Mth.wrapDegrees(targetYaw - player.getYRot());
+        String arrow;
+        if (rel >= -22.5 && rel < 22.5) arrow = "↑";
+        else if (rel >= 22.5 && rel < 67.5) arrow = "↗";
+        else if (rel >= 67.5 && rel < 112.5) arrow = "→";
+        else if (rel >= 112.5 && rel < 157.5) arrow = "↘";
+        else if (rel >= -67.5 && rel < -22.5) arrow = "↖";
+        else if (rel >= -112.5 && rel < -67.5) arrow = "←";
+        else if (rel >= -157.5 && rel < -112.5) arrow = "↙";
+        else arrow = "↓";
+
+        int dy = ClientRpgStatsData.nyxarY - player.getBlockY();
+        String vArrow = dy > 4 ? " ▲" : (dy < -4 ? " ▼" : "");
+        String label = "⛩ Nyxar " + dist + "m " + arrow + vArrow;
+        int w = font.width(label) + 10;
+        int x = (screenW - w) / 2;
+        int y = 24;
+        g.fill(x, y, x + w, y + 12, 0xB8140E1C);
+        g.fill(x, y, x + w, y + 1, 0xFFA855F7);
+        g.fill(x, y + 11, x + w, y + 12, 0xFF6B21A8);
+        drawCenteredText(g, font, label, x, y + 2, w, 0xFFE9D5FF);
     }
 
     private static void renderStatusAlerts(GuiGraphicsExtractor g, Font font, int screenW, int screenH) {
@@ -167,6 +217,18 @@ public class RpgPlayerHudOverlay {
             g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC1E1B2E);
             g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFFA855F7);
             drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFE9D5FF);
+            y -= 12;
+        }
+        if (ClientRpgStatsData.foodBuffSecs > 0 && !ClientRpgStatsData.foodBuffLabel.isEmpty()) {
+            int mins = ClientRpgStatsData.foodBuffSecs / 60;
+            int secs = ClientRpgStatsData.foodBuffSecs % 60;
+            String dur = mins > 0 ? String.format(Locale.ROOT, "%d:%02d", mins, secs) : (secs + "s");
+            String t = ClientRpgStatsData.foodBuffLabel + " [" + dur + "]";
+            int w = font.width(t) + 10;
+            int rgb = ClientRpgStatsData.foodBuffColor & 0x00FFFFFF;
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC0D131A);
+            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFF000000 | rgb);
+            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFF8FAFC);
         }
     }
 
@@ -282,10 +344,11 @@ public class RpgPlayerHudOverlay {
                 : String.format(Locale.ROOT, "❤ %.1f / %.1f", hp, maxHp);
         drawCenteredText(g, font, hpText, leftX, row1Y + 2, barW, 0xFFFFFFFF);
 
-        // --- B. ARMADURA Y RESISTENCIA ---
-        double armor = player.getArmorValue();
+        // --- B. ARMADURA Y RESISTENCIA (sin límite artificial de 30) ---
+        double armor = Math.max(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), ClientRpgStatsData.finalDefense);
         double res = ClientRpgStatsData.finalResistance;
-        float armorRatio = Math.clamp((float) (armor / 30.0), 0.0F, 1.0F);
+        double maxArmorScale = Math.max(30.0, Math.ceil(armor / 30.0) * 30.0);
+        float armorRatio = Math.clamp((float) (armor / maxArmorScale), 0.0F, 1.0F);
         drawRpgBar(g, leftX, row2Y, barW, 9, armorRatio, 0xCC0D1622, 0xFF42A5F5, 0xFF2A4D6E);
         String armorText = res > 0.5
                 ? String.format(Locale.ROOT, "🛡 %.0f | %.0f%%", armor, res)

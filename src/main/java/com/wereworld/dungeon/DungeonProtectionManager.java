@@ -3,10 +3,12 @@ package com.wereworld.dungeon;
 import com.wereworld.WereWorld;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
@@ -42,10 +44,29 @@ public class DungeonProtectionManager {
         return entity instanceof ServerPlayer sp && sp.isCreative();
     }
 
+    /**
+     * Permite romper e interactuar con bloques de tumbas de otros mods (Gravestone, Tombstone, YIGD, Corpse, etc.)
+     * y armas clavadas dentro de dungeons protegidas para que los jugadores nunca pierdan sus objetos.
+     */
+    public static boolean isGraveOrRecoveryBlock(BlockState state) {
+        if (state == null || state.isAir()) return false;
+        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String ns = key.getNamespace();
+        String path = key.getPath();
+        if ("wereworld".equals(ns)) {
+            return path.startsWith("lodged_");
+        }
+        return ns.contains("grave") || ns.contains("tomb") || ns.contains("corpse") || ns.contains("yigd")
+                || path.contains("grave") || path.contains("tomb") || path.contains("corpse")
+                || path.contains("death_chest") || path.contains("memorial")
+                || path.contains("coffin") || path.contains("casket") || path.contains("sepulcher");
+    }
+
     @SubscribeEvent
     public static void onBlockBreak(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
         if (event.getEntity().isCreative()) return;
+        if (isGraveOrRecoveryBlock(sl.getBlockState(event.getPos()))) return;
         if (isProtected(sl, event.getPos())) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer sp) {
@@ -58,6 +79,7 @@ public class DungeonProtectionManager {
     public static void onBlockDrops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
         if (event.getLevel() instanceof ServerLevel sl && isProtected(sl, event.getPos())) {
             if (event.getBreaker() instanceof ServerPlayer sp && sp.isCreative()) return;
+            if (isGraveOrRecoveryBlock(event.getState())) return;
             event.setCanceled(true);
         }
     }
@@ -106,6 +128,7 @@ public class DungeonProtectionManager {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
         if (event.getEntity().isCreative()) return;
+        if (isGraveOrRecoveryBlock(sl.getBlockState(event.getPos()))) return;
         // Permitir abrir cofres/puertas/palancas, pero bloquear uso de cubos o mechero en bloques protegidos
         var stack = event.getItemStack();
         if (stack.getItem() instanceof net.minecraft.world.item.BucketItem

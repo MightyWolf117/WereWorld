@@ -140,6 +140,7 @@ public class RpgStatsManager {
         // 2. Recalcular bonos de árbol de habilidades + 6 accesorios equipados + dieta + Hoja Infernal
         profile.recomputeSkillBranchTotals();
         RpgGearManager.applyGearBonuses(player, profile);
+        ProgressionManager.applyProgressionBonuses(player, profile);
         com.wereworld.nutrition.NutritionManager.applyDietBonuses(player, profile);
         var pd = player.getPersistentData();
         profile.gearFlatAttack += pd.getDoubleOr("wereworld_infernal_bonus_attack", 0.0);
@@ -164,7 +165,8 @@ public class RpgStatsManager {
         }
 
         // 3. Calcular Suerte y Robo de Vida totales para la ventana de Stats
-        double lifeMult = 1.0 + com.wereworld.nutrition.NutritionManager.getDietLifeBonusMultiplier(player);
+        double lifeMult = 1.0 + com.wereworld.nutrition.NutritionManager.getDietLifeBonusMultiplier(player)
+                + (ProgressionManager.getInvestedLifeCategoryPct(player) / 100.0);
         double okamiLuck = profile.hasOkamiGod ? 30.0 : 0.0;
         if (luckAttr != null && okamiLuck > 0.0) {
             luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, okamiLuck, AttributeModifier.Operation.ADD_VALUE));
@@ -177,11 +179,48 @@ public class RpgStatsManager {
         if (profile.lifestealExpireAt > now) lifesteal += 50.0;
         profile.finalLifestealPct = lifesteal * lifeMult;
 
+        // Heridas Profundas (armadura) y Daño Infligido (Salvaje Nv. 51-99)
+        double dwArmor = 0.0;
+        for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (com.wereworld.event.DeepWoundsAndCerberusHandler.hasDeepWounds(player.getItemBySlot(s))) {
+                dwArmor += 8.0;
+            }
+        }
+        profile.finalDeepWoundsPct = Math.min(32.0, dwArmor);
+        boolean isWerewolf = com.wereworld.lycanthropy.LycanthropyManager.isLycanthrope(player)
+                && com.wereworld.lycanthropy.LycanthropyManager.isTransformed(player);
+        profile.finalDamageDealtPct = (isWerewolf && wildLevel >= 51) ? (Math.min(99, wildLevel) - 50) : 0.0;
+
         com.wereworld.enchantment.EnchantmentEffectsHandler.applyRpgStatHooks(player, profile, luckAttr);
+        com.wereworld.nutrition.FoodStatBuffManager.applyFoodBuffs(player, profile, luckAttr);
+        if (player.hasEffect(com.wereworld.registry.ModMobEffects.HEAT_VULNERABILITY)) {
+            profile.gearFlatResistance -= 25.0;
+        }
+
+        // Override de Modo Creativo (se configura en Creativo y se conserva en Survival si Override está activo)
+        var cpd = player.getPersistentData();
+        if (cpd.getBooleanOr("wereworld_creative_stats_active", false)) {
+            profile.creativeOverride = true;
+            profile.creativeHp = cpd.getDoubleOr("wereworld_cs_hp", 20.0);
+            profile.finalLifestealPct = cpd.getDoubleOr("wereworld_cs_ls", 0.0);
+            profile.finalLuck = cpd.getDoubleOr("wereworld_cs_luck", 0.0);
+            profile.creativeAtk = cpd.getDoubleOr("wereworld_cs_atk", 1.0);
+            profile.creativePierce = cpd.getDoubleOr("wereworld_cs_pierce", 0.0);
+            profile.creativeCc = cpd.getDoubleOr("wereworld_cs_cc", 5.0);
+            profile.creativeCd = cpd.getDoubleOr("wereworld_cs_cd", 50.0);
+            profile.creativeDef = cpd.getDoubleOr("wereworld_cs_def", 0.0);
+            profile.creativeRes = cpd.getDoubleOr("wereworld_cs_res", 0.0);
+            if (luckAttr != null) {
+                luckAttr.removeModifier(RPG_LUCK_ID);
+                luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, profile.finalLuck, AttributeModifier.Operation.ADD_VALUE));
+            }
+        } else {
+            profile.creativeOverride = false;
+        }
 
         // 4. Aplicar únicamente el delta sobre la base original
-        double finalHp = profile.getFinalMaxHealth();
-        double finalDef = profile.getFinalDefense();
+        double finalHp = profile.creativeOverride ? profile.creativeHp : profile.getFinalMaxHealth();
+        double finalDef = profile.creativeOverride ? profile.creativeDef : profile.getFinalDefense();
         double finalAtk = profile.getFinalAttack();
 
         applyDeltaModifier(hpAttr, RPG_MAX_HEALTH_ID, finalHp - rawHp);
@@ -193,6 +232,7 @@ public class RpgStatsManager {
             }
 
         syncToClient(player, profile, now);
+        com.wereworld.enchantment.EnchantmentEffectsHandler.syncCombatIndicators(player);
         }
 
     private static void applyDeltaModifier(AttributeInstance attr, Identifier id, double delta) {

@@ -22,12 +22,26 @@ import net.minecraft.world.phys.HitResult;
  */
 public class ThrownCursedAxeEntity extends ThrowableItemProjectile {
 
+    private double launchY = Double.NaN;
+    private double maxY = Double.NEGATIVE_INFINITY;
+
     public ThrownCursedAxeEntity(EntityType<? extends ThrownCursedAxeEntity> type, Level level) {
         super(type, level);
     }
 
     public ThrownCursedAxeEntity(Level level, LivingEntity owner, ItemStack stack) {
         super(ModEntities.THROWN_CURSED_AXE.get(), owner, level, stack.copy());
+        this.launchY = owner.getY();
+        this.maxY = owner.getY();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (Double.isNaN(this.launchY)) {
+            this.launchY = this.getY();
+        }
+        this.maxY = Math.max(this.maxY, this.getY());
     }
 
     @Override
@@ -48,10 +62,30 @@ public class ThrownCursedAxeEntity extends ThrowableItemProjectile {
         sl.explode(this.getOwner(), this.getX(), this.getY(), this.getZ(), 6.0F, false, interaction);
         sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(), this.getZ(), 45, 2.5, 1.5, 2.5, 0.15);
 
+        boolean hasSublimation = com.wereworld.enchantment.ModEnchantments.getLevel(
+                sl, this.getItem(), com.wereworld.enchantment.ModEnchantments.SUBLIMATION) > 0;
+        float subMult = 1.0F;
+        if (hasSublimation) {
+            double verticalGain = Double.isNaN(this.launchY) ? 0.0 : Math.max(0.0, this.maxY - this.launchY);
+            double bonusPct = Math.min(5.0, verticalGain * 0.25); // +25% por bloque vertical hasta +500%
+            subMult = (float) (1.0 + bonusPct);
+            if (this.getOwner() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.wereworld.network.StatusAlertPayload.send(sp, "sublimation",
+                        "✦ Sublimación +" + Math.round(bonusPct * 100) + "% Daño", 0xF59E0B, 2500);
+            }
+        }
+
+        boolean hitGround = result instanceof net.minecraft.world.phys.BlockHitResult;
+        float ownerAtkBonus = 0.0F;
+        if (hasSublimation && hitGround && this.getOwner() instanceof LivingEntity owner) {
+            var atkAttr = owner.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            ownerAtkBonus = atkAttr != null ? (float) atkAttr.getValue() * 1.50F : 0.0F;
+        }
+
         AABB blast = new AABB(this.blockPosition()).inflate(6.5);
         for (LivingEntity target : sl.getEntitiesOfClass(LivingEntity.class, blast, e -> e.isAlive() && e != this.getOwner())) {
-            float burn90 = Math.max(1.0F, target.getMaxHealth() * 0.90F);
-            target.hurtServer(sl, this.damageSources().explosion(this, this.getOwner()), burn90);
+            float burn90 = Math.max(1.0F, target.getMaxHealth() * 0.90F) * subMult;
+            target.hurtServer(sl, this.damageSources().explosion(this, this.getOwner()), burn90 + ownerAtkBonus);
             target.igniteForSeconds(6.0F);
         }
 

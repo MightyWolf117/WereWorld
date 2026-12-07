@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:bone",
+    "wereworld:cooked_werewolf_meat",
+    "minecraft:brown_mushroom"
+  ],
+  "result": {
+    "id": "wereworld:armored_marrow_broth",
+    "count": 1
+  }
+}

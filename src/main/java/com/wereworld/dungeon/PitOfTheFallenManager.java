@@ -225,25 +225,10 @@ public class PitOfTheFallenManager {
         if (overworld == null || PITS.isEmpty()) return;
 
         for (PitInstance pit : PITS) {
-            if (!overworld.isLoaded(pit.center)) continue;
-
-            // Ruleta al acercarse a menos de 20 bloques
-            if (!pit.rouletteSpun && overworld.getGameTime() % 20 == 0) {
-                List<ServerPlayer> approach = overworld.getEntitiesOfClass(ServerPlayer.class,
-                        new AABB(pit.center).inflate(20.0));
-                if (!approach.isEmpty()) {
-                    spinRoulette(overworld, pit, approach.get(0));
-                }
-            }
-
             if (!pit.runActive) {
-                if (overworld.getGameTime() % 10 == 0) {
-                    overworld.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                            pit.center.getX() + 0.5, pit.center.getY() + 1.2, pit.center.getZ() - 16.5,
-                            2, 0.2, 0.2, 0.2, 0.01);
-                }
                 continue;
             }
+            if (!overworld.isLoaded(pit.center)) continue;
 
             // Impedir salida anticipada mientras la incursión está activa y mostrar HUD MM:SS
             int secsLeft = Math.max(0, pit.timerTicks / 20);

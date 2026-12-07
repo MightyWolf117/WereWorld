@@ -65,7 +65,8 @@ public class WerewolfRenderer extends MobRenderer<WerewolfEntity, WerewolfRender
         state.biomeVariant = entity.getBiomeVariant().ordinal();
         state.isSwimming = entity.isSwimming() || (entity.isInWater() && !entity.onGround());
         state.isSleeping = entity.isSleeping();
-        state.isDancing = entity.isDancing();
+        state.isDancing = entity.isDancing()
+                || com.wereworld.network.SyncDancePayload.isEntityDancingClient(entity.getId(), entity.level().getGameTime());
     }
 
     @Override

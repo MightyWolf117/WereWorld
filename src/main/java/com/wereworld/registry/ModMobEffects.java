@@ -74,6 +74,12 @@ public class ModMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> OKAMI_NO_KAMI = MOB_EFFECTS.register("okami_no_kami",
             com.wereworld.effect.OkamiNoKamiEffect::new);
 
+    public static final DeferredHolder<MobEffect, MobEffect> HEAT_VULNERABILITY = MOB_EFFECTS.register("heat_vulnerability",
+            com.wereworld.effect.HeatVulnerabilityEffect::new);
+
+    public static final DeferredHolder<MobEffect, MobEffect> DEEP_WOUNDS = MOB_EFFECTS.register("deep_wounds",
+            com.wereworld.effect.DeepWoundsEffect::new);
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

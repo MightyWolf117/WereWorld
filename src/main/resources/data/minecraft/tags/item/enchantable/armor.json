@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "wereworld:werewolf_light_helmet",
+    "wereworld:ice_phase0_helmet",
+    "wereworld:infernal_guardian_helmet",
+    "wereworld:lupine_samurai_helmet",
+    "wereworld:werewolf_light_chestplate",
+    "wereworld:ice_phase0_chestplate",
+    "wereworld:infernal_guardian_chestplate",
+    "wereworld:lupine_samurai_chestplate",
+    "wereworld:werewolf_light_leggings",
+    "wereworld:ice_phase0_leggings",
+    "wereworld:infernal_guardian_leggings",
+    "wereworld:lupine_samurai_leggings",
+    "wereworld:werewolf_light_boots",
+    "wereworld:ice_phase0_boots",
+    "wereworld:infernal_guardian_boots",
+    "wereworld:lupine_samurai_boots"
+  ]
+}

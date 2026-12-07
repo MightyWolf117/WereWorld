@@ -170,9 +170,15 @@ public class LycanthropeMenu extends AbstractContainerMenu {
                 int points = d.getIntOr("wereworld_evolution_points", 0);
                 boolean isAlpha = d.getBooleanOr("wereworld_is_alpha", false);
                 if (!isAlpha && (points >= 100 || player.isCreative())) {
-                    d.putBoolean("wereworld_is_alpha", true);
-                    LycanthropyManager.applyAttributes(player);
-                    player.sendSystemMessage(Component.translatable("message.wereworld.evolved_to_alpha"));
+                    if (!d.getBooleanOr("wereworld_alpha_cinematic_seen", false)
+                            && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        sp.closeContainer();
+                        com.wereworld.lycanthropy.AlphaCinematicManager.startCinematic(sp);
+                    } else {
+                        d.putBoolean("wereworld_is_alpha", true);
+                        LycanthropyManager.applyAttributes(player);
+                        player.sendSystemMessage(Component.translatable("message.wereworld.evolved_to_alpha"));
+                    }
                 }
             }
             case 4 -> upgradeAlphaStat(player, "wereworld_alpha_health", "HP");

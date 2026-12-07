@@ -61,7 +61,7 @@ public class LupineGreatswordItem extends Item {
         if (charge < 10) return false;
 
         if (!level.isClientSide() && level instanceof ServerLevel sl) {
-            ThrownGreatswordEntity proj = new ThrownGreatswordEntity(sl, player, isInfernal());
+            ThrownGreatswordEntity proj = new ThrownGreatswordEntity(sl, player, isInfernal(), stack);
             proj.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 0.5F);
             sl.addFreshEntity(proj);
             sl.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.85F);

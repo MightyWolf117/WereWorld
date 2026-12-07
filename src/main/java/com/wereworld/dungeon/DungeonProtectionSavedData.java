@@ -76,6 +76,20 @@ public class DungeonProtectionSavedData extends SavedData {
         String dim = level.dimension().identifier().toString();
         for (ProtectedRegion r : regions) {
             if (r.contains(dim, pos)) {
+                if (r.id().startsWith("nyxar_chamber_")) {
+                    // Indestructible únicamente mientras queden licántropos vivos en los pisos anteriores (1-4)
+                    var upperFloors = new net.minecraft.world.phys.AABB(
+                            r.minX() - 4.0, r.maxY() + 1.0, r.minZ() - 4.0,
+                            r.maxX() + 4.0, r.maxY() + 34.0, r.maxZ() + 4.0);
+                    boolean anyAlive = !level.getEntitiesOfClass(
+                            com.wereworld.entity.WerewolfEntity.class,
+                            upperFloors,
+                            net.minecraft.world.entity.LivingEntity::isAlive
+                    ).isEmpty();
+                    if (!anyAlive) {
+                        continue;
+                    }
+                }
                 return true;
             }
         }

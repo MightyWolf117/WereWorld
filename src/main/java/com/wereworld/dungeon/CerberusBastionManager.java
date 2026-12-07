@@ -235,10 +235,19 @@ public class CerberusBastionManager {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         ServerLevel nether = event.getServer().getLevel(Level.NETHER);
-        if (nether == null || ACTIVE_BASTIONS.isEmpty()) return;
+        if (nether == null || ACTIVE_BASTIONS.isEmpty() || nether.players().isEmpty()) return;
 
         for (ActiveBastion b : ACTIVE_BASTIONS) {
-            if (!nether.isLoaded(b.origin)) continue;
+            boolean playerNear = false;
+            for (ServerPlayer sp : nether.players()) {
+                double dx = sp.getX() - (b.origin.getX() + 32.0);
+                double dz = sp.getZ() - b.origin.getZ();
+                if (dx * dx + dz * dz <= 96.0 * 96.0) {
+                    playerNear = true;
+                    break;
+                }
+            }
+            if (!playerNear || !nether.isLoaded(b.origin)) continue;
 
             // 1. Verificar oleada Sala 1
             if (!b.gate1Open && nether.getGameTime() % 20 == 0) {

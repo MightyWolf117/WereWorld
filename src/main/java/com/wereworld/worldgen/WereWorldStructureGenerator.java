@@ -1,6 +1,8 @@
 package com.wereworld.worldgen;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,6 +38,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Generador procedural de estructuras de WereWorld v1.1:
@@ -48,6 +52,9 @@ public class WereWorldStructureGenerator {
 
     private static final int CABIN_GRID = 18;   // 1 cabaña potencial cada 18x18 chunks
     private static final int DUNGEON_GRID = 34; // 1 calabozo potencial cada 34x34 chunks
+
+    private record PendingStructure(BlockPos ground, boolean isDungeon) {}
+    private static final Deque<PendingStructure> PENDING_STRUCTURES = new ArrayDeque<>();
 
     public static class StructureSavedData extends SavedData {
         public static final Codec<StructureSavedData> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(inst -> inst.group(
@@ -150,8 +157,7 @@ public class WereWorldStructureGenerator {
                 BlockPos ground = new BlockPos(bx, by, bz);
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
-                    generateHunterCabin(level, ground);
-                    data.recordCabin(ground);
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, false));
                 }
             }
         }
@@ -166,11 +172,40 @@ public class WereWorldStructureGenerator {
                 BlockPos ground = new BlockPos(bx, by, bz);
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER)) {
-                    generateWerewolfDungeon(level, ground);
-                    data.recordDungeon(ground);
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, true));
                 }
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
+            return;
+        }
+        if (PENDING_STRUCTURES.isEmpty() || level.getGameTime() % 10 != 0) {
+            return;
+        }
+        PendingStructure next = PENDING_STRUCTURES.pollFirst();
+        if (next == null) {
+            return;
+        }
+        if (!level.isLoaded(next.ground())) {
+            return;
+        }
+        StructureSavedData data = getData(level);
+        if (next.isDungeon()) {
+            generateWerewolfDungeon(level, next.ground());
+            data.recordDungeon(next.ground());
+        } else {
+            generateHunterCabin(level, next.ground());
+            data.recordCabin(next.ground());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        PENDING_STRUCTURES.clear();
     }
 
     /**
@@ -292,22 +327,38 @@ public class WereWorldStructureGenerator {
         BlockState lantern = ModBlocks.STEEL_LANTERN.get().defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
-        // 1. Entrada en superficie (arco de piedra y escalera descendente)
+        // 1. Entrada en superficie (arco de piedra despejado, visible y escalera descendente con respaldo)
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 6; dz++) {
+                // Cimiento sólido para evitar huecos en laderas
+                for (int dy = -2; dy <= 0; dy++) {
+                    if (dz <= 4 || dy == 0) {
+                        level.setBlock(surfaceOrigin.offset(dx, dy, dz), stoneBricks, 2);
+                    }
+                }
+                // Despejar aire sobre la entrada y camino frontal
+                for (int dy = 1; dy <= 7; dy++) {
+                    level.setBlock(surfaceOrigin.offset(dx, dy, dz), air, 2);
+                }
+            }
+        }
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                level.setBlock(surfaceOrigin.offset(dx, 0, dz), stoneBricks, 2);
-                for (int dy = 1; dy <= 4; dy++) {
+                for (int dy = 1; dy <= 5; dy++) {
                     boolean border = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                    if (border && !(dz == 3 && Math.abs(dx) <= 1 && dy <= 3)) {
+                    if (border && !(dz == 3 && Math.abs(dx) <= 1 && dy <= 4)) {
                         level.setBlock(surfaceOrigin.offset(dx, dy, dz), rng.nextBoolean() ? stoneBricks : mossyBricks, 2);
-                    } else {
-                        level.setBlock(surfaceOrigin.offset(dx, dy, dz), air, 2);
                     }
                 }
             }
         }
-        level.setBlock(surfaceOrigin.offset(-2, 3, 3), lantern, 2);
-        level.setBlock(surfaceOrigin.offset(2, 3, 3), lantern, 2);
+        // Pilares baliza de entrada (6 bloques) y linternas visibles a distancia
+        for (int px : new int[]{-3, 3}) {
+            level.setBlock(surfaceOrigin.offset(px, 6, 3), obsidian, 2);
+            level.setBlock(surfaceOrigin.offset(px, 7, 3), lantern, 2);
+        }
+        level.setBlock(surfaceOrigin.offset(-2, 4, 3), lantern, 2);
+        level.setBlock(surfaceOrigin.offset(2, 4, 3), lantern, 2);
 
         // Decidir total de Alfas entre 4 y 8 (repartidos en los pisos 1 a 4)
         int totalAlphas = 4 + rng.nextInt(5); // 4..8
@@ -319,14 +370,16 @@ public class WereWorldStructureGenerator {
         int floorHeight = 7;
         int topFloorY = Math.max(level.getMinY() + 45, surfaceOrigin.getY() - 8);
 
-        // Pozo de conexión desde la superficie al nivel 1
+        // Pozo de conexión desde la superficie al nivel 1 (con respaldo sólido para la escalera)
         for (int y = surfaceOrigin.getY(); y >= topFloorY; y--) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     level.setBlock(new BlockPos(surfaceOrigin.getX() + dx, y, surfaceOrigin.getZ() + dz), air, 2);
                 }
             }
-            level.setBlock(new BlockPos(surfaceOrigin.getX(), y, surfaceOrigin.getZ() - 1), Blocks.LADDER.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(surfaceOrigin.getX(), y, surfaceOrigin.getZ() - 2), stoneBricks, 2);
+            level.setBlock(new BlockPos(surfaceOrigin.getX(), y, surfaceOrigin.getZ() - 1),
+                    Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
         }
 
         // 2. Construir niveles 1 a 4
@@ -450,6 +503,35 @@ public class WereWorldStructureGenerator {
             nyxar.setPos(bossCenter.getX() + 0.5, bossY + 1.0, bossCenter.getZ() + 0.5);
             nyxar.setPersistenceRequired();
             level.addFreshEntity(nyxar);
+        }
+
+        // Registrar protección de la Cámara de Nyxar (indestructible mientras haya licántropos vivos en pisos 1-4)
+        com.wereworld.dungeon.DungeonProtectionManager.registerRegion(
+                level,
+                "nyxar_chamber_" + bossCenter.asLong(),
+                bossCenter.offset(-bossHalf, 0, -bossHalf),
+                bossCenter.offset(bossHalf, 9, bossHalf)
+        );
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickCompass(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        if (sp.tickCount % 20 != 0) return;
+        if (!(sp.level() instanceof ServerLevel sl) || !sl.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+            if (sp.getPersistentData().getBooleanOr("wereworld_nyxar_hud_active", false)) {
+                sp.getPersistentData().putBoolean("wereworld_nyxar_hud_active", false);
+                com.wereworld.network.SyncNyxarCompassPayload.send(sp, false, 0, 0, 0);
+            }
+            return;
+        }
+        BlockPos nearest = getData(sl).findNearestDungeon(sp.blockPosition());
+        if (nearest != null && nearest.distSqr(sp.blockPosition()) <= 160.0 * 160.0) {
+            sp.getPersistentData().putBoolean("wereworld_nyxar_hud_active", true);
+            com.wereworld.network.SyncNyxarCompassPayload.send(sp, true, nearest.getX(), nearest.getY() + 1, nearest.getZ());
+        } else if (sp.getPersistentData().getBooleanOr("wereworld_nyxar_hud_active", false)) {
+            sp.getPersistentData().putBoolean("wereworld_nyxar_hud_active", false);
+            com.wereworld.network.SyncNyxarCompassPayload.send(sp, false, 0, 0, 0);
         }
     }
 }

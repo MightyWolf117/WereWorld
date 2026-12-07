@@ -16,6 +16,8 @@ public class ClientRpgStatsData {
     public static double finalCritDamage = RpgStatsProfile.DEFAULT_CRIT_DAMAGE;
     public static double finalLuck = 0.0;
     public static double finalLifesteal = 0.0;
+    public static double finalDeepWounds = 0.0;
+    public static double finalDamageDealt = 0.0;
 
     // Aumentos planos y porcentuales por estadística
     public static double flatHealth = 0.0, pctHealth = 0.0;
@@ -44,4 +46,16 @@ public class ClientRpgStatsData {
     public static boolean overwhelmPrep = false;
     public static int pierceLockSecs = 0;
     public static int snatchSecs = 0;
+
+    // Indicador de buff de comida v2.1.1
+    public static String foodBuffLabel = "";
+    public static int foodBuffColor = 0x22C55E;
+    public static int foodBuffSecs = 0;
+    public static boolean creativeStatsActive = false;
+
+    // Indicador de entrada a la Mazmorra de Nyxar
+    public static boolean hasNyxarEntrance = false;
+    public static int nyxarX = 0;
+    public static int nyxarY = 0;
+    public static int nyxarZ = 0;
 }

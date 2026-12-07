@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "wereworld:wheat_flour",
+    "minecraft:sugar",
+    "minecraft:golden_carrot",
+    "wereworld:wolfsbane"
+  ],
+  "result": {
+    "id": "wereworld:lunar_root_tart",
+    "count": 1
+  }
+}

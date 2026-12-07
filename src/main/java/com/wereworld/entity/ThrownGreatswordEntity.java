@@ -37,8 +37,12 @@ public class ThrownGreatswordEntity extends ThrowableItemProjectile {
     }
 
     public ThrownGreatswordEntity(Level level, LivingEntity owner, boolean infernal) {
-        super(ModEntities.THROWN_GREATSWORD.get(), owner, level,
-                new net.minecraft.world.item.ItemStack(infernal ? ModItems.INFERNAL_PREDATOR_BLADE.get() : ModItems.LUPINE_GREATSWORD.get()));
+        this(level, owner, infernal, new net.minecraft.world.item.ItemStack(
+                infernal ? ModItems.INFERNAL_PREDATOR_BLADE.get() : ModItems.LUPINE_GREATSWORD.get()));
+    }
+
+    public ThrownGreatswordEntity(Level level, LivingEntity owner, boolean infernal, net.minecraft.world.item.ItemStack stack) {
+        super(ModEntities.THROWN_GREATSWORD.get(), owner, level, stack.copyWithCount(1));
         this.startPos = owner.position();
         this.infernal = infernal;
     }
@@ -78,7 +82,25 @@ public class ThrownGreatswordEntity extends ThrowableItemProjectile {
         super.onHitEntity(result);
         if (this.level() instanceof ServerLevel sl && result.getEntity() instanceof LivingEntity living) {
             float dmg = infernal ? 22.0F : 16.0F;
-            living.hurtServer(sl, this.damageSources().thrown(this, this.getOwner()), dmg);
+            int stabLvl = com.wereworld.enchantment.ModEnchantments.getLevel(sl, this.getItem(), com.wereworld.enchantment.ModEnchantments.STAB);
+            if (stabLvl > 0) {
+                double dist = this.startPos != null ? this.position().distanceTo(this.startPos) : 0.0;
+                dmg *= (float) (1.0 + 0.10 * dist);
+                living.hurtServer(sl, this.damageSources().thrown(this, this.getOwner()), dmg);
+                // Programar 150% del daño como daño de muerte en el siguiente tick válido (sin i-frames)
+                var lpd = living.getPersistentData();
+                lpd.putFloat("wereworld_stab_death_dmg", dmg * 1.50F);
+                lpd.putLong("wereworld_stab_death_at", sl.getGameTime() + 1L);
+                if (this.getOwner() != null) {
+                    lpd.putString("wereworld_stab_attacker", this.getOwner().getStringUUID());
+                }
+                if (this.getOwner() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.wereworld.network.StatusAlertPayload.send(sp, "stab",
+                            "✦ Puñalada (" + Math.round(dist) + "m): +150% Letal", 0xDC2626, 2500);
+                }
+            } else {
+                living.hurtServer(sl, this.damageSources().thrown(this, this.getOwner()), dmg);
+            }
             if (infernal) {
                 living.igniteForSeconds(5.0F);
             }

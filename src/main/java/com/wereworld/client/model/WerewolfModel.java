@@ -76,21 +76,40 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
     }
 
     public static LayerDefinition createBodyLayer() {
+        return createBodyLayer(false);
+    }
+
+    public static LayerDefinition createPlayerAlphaBodyLayer() {
+        return createBodyLayer(true);
+    }
+
+    private static LayerDefinition createBodyLayer(boolean isPlayerAlpha) {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        // 1. Abdomen / Cintura Muscular Simétrica
+        // 1. Abdomen / Cintura Muscular Simétrica (más robusta para Alfa del Jugador)
         PartDefinition body = partdefinition.addOrReplaceChild("body",
                 CubeListBuilder.create()
-                        .texOffs(0, 56).addBox(-5.5F, -10.0F, -3.5F, 11.0F, 10.0F, 7.0F, new CubeDeformation(0.0F)),
+                        .texOffs(0, 56).addBox(-5.5F, -10.0F, -3.5F, 11.0F, 10.0F, 7.0F, new CubeDeformation(isPlayerAlpha ? 0.9F : 0.0F)),
                 PartPose.offsetAndRotation(0.0F, 9.5F, 1.0F, 0.12F, 0.0F, 0.0F));
 
-        // 2. Pecho Masivo, Joroba Lupina y Melena de Cuello
+        // 2. Pecho Masivo, Joroba Lupina y Melena de Cuello + Gabardina (si es Alfa del Jugador)
+        CubeListBuilder chestBuilder = CubeListBuilder.create()
+                .texOffs(0, 22).addBox(-8.5F, -13.0F, -5.5F, 17.0F, 13.0F, 11.0F, new CubeDeformation(isPlayerAlpha ? 0.85F : 0.0F))
+                .texOffs(56, 22).addBox(-7.5F, -16.5F, -2.5F, 15.0F, 12.0F, 10.0F, new CubeDeformation(isPlayerAlpha ? 0.6F : 0.0F))
+                .texOffs(0, 46).addBox(-6.5F, -13.5F, -6.8F, 13.0F, 5.0F, 5.0F, new CubeDeformation(isPlayerAlpha ? 0.4F : 0.0F));
+        if (isPlayerAlpha) {
+            // Gabardina cubriendo espalda, costados, cuello alto y hombros (brazos descubiertos)
+            chestBuilder
+                    .texOffs(68, 46).addBox(-9.5F, -12.0F, 5.4F, 19.0F, 22.0F, 2.0F, new CubeDeformation(0.0F))
+                    .texOffs(106, 46).addBox(8.6F, -12.0F, -4.5F, 2.0F, 21.0F, 10.0F, new CubeDeformation(0.0F))
+                    .texOffs(106, 46).mirror().addBox(-10.6F, -12.0F, -4.5F, 2.0F, 21.0F, 10.0F, new CubeDeformation(0.0F))
+                    .texOffs(76, 36).addBox(-7.0F, -16.5F, 1.8F, 14.0F, 4.0F, 5.0F, new CubeDeformation(0.0F))
+                    .texOffs(76, 68).addBox(8.8F, -14.2F, -5.0F, 6.0F, 3.0F, 10.0F, new CubeDeformation(0.0F))
+                    .texOffs(76, 68).mirror().addBox(-14.8F, -14.2F, -5.0F, 6.0F, 3.0F, 10.0F, new CubeDeformation(0.0F));
+        }
         PartDefinition chest = body.addOrReplaceChild("chest",
-                CubeListBuilder.create()
-                        .texOffs(0, 22).addBox(-8.5F, -13.0F, -5.5F, 17.0F, 13.0F, 11.0F, new CubeDeformation(0.0F))
-                        .texOffs(56, 22).addBox(-7.5F, -16.5F, -2.5F, 15.0F, 12.0F, 10.0F, new CubeDeformation(0.0F))
-                        .texOffs(0, 46).addBox(-6.5F, -13.5F, -6.8F, 13.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)),
+                chestBuilder,
                 PartPose.offsetAndRotation(0.0F, -9.5F, 0.0F, 0.22F, 0.0F, 0.0F));
 
         // 3. Cabeza Lupina Simétrica + Hocico + Colmillos Superiores 3D (UV libre 0..16, 112..120)
@@ -133,11 +152,12 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
                 PartPose.offsetAndRotation(3.5F, -5.0F, -1.5F, -0.28F, 0.15F, 0.22F));
 
         // 4. Brazos Articulados en 3 Segmentos + Mechones de Antebrazo + Garras 3D Simétricas
+        float shoulderOffset = isPlayerAlpha ? 10.5F : 9.0F;
         PartDefinition rightArm = chest.addOrReplaceChild("right_arm",
                 CubeListBuilder.create()
                         .texOffs(0, 74).addBox(-5.5F, -3.5F, -4.0F, 7.0F, 7.0F, 8.0F, new CubeDeformation(0.0F))
                         .texOffs(30, 74).addBox(-5.0F, 2.5F, -3.0F, 6.0F, 9.0F, 6.0F, new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(-9.0F, -10.5F, -1.0F, 0.12F, 0.0F, 0.10F));
+                PartPose.offsetAndRotation(-shoulderOffset, -10.5F, -1.0F, 0.12F, 0.0F, 0.10F));
 
         PartDefinition rightForearm = rightArm.addOrReplaceChild("right_forearm",
                 CubeListBuilder.create()
@@ -155,7 +175,7 @@ public class WerewolfModel extends EntityModel<WerewolfRenderState> {
                 CubeListBuilder.create()
                         .texOffs(0, 74).mirror().addBox(-1.5F, -3.5F, -4.0F, 7.0F, 7.0F, 8.0F, new CubeDeformation(0.0F))
                         .texOffs(30, 74).mirror().addBox(-1.0F, 2.5F, -3.0F, 6.0F, 9.0F, 6.0F, new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(9.0F, -10.5F, -1.0F, 0.12F, 0.0F, -0.10F));
+                PartPose.offsetAndRotation(shoulderOffset, -10.5F, -1.0F, 0.12F, 0.0F, -0.10F));
 
         PartDefinition leftForearm = leftArm.addOrReplaceChild("left_forearm",
                 CubeListBuilder.create()

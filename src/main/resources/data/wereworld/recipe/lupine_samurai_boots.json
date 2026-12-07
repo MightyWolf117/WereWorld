@@ -1,11 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "equipment",
   "pattern": [
-    "M M",
-    "M M"
+    "L L",
+    "T T"
   ],
   "key": {
-    "M": "wereworld:true_wolfite_ingot"
+    "T": "wereworld:true_wolfite_ingot",
+    "L": "wereworld:werewolf_leather"
   },
   "result": {
     "id": "wereworld:lupine_samurai_boots",

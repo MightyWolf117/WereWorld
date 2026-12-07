@@ -105,6 +105,11 @@ public class LycanthropyManager {
 
         boolean current = player.getPersistentData().getBooleanOr("wereworld_transformed", false);
         boolean newState = !current;
+        if (newState && player instanceof ServerPlayer sp && FangStormManager.isTransformLocked(sp)) {
+            sp.sendSystemMessage(Component.translatable("message.wereworld.fang_storm_locked",
+                    FangStormManager.getRemainingLockoutSeconds(sp)), true);
+            return;
+        }
         player.getPersistentData().putBoolean("wereworld_transformed", newState);
 
         if (newState) {

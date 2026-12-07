@@ -16,7 +16,12 @@ public record SyncCombatIndicatorsPayload(
         double vengeancePts,
         boolean overwhelmPrep,
         int pierceLockSecs,
-        int snatchSecs
+        int snatchSecs,
+        String foodBuffLabel,
+        int foodBuffColor,
+        int foodBuffSecs,
+        double deepWoundsPct,
+        double damageDealtPct
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<SyncCombatIndicatorsPayload> TYPE =
@@ -29,7 +34,12 @@ public record SyncCombatIndicatorsPayload(
                     ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.BOOL.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf)
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.STRING_UTF8.decode(buf),
+                    ByteBufCodecs.INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf)
             );
         }
 
@@ -39,6 +49,11 @@ public record SyncCombatIndicatorsPayload(
             ByteBufCodecs.BOOL.encode(buf, p.overwhelmPrep);
             ByteBufCodecs.VAR_INT.encode(buf, p.pierceLockSecs);
             ByteBufCodecs.VAR_INT.encode(buf, p.snatchSecs);
+            ByteBufCodecs.STRING_UTF8.encode(buf, p.foodBuffLabel);
+            ByteBufCodecs.INT.encode(buf, p.foodBuffColor);
+            ByteBufCodecs.VAR_INT.encode(buf, p.foodBuffSecs);
+            ByteBufCodecs.DOUBLE.encode(buf, p.deepWoundsPct);
+            ByteBufCodecs.DOUBLE.encode(buf, p.damageDealtPct);
         }
     };
 
@@ -47,8 +62,13 @@ public record SyncCombatIndicatorsPayload(
         return TYPE;
     }
 
-    public static void send(ServerPlayer player, double vengeancePts, boolean overwhelmPrep, int pierceLockSecs, int snatchSecs) {
-        PacketDistributor.sendToPlayer(player, new SyncCombatIndicatorsPayload(vengeancePts, overwhelmPrep, pierceLockSecs, snatchSecs));
+    public static void send(ServerPlayer player, double vengeancePts, boolean overwhelmPrep,
+                            int pierceLockSecs, int snatchSecs,
+                            String foodBuffLabel, int foodBuffColor, int foodBuffSecs,
+                            double deepWoundsPct, double damageDealtPct) {
+        PacketDistributor.sendToPlayer(player, new SyncCombatIndicatorsPayload(
+                vengeancePts, overwhelmPrep, pierceLockSecs, snatchSecs,
+                foodBuffLabel, foodBuffColor, foodBuffSecs, deepWoundsPct, damageDealtPct));
     }
 
     public static void handle(SyncCombatIndicatorsPayload payload, IPayloadContext context) {
@@ -57,6 +77,11 @@ public record SyncCombatIndicatorsPayload(
             ClientRpgStatsData.overwhelmPrep = payload.overwhelmPrep();
             ClientRpgStatsData.pierceLockSecs = payload.pierceLockSecs();
             ClientRpgStatsData.snatchSecs = payload.snatchSecs();
+            ClientRpgStatsData.foodBuffLabel = payload.foodBuffLabel();
+            ClientRpgStatsData.foodBuffColor = payload.foodBuffColor();
+            ClientRpgStatsData.foodBuffSecs = payload.foodBuffSecs();
+            ClientRpgStatsData.finalDeepWounds = payload.deepWoundsPct();
+            ClientRpgStatsData.finalDamageDealt = payload.damageDealtPct();
         });
     }
 }
