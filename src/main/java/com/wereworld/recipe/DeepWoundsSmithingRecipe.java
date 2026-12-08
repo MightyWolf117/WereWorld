@@ -24,9 +24,20 @@ import java.util.Optional;
 
 public class DeepWoundsSmithingRecipe implements SmithingRecipe {
 
-    public static final MapCodec<DeepWoundsSmithingRecipe> CODEC = MapCodec.unit(DeepWoundsSmithingRecipe::new);
+    public static final DeepWoundsSmithingRecipe INSTANCE = new DeepWoundsSmithingRecipe();
+    public static final MapCodec<DeepWoundsSmithingRecipe> CODEC = MapCodec.unit(() -> INSTANCE);
     public static final StreamCodec<RegistryFriendlyByteBuf, DeepWoundsSmithingRecipe> STREAM_CODEC =
-            StreamCodec.unit(new DeepWoundsSmithingRecipe());
+            StreamCodec.unit(INSTANCE);
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof DeepWoundsSmithingRecipe;
+    }
+
+    @Override
+    public int hashCode() {
+        return DeepWoundsSmithingRecipe.class.hashCode();
+    }
 
     private static boolean isValidTemplate(ItemStack stack) {
         return stack.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
