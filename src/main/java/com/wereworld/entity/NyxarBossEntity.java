@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animatable.manager.AnimatableManager;
 import com.wereworld.registry.ModEntities;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
@@ -41,6 +45,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class NyxarBossEntity extends AlphaWerewolfEntity {
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.nyxar.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.nyxar.walk");
+    private static final RawAnimation ANIM_SPRINT = RawAnimation.begin().thenLoop("animation.nyxar.sprint");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.nyxar.attack");
+    private static final RawAnimation ANIM_ROAR = RawAnimation.begin().thenPlay("animation.nyxar.roar");
+    private static final RawAnimation ANIM_SUMMON = RawAnimation.begin().thenPlay("animation.nyxar.summon");
+
     public static final double ARENA_RADIUS = 42.0D;
     private static final List<Item> PHASE3_BLOCKED_ITEMS = List.of(
             Items.ENDER_PEARL,
@@ -173,7 +184,31 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
         }
     }
 
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("movement", 4, state -> {
+            if (state.isMoving()) {
+                if (this.isAggressive() || this.isSprinting()) {
+                    return state.setAndContinue(ANIM_SPRINT);
+                }
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>("attack", 2, state -> {
+            if (this.getSwingAnimation(0.0F) > 0.0F) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            state.controller().reset();
+            return PlayState.STOP;
+        }));
+        controllers.add(new AnimationController<>("action", 2, state -> PlayState.STOP)
+                .triggerableAnim("roar", ANIM_ROAR)
+                .triggerableAnim("summon", ANIM_SUMMON));
+    }
+
     private void triggerNyxarRoar(ServerLevel sl) {
+        this.triggerAnim("action", "roar");
         sl.playSound(null, this.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.8F, 0.72F);
         sl.playSound(null, this.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.6F, 0.85F);
         sl.sendParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getY() + 3.0, this.getZ(), 4, 0.5, 0.6, 0.5, 0.0);
@@ -265,6 +300,7 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
     }
 
     private void summonWeakenedWerewolf(ServerLevel level) {
+        this.triggerAnim("action", "summon");
         WerewolfEntity minion = ModEntities.WEREWOLF.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (minion == null) return;
         double angle = this.random.nextDouble() * Math.PI * 2.0;

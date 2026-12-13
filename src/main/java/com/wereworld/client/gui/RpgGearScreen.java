@@ -38,7 +38,7 @@ public class RpgGearScreen extends AbstractContainerScreen<RpgGearMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        CookingPotScreen.drawPanel(g, x, y, this.imageWidth, this.imageHeight);
+        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFA855F7);
 
         // Panel izquierdo amplio (142px): 6 slots de equipamiento especial
         g.fill(x + 7, y + 17, x + 150, y + 90, 0xFF1A1E29);

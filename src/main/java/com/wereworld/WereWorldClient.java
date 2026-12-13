@@ -86,7 +86,8 @@ public class WereWorldClient {
     );
 
     public WereWorldClient(ModContainer container, IEventBus modEventBus) {
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+                (modContainer, parent) -> new com.wereworld.client.gui.HudLayoutScreen(parent, new ConfigurationScreen(modContainer, parent)));
         modEventBus.addListener(this::registerScreens);
         modEventBus.addListener(this::registerRenderers);
         modEventBus.addListener(this::registerLayerDefinitions);
@@ -360,6 +361,10 @@ public class WereWorldClient {
         event.registerEntityRenderer(ModEntities.WEREWOLF.get(), WerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.ALPHA_WEREWOLF.get(), AlphaWerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.HUNTER.get(), com.wereworld.client.renderer.HunterRenderer::new);
+        event.registerEntityRenderer(ModEntities.HUNTER_ARCHER.get(), com.wereworld.client.renderer.HunterRenderer::new);
+        event.registerEntityRenderer(ModEntities.HUNTER_LEADER.get(), com.wereworld.client.renderer.HunterRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRUE_WEREWOLF.get(), com.wereworld.client.renderer.TrueWerewolfRenderer::new);
+        event.registerEntityRenderer(ModEntities.OKCHAN.get(), com.wereworld.client.renderer.OkchanRenderer::new);
         event.registerEntityRenderer(ModEntities.NYXAR_BOSS.get(), com.wereworld.client.renderer.NyxarBossRenderer::new);
         event.registerEntityRenderer(ModEntities.DRUID_WEREWOLF.get(), com.wereworld.client.renderer.DruidWerewolfRenderer::new);
         event.registerEntityRenderer(ModEntities.CERBERUS_BOSS.get(), com.wereworld.client.renderer.CerberusRenderer::new);

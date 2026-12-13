@@ -60,9 +60,15 @@ public class LycanthropeHudOverlay {
             return;
         }
 
-        // Posiciones configurables del HUD
+        // Posiciones configurables del HUD (evitar solapamiento con el HUD Media Luna RPG si está activo)
         int x = Config.HUD_STATS_X.get();
         int y = Config.HUD_STATS_Y.get();
+        if (Config.VITAL_HUD_ENABLED.get()) {
+            int[] vb = RpgPlayerHudOverlay.getVitalFrameBounds(screenWidth, screenHeight);
+            if (x < vb[0] + vb[2] && x + 186 > vb[0] && y < vb[1] + vb[3] && y + 54 > vb[1]) {
+                y = vb[1] + vb[3] + 6;
+            }
+        }
         int width = 186;
         int height = 54;
 
@@ -82,95 +88,11 @@ public class LycanthropeHudOverlay {
         // ========================================================
         // 1. VISIÓN FERAL / PERSPECTIVA DE BESTIA (PANTALLA COMPLETA)
         // ========================================================
+        // Nota: La ventana flotante de estadísticas de licantropía fue trasladada a la pestaña "Bestia" en el Inventario.
         if (ClientLycanthropyData.isTransformed) {
             renderBeastVisionVignette(g, screenWidth, screenHeight);
             renderHunterSenseBanner(g, font, mc, player, screenWidth, x, y, width, height);
             renderHotbarBeastFrame(g, player, screenWidth, screenHeight);
-        }
-
-        // ========================================================
-        // 2. PANEL DE ESTADÍSTICAS DEL LICÁNTROPO (SUPERIOR IZQUIERDA)
-        // ========================================================
-        int bgColor = ClientLycanthropyData.isTransformed ? 0xDD180404 : 0xCC0D1117;
-        int borderColor = ClientLycanthropyData.isTransformed
-                ? (ClientLycanthropyData.isAlpha ? 0xFFDAA520 : 0xFF8B0000)
-                : 0xFF30363D;
-        int accentColor = ClientLycanthropyData.isTransformed
-                ? (ClientLycanthropyData.isAlpha ? 0xFFFFD700 : 0xFFFF1E1E)
-                : 0xFF2A9D8F;
-
-        g.fill(x, y, x + width, y + height, bgColor);
-        g.fill(x - 1, y - 1, x + width + 1, y, borderColor);
-        g.fill(x - 1, y + height, x + width + 1, y + height + 1, borderColor);
-        g.fill(x - 1, y, x, y + height, borderColor);
-        g.fill(x + width, y, x + width + 1, y + height, borderColor);
-
-        // Acento lateral
-        g.fill(x, y, x + 3, y + height, accentColor);
-
-        // Línea 1: Forma y Título
-        Component title;
-        if (ClientLycanthropyData.isTransformed) {
-            if (ClientLycanthropyData.isAlpha) {
-                title = Component.translatable("hud.wereworld.alpha");
-            } else {
-                title = Component.translatable("hud.wereworld.savage");
-            }
-        } else {
-            title = Component.translatable("hud.wereworld.human");
-        }
-        g.text(font, title, x + 7, y + 5, 0xFFFFFFFF, true);
-
-        // Línea 2: Karma y Alineación
-        int karma = ClientLycanthropyData.karma;
-        String karmaSigned = String.format(java.util.Locale.ROOT, "%+d", karma);
-        Component karmaComp;
-        if (karma >= 20) {
-            karmaComp = Component.translatable("hud.wereworld.karma_protector", karmaSigned);
-        } else if (karma <= -20) {
-            karmaComp = Component.translatable("hud.wereworld.karma_predator", karmaSigned);
-        } else {
-            karmaComp = Component.translatable("hud.wereworld.karma_neutral", karmaSigned);
-        }
-        g.text(font, karmaComp, x + 7, y + 17, 0xFFFFFFFF, true);
-
-        // Línea 3: Niveles de Senda
-        Component levelsComp = Component.translatable("hud.wereworld.path_levels",
-                ClientLycanthropyData.controlLevel, ClientLycanthropyData.wildLevel);
-        g.text(font, levelsComp, x + 7, y + 29, 0xFFFFFFFF, true);
-
-        // Línea 4: Bonos Activos
-        if (ClientLycanthropyData.isTransformed) {
-            double spdBonus = 50.0 + (ClientLycanthropyData.alphaSpd * 1.5);
-            int extraAtk = ClientLycanthropyData.alphaAtk + (ClientLycanthropyData.wildLevel >= 5 ? 2 : 0);
-            int reach = ClientLycanthropyData.isAlpha ? 5 : 3;
-            String bonusText = String.format(java.util.Locale.ROOT, "§c⚔+%.0f §e⚡+%.0f%% §a🖐+%dm §9🛡+%d",
-                    (double) extraAtk, spdBonus, reach, ClientLycanthropyData.alphaDef);
-            g.text(font, Component.literal(bonusText), x + 7, y + 41, 0xFFFFFFFF, true);
-        } else {
-            int extraHp = (ClientLycanthropyData.controlLevel >= 5 ? 2 : 0) + ClientLycanthropyData.alphaHp;
-            Component humanBonus = Component.translatable("hud.wereworld.human_bonus", extraHp);
-            g.text(font, humanBonus, x + 7, y + 41, 0xFFFFFFFF, true);
-        }
-
-        // Línea 5 (Opcional): Efectos Alquímicos WereWorld
-        if (hasModEffects) {
-            StringBuilder effectSb = new StringBuilder("§dEfecto: ");
-            for (MobEffectInstance eff : player.getActiveEffects()) {
-                var effectHolder = eff.getEffect();
-                if (effectHolder.is(ModMobEffects.LYCANTHROPY_INFECTION.getId())) {
-                    effectSb.append(String.format("§cInfección (%02d:%02d) ", eff.getDuration() / 1200, (eff.getDuration() % 1200) / 20));
-                } else if (effectHolder.is(ModMobEffects.LYCANTHROPY_RESISTANCE.getId())) {
-                    effectSb.append(String.format("§aResistencia (%02d:%02d) ", eff.getDuration() / 1200, (eff.getDuration() % 1200) / 20));
-                } else if (effectHolder.is(ModMobEffects.SILVER_POISON.getId())) {
-                    effectSb.append(String.format("§7Veneno Plata (%02d:%02d) ", eff.getDuration() / 1200, (eff.getDuration() % 1200) / 20));
-                } else if (effectHolder.is(ModMobEffects.ANTISEPTIC_PROTECTION.getId())) {
-                    effectSb.append(String.format("§bAntiséptico (%02d:%02d) ", eff.getDuration() / 1200, (eff.getDuration() % 1200) / 20));
-                } else if (effectHolder.is(ModMobEffects.BURNING_PURIFICATION.getId())) {
-                    effectSb.append(String.format("§6Purificación (%02d:%02d) ", eff.getDuration() / 1200, (eff.getDuration() % 1200) / 20));
-                }
-            }
-            g.text(font, Component.literal(effectSb.toString().trim()), x + 7, y + 53, 0xFFFFFFFF, true);
         }
     }
 
@@ -210,6 +132,37 @@ public class LycanthropeHudOverlay {
     private static long lastPreyScanTick = -100L;
     private static int cachedPreyCount = 0;
 
+    public static int[] getHunterBannerBounds(int screenWidth, int statsX, int statsY, int statsW, int statsH) {
+        String mode = Config.HUNTER_BANNER_MODE.get().toUpperCase();
+        int bannerWidth = 196;
+        int bannerHeight = 16;
+        int bx;
+        int by = Config.HUNTER_BANNER_Y.get();
+
+        if ("CUSTOM".equals(mode)) {
+            bx = Math.clamp(Config.HUNTER_BANNER_X.get(), 4, Math.max(4, screenWidth - bannerWidth - 4));
+            by = Math.clamp(by, 4, 2000);
+        } else if ("BELOW_STATS".equals(mode)) {
+            bx = statsX;
+            by = statsY + statsH + 4;
+            bannerWidth = statsW;
+        } else if ("TOP_RIGHT".equals(mode)) {
+            bx = screenWidth - bannerWidth - 6;
+        } else if ("TOP_CENTER".equals(mode)) {
+            bx = (screenWidth / 2) - (bannerWidth / 2);
+        } else {
+            int centerBx = (screenWidth / 2) - (bannerWidth / 2);
+            if (centerBx < statsX + statsW + 8) {
+                bx = statsX;
+                by = statsY + statsH + 4;
+                bannerWidth = statsW;
+            } else {
+                bx = centerBx;
+            }
+        }
+        return new int[]{bx, by, bannerWidth, bannerHeight};
+    }
+
     private static void renderHunterSenseBanner(GuiGraphicsExtractor g, Font font, Minecraft mc, Player player, int screenWidth, int statsX, int statsY, int statsW, int statsH) {
         String mode = Config.HUNTER_BANNER_MODE.get().toUpperCase();
         if ("OFF".equals(mode)) {
@@ -229,39 +182,14 @@ public class LycanthropeHudOverlay {
         }
         int preyCount = cachedPreyCount;
 
-        int bannerWidth = 196;
-        int bannerHeight = 16;
-        int bx;
-        int by = Config.HUNTER_BANNER_Y.get();
+        int[] bounds = getHunterBannerBounds(screenWidth, statsX, statsY, statsW, statsH);
+        int bx = bounds[0];
+        int by = bounds[1];
+        int bannerWidth = bounds[2];
+        int bannerHeight = bounds[3];
 
-        if ("BELOW_STATS".equals(mode)) {
-            bx = statsX;
-            by = statsY + statsH + 4;
-            bannerWidth = statsW;
-        } else if ("TOP_RIGHT".equals(mode)) {
-            bx = screenWidth - bannerWidth - 6;
-        } else if ("TOP_CENTER".equals(mode)) {
-            bx = (screenWidth / 2) - (bannerWidth / 2);
-        } else {
-            // AUTO: Detección inteligente de superposición
-            int centerBx = (screenWidth / 2) - (bannerWidth / 2);
-            if (centerBx < statsX + statsW + 8) {
-                // Hay solapamiento por resolución compacta o GUI scale grande -> Acoplar debajo de stats
-                bx = statsX;
-                by = statsY + statsH + 4;
-                bannerWidth = statsW;
-            } else {
-                bx = centerBx;
-            }
-        }
-
-        int frameColor = ClientLycanthropyData.isAlpha ? 0xFFDAA520 : 0xFF8B0000;
-
-        g.fill(bx, by, bx + bannerWidth, by + bannerHeight, 0xEE120404);
-        g.fill(bx - 1, by - 1, bx + bannerWidth + 1, by, frameColor);
-        g.fill(bx - 1, by + bannerHeight, bx + bannerWidth + 1, by + bannerHeight + 1, frameColor);
-        g.fill(bx - 1, by, bx, by + bannerHeight, frameColor);
-        g.fill(bx + bannerWidth, by, bx + bannerWidth + 1, by + bannerHeight, frameColor);
+        int frameColor = ClientLycanthropyData.isAlpha ? 0xFFF59E0B : 0xFFE11D48;
+        GothicUiHelper.drawGothicBadge(g, bx, by, bannerWidth, bannerHeight, frameColor, 235);
 
         Component senseText = Component.translatable("hud.wereworld.feral_smell", preyCount);
         int textW = font.width(senseText);
@@ -319,58 +247,31 @@ public class LycanthropeHudOverlay {
                 } catch (Exception ignored) {}
             }
 
-            int accent = ClientLycanthropyData.isAlpha ? 0xFFFFD700 : 0xFFFF1E1E;
-            int border = ClientLycanthropyData.isAlpha ? 0xFFDAA520 : 0xFF8B0000;
+            // 2. Bordes sutiles solo cuando está abierto el inventario normal
+            // (el marco Gótico Plateado completo ya lo dibuja InventoryScreenMixin)
 
-            // 1. Tinte místico / feral sobre el contenedor del inventario
-            g.fill(left, top, left + 176, top + 166, 0x22300000);
+            // 3. Insignia compacta de forma centrada debajo del retrato circular (cabe dentro de los 76px sin invadir el inventario)
+            int accent = ClientLycanthropyData.isAlpha ? 0xFFFBBF24 : 0xFFE11D48;
+            Component tabTitle = Component.literal(ClientLycanthropyData.isAlpha ? "🐺 ALFA" : "🐺 FERAL");
+            int tabW = font.width(tabTitle) + 12;
+            int tabH = 14;
+            int portX = Math.max(4, left - 80);
+            int tabX = portX + (76 - tabW) / 2;
+            int tabY = top + 84;
+            GothicUiHelper.drawGothicBadge(g, tabX, tabY, tabW, tabH, accent, 240);
+            g.text(font, tabTitle, tabX + 6, tabY + 3, 0xFFF8FAFC, true);
 
-            // 2. Bordes y marcos temáticos de licántropo
-            g.fill(left - 1, top - 1, left + 177, top, border); // Arriba
-            g.fill(left - 1, top + 166, left + 177, top + 167, border); // Abajo
-            g.fill(left - 1, top, left, top + 166, border); // Izquierda
-            g.fill(left + 176, top, left + 177, top + 166, border); // Derecha
-
-            // Colmillos en las 4 esquinas del inventario
-            g.fill(left - 3, top - 3, left + 4, top - 1, accent);
-            g.fill(left - 3, top - 1, left - 1, top + 4, accent);
-            g.fill(left + 172, top - 3, left + 179, top - 1, accent);
-            g.fill(left + 177, top - 1, left + 179, top + 4, accent);
-            g.fill(left - 3, top + 167, left + 4, top + 169, accent);
-            g.fill(left - 3, top + 162, left - 1, top + 167, accent);
-            g.fill(left + 172, top + 167, left + 179, top + 169, accent);
-            g.fill(left + 177, top + 162, left + 179, top + 167, accent);
-
-            // 3. Pestaña superior: "🐺 INVENTARIO FERAL" o "🐺 INVENTARIO ALFA"
-            Component tabTitle = Component.translatable(ClientLycanthropyData.isAlpha ? "hud.wereworld.inv_alpha" : "hud.wereworld.inv_feral");
-            int tabW = 120;
-            int tabH = 12;
-            int tabX = left + 6;
-            int tabY = top - 13;
-            g.fill(tabX, tabY, tabX + tabW, tabY + tabH, 0xEE160404);
-            g.fill(tabX - 1, tabY - 1, tabX + tabW + 1, tabY, border);
-            g.fill(tabX - 1, tabY, tabX, tabY + tabH, border);
-            g.fill(tabX + tabW, tabY, tabX + tabW + 1, tabY + tabH, border);
-            g.text(font, tabTitle, tabX + 6, tabY + 2, 0xFFFFFFFF, true);
-
-            // 4. Pedestal del jugador / Aura feral de la silueta
-            g.fill(left + 25, top + 7, left + 76, top + 76, 0x22400000);
-            g.fill(left + 25, top + 7, left + 76, top + 8, border);
-            g.fill(left + 25, top + 75, left + 76, top + 76, border);
-            g.fill(left + 25, top + 7, left + 26, top + 76, border);
-            g.fill(left + 75, top + 7, left + 76, top + 76, border);
-
-            // 5. Barra inferior de acceso directo a Licantropía
+            // 4. Barra inferior de acceso directo a Licantropía
             Component hintText = Component.translatable("hud.wereworld.inv_power_tree_hint");
             int hintW = font.width(hintText);
             int hintX = left + (176 / 2) - (hintW / 2);
             int hintY = top + 170;
-            g.fill(hintX - 4, hintY - 2, hintX + hintW + 4, hintY + 10, 0xDD120404);
-            g.fill(hintX - 5, hintY - 3, hintX + hintW + 5, hintY - 2, border);
-            g.fill(hintX - 5, hintY + 10, hintX + hintW + 5, hintY + 11, border);
-            g.fill(hintX - 5, hintY - 2, hintX - 4, hintY + 10, border);
-            g.fill(hintX + hintW + 4, hintY - 2, hintX + hintW + 5, hintY + 10, border);
-            g.text(font, hintText, hintX, hintY, 0xFFFFFFFF, true);
+            g.fill(hintX - 4, hintY - 2, hintX + hintW + 4, hintY + 10, 0xEE0B0F17);
+            g.fill(hintX - 5, hintY - 3, hintX + hintW + 5, hintY - 2, 0xFF94A3B8);
+            g.fill(hintX - 5, hintY + 10, hintX + hintW + 5, hintY + 11, 0xFF475569);
+            g.fill(hintX - 5, hintY - 2, hintX - 4, hintY + 10, accent);
+            g.fill(hintX + hintW + 4, hintY - 2, hintX + hintW + 5, hintY + 10, accent);
+            g.text(font, hintText, hintX, hintY, 0xFFE2E8F0, true);
         }
     }
 

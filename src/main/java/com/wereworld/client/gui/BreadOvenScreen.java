@@ -28,8 +28,9 @@ public class BreadOvenScreen extends AbstractContainerScreen<BreadOvenMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Fondo del Horno de Pan
+        // 1. Fondo del Horno de Pan + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFFF59E0B);
 
         // 2. Llama de combustible (renderizado programático visible sobre el indicador)
         if (this.menu.isLit()) {

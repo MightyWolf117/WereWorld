@@ -52,15 +52,20 @@ public class WereWorldStructureGenerator {
 
     private static final int CABIN_GRID = 18;   // 1 cabaña potencial cada 18x18 chunks
     private static final int DUNGEON_GRID = 34; // 1 calabozo potencial cada 34x34 chunks
+    private static final int HUNTER_VILLAGE_GRID = 20; // Pueblo de Cazadores
+    private static final int WOLF_NATION_GRID = 22;    // La Nación de los Lobos
 
-    private record PendingStructure(BlockPos ground, boolean isDungeon) {}
+    private enum StructureKind { CABIN, DUNGEON, HUNTER_VILLAGE, WOLF_NATION }
+    private record PendingStructure(BlockPos ground, StructureKind kind) {}
     private static final Deque<PendingStructure> PENDING_STRUCTURES = new ArrayDeque<>();
 
     public static class StructureSavedData extends SavedData {
         public static final Codec<StructureSavedData> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(inst -> inst.group(
                 Codec.LONG.listOf().optionalFieldOf("generated_regions", List.of()).forGetter(d -> new ArrayList<>(d.generatedRegions)),
                 Codec.LONG.listOf().optionalFieldOf("cabin_positions", List.of()).forGetter(d -> new ArrayList<>(d.cabinPositions)),
-                Codec.LONG.listOf().optionalFieldOf("dungeon_positions", List.of()).forGetter(d -> new ArrayList<>(d.dungeonPositions))
+                Codec.LONG.listOf().optionalFieldOf("dungeon_positions", List.of()).forGetter(d -> new ArrayList<>(d.dungeonPositions)),
+                Codec.LONG.listOf().optionalFieldOf("hunter_village_positions", List.of()).forGetter(d -> new ArrayList<>(d.hunterVillagePositions)),
+                Codec.LONG.listOf().optionalFieldOf("wolf_nation_positions", List.of()).forGetter(d -> new ArrayList<>(d.wolfNationPositions))
         ).apply(inst, StructureSavedData::new));
 
         public static final SavedDataType<StructureSavedData> TYPE = new SavedDataType<>(
@@ -72,13 +77,18 @@ public class WereWorldStructureGenerator {
         private final Set<Long> generatedRegions = new HashSet<>();
         private final List<Long> cabinPositions = new ArrayList<>();
         private final List<Long> dungeonPositions = new ArrayList<>();
+        private final List<Long> hunterVillagePositions = new ArrayList<>();
+        private final List<Long> wolfNationPositions = new ArrayList<>();
 
         public StructureSavedData() {}
 
-        public StructureSavedData(List<Long> regions, List<Long> cabins, List<Long> dungeons) {
+        public StructureSavedData(List<Long> regions, List<Long> cabins, List<Long> dungeons,
+                                  List<Long> hunterVillages, List<Long> wolfNations) {
             this.generatedRegions.addAll(regions);
             this.cabinPositions.addAll(cabins);
             this.dungeonPositions.addAll(dungeons);
+            this.hunterVillagePositions.addAll(hunterVillages);
+            this.wolfNationPositions.addAll(wolfNations);
         }
 
         public boolean markIfAbsent(long key) {
@@ -99,12 +109,30 @@ public class WereWorldStructureGenerator {
             setDirty();
         }
 
+        public void recordHunterVillage(BlockPos pos) {
+            hunterVillagePositions.add(pos.asLong());
+            setDirty();
+        }
+
+        public void recordWolfNation(BlockPos pos) {
+            wolfNationPositions.add(pos.asLong());
+            setDirty();
+        }
+
         public BlockPos findNearestCabin(BlockPos from) {
             return findNearest(cabinPositions, from);
         }
 
         public BlockPos findNearestDungeon(BlockPos from) {
             return findNearest(dungeonPositions, from);
+        }
+
+        public BlockPos findNearestHunterVillage(BlockPos from) {
+            return findNearest(hunterVillagePositions, from);
+        }
+
+        public BlockPos findNearestWolfNation(BlockPos from) {
+            return findNearest(wolfNationPositions, from);
         }
 
         private static BlockPos findNearest(List<Long> packed, BlockPos from) {
@@ -157,7 +185,7 @@ public class WereWorldStructureGenerator {
                 BlockPos ground = new BlockPos(bx, by, bz);
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
-                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, false));
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, StructureKind.CABIN));
                 }
             }
         }
@@ -172,7 +200,37 @@ public class WereWorldStructureGenerator {
                 BlockPos ground = new BlockPos(bx, by, bz);
                 BlockState below = level.getBlockState(ground.below());
                 if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER)) {
-                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, true));
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, StructureKind.DUNGEON));
+                }
+            }
+        }
+
+        // 3. Pueblo de Cazadores (murallas de plata, arqueros, cultivos de wolfsbane y Líder)
+        if (Math.floorMod(pos.x(), HUNTER_VILLAGE_GRID) == 6 && Math.floorMod(pos.z(), HUNTER_VILLAGE_GRID) == 6) {
+            long regionKey = (((long) pos.x()) << 32) ^ (pos.z() & 0xFFFFFFFFL) ^ 0x4856494C4CL;
+            if (data.markIfAbsent(regionKey)) {
+                int bx = pos.getMinBlockX() + 8;
+                int bz = pos.getMinBlockZ() + 8;
+                int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                BlockPos ground = new BlockPos(bx, by, bz);
+                BlockState below = level.getBlockState(ground.below());
+                if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, StructureKind.HUNTER_VILLAGE));
+                }
+            }
+        }
+
+        // 4. La Nación de los Lobos (murallas altas, casas altas con camas dobles, corrales, redstone, altar lunar y Okchan)
+        if (Math.floorMod(pos.x(), WOLF_NATION_GRID) == 15 && Math.floorMod(pos.z(), WOLF_NATION_GRID) == 15) {
+            long regionKey = (((long) pos.x()) << 32) ^ (pos.z() & 0xFFFFFFFFL) ^ 0x574E415449L;
+            if (data.markIfAbsent(regionKey)) {
+                int bx = pos.getMinBlockX() + 8;
+                int bz = pos.getMinBlockZ() + 8;
+                int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                BlockPos ground = new BlockPos(bx, by, bz);
+                BlockState below = level.getBlockState(ground.below());
+                if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, StructureKind.WOLF_NATION));
                 }
             }
         }
@@ -194,12 +252,23 @@ public class WereWorldStructureGenerator {
             return;
         }
         StructureSavedData data = getData(level);
-        if (next.isDungeon()) {
-            generateWerewolfDungeon(level, next.ground());
-            data.recordDungeon(next.ground());
-        } else {
-            generateHunterCabin(level, next.ground());
-            data.recordCabin(next.ground());
+        switch (next.kind()) {
+            case DUNGEON -> {
+                generateWerewolfDungeon(level, next.ground());
+                data.recordDungeon(next.ground());
+            }
+            case CABIN -> {
+                generateHunterCabin(level, next.ground());
+                data.recordCabin(next.ground());
+            }
+            case HUNTER_VILLAGE -> {
+                generateHunterVillage(level, next.ground());
+                data.recordHunterVillage(next.ground());
+            }
+            case WOLF_NATION -> {
+                generateWolfNationVillage(level, next.ground());
+                data.recordWolfNation(next.ground());
+            }
         }
     }
 
@@ -532,6 +601,404 @@ public class WereWorldStructureGenerator {
         } else if (sp.getPersistentData().getBooleanOr("wereworld_nyxar_hud_active", false)) {
             sp.getPersistentData().putBoolean("wereworld_nyxar_hud_active", false);
             com.wereworld.network.SyncNyxarCompassPayload.send(sp, false, 0, 0, 0);
+        }
+    }
+
+    // =========================================================================
+    // HELPERS ARQUITECTÓNICOS (Camas Dobles, Farolas Nocturnas, Casas con Techo)
+    // =========================================================================
+    private static void placeDoubleBed(ServerLevel level, BlockPos footLeft, net.minecraft.core.Direction facing, String color) {
+        var bedBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getValue(Identifier.withDefaultNamespace(color + "_bed"));
+        for (int i = 0; i < 2; i++) {
+            BlockPos footPos = footLeft.offset(i, 0, 0);
+            BlockPos headPos = footPos.relative(facing);
+            BlockState footState = bedBlock.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BedBlock.FACING, facing)
+                    .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
+            BlockState headState = bedBlock.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BedBlock.FACING, facing)
+                    .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD);
+            level.setBlock(footPos, footState, 2);
+            level.setBlock(headPos, headState, 2);
+        }
+    }
+
+    private static void placeNightLamp(ServerLevel level, BlockPos lampPos) {
+        level.setBlock(lampPos, Blocks.REDSTONE_LAMP.defaultBlockState(), 2);
+        level.setBlock(lampPos.above(), Blocks.DAYLIGHT_DETECTOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DaylightDetectorBlock.INVERTED, true), 2);
+    }
+
+    private static void prepareOctagonPlatform(ServerLevel level, BlockPos center, int r, int bevelSum, BlockState floorMat, BlockState subMat) {
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) > bevelSum) continue;
+                BlockPos p = center.offset(dx, 0, dz);
+                level.setBlock(p.below(), floorMat, 2);
+                for (int d = 2; d <= 5; d++) {
+                    if (!level.getBlockState(p.below(d)).isSolidRender()) {
+                        level.setBlock(p.below(d), subMat, 2);
+                    }
+                }
+                for (int y = 0; y <= 12; y++) {
+                    level.setBlock(p.above(y), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    private static void buildPitchedHouse(ServerLevel level, BlockPos origin, int halfX, int halfZ, int wallH, int doorHeight,
+                                          BlockState floorMat, BlockState wallMat, BlockState pillarMat,
+                                          BlockState roofPlank, BlockState roofStair, BlockState windowMat, boolean southDoor) {
+        for (int dx = -halfX; dx <= halfX; dx++) {
+            for (int dz = -halfZ; dz <= halfZ; dz++) {
+                level.setBlock(origin.offset(dx, -1, dz), floorMat, 2);
+                boolean isCorner = Math.abs(dx) == halfX && Math.abs(dz) == halfZ;
+                boolean isWall = Math.abs(dx) == halfX || Math.abs(dz) == halfZ;
+                boolean isDoor = (southDoor ? dz == halfZ : dz == -halfZ) && (dx == 0 || dx == 1);
+                boolean isWindow = isWall && !isCorner && !isDoor && ((Math.abs(dx) == halfX && dz == 0) || (Math.abs(dz) == halfZ && Math.abs(dx) == 2));
+
+                for (int y = 0; y < wallH; y++) {
+                    if (isDoor && y < doorHeight) {
+                        level.setBlock(origin.offset(dx, y, dz), Blocks.AIR.defaultBlockState(), 2);
+                    } else if (isWindow && y == 2) {
+                        level.setBlock(origin.offset(dx, y, dz), windowMat, 2);
+                    } else if (isCorner) {
+                        level.setBlock(origin.offset(dx, y, dz), pillarMat, 2);
+                    } else if (isWall) {
+                        level.setBlock(origin.offset(dx, y, dz), wallMat, 2);
+                    }
+                }
+            }
+        }
+        // Techo a dos aguas con escaleras
+        for (int step = 0; step <= halfX + 1; step++) {
+            int ry = wallH + step;
+            for (int dz = -halfZ - 1; dz <= halfZ + 1; dz++) {
+                int lx = -halfX - 1 + step;
+                int rx = halfX + 1 - step;
+                if (lx > rx) break;
+                if (lx == rx) {
+                    level.setBlock(origin.offset(lx, ry, dz), roofPlank, 2);
+                } else {
+                    level.setBlock(origin.offset(lx, ry, dz), roofStair.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST), 2);
+                    level.setBlock(origin.offset(rx, ry, dz), roofStair.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+                    // Relleno de frontón
+                    if (Math.abs(dz) == halfZ) {
+                        for (int fx = lx + 1; fx < rx; fx++) {
+                            level.setBlock(origin.offset(fx, ry, dz), roofPlank, 2);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // 3. PUEBLO DE CAZADORES (45x45 Octagonal, Murallas de Plata, 4 Torres,
+    //    Salón del Líder, Cuartel/Armería, Cultivos de Wolfsbane, Farolas Nocturnas)
+    // =========================================================================
+    public static void generateHunterVillage(ServerLevel level, BlockPos center) {
+        int r = 22;
+        int bevel = 36;
+        BlockState silver = ModBlocks.SILVER_BLOCK.get().defaultBlockState();
+        BlockState stoneBrick = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState mossy = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+
+        prepareOctagonPlatform(level, center, r, bevel, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState());
+
+        // Caminos empedrados en cruz + plaza central
+        for (int i = -r + 1; i <= r - 1; i++) {
+            for (int w = -1; w <= 1; w++) {
+                level.setBlock(center.offset(i, -1, w), (i % 3 == 0) ? mossy : Blocks.COBBLESTONE.defaultBlockState(), 2);
+                level.setBlock(center.offset(w, -1, i), (i % 3 == 0) ? mossy : Blocks.COBBLESTONE.defaultBlockState(), 2);
+            }
+        }
+
+        // Murallas octagonales con Bloques de Plata + 4 Portones con farolas nocturnas
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                int manh = Math.abs(dx) + Math.abs(dz);
+                if (manh > bevel) continue;
+                boolean onWall = (Math.abs(dx) == r || Math.abs(dz) == r || manh == bevel);
+                if (!onWall) continue;
+                boolean isGate = (Math.abs(dx) <= 1 && Math.abs(dz) == r) || (Math.abs(dz) <= 1 && Math.abs(dx) == r);
+                for (int y = 0; y <= 4; y++) {
+                    if (isGate && y <= 3) continue;
+                    level.setBlock(center.offset(dx, y, dz), (y == 1 || y == 2) ? silver : stoneBrick, 2);
+                }
+                if (!isGate && ((dx + dz) & 1) == 0) {
+                    level.setBlock(center.offset(dx, 5, dz), stoneBrick, 2);
+                }
+            }
+        }
+        // Farolas de redstone nocturnas en las 4 esquinas de la plaza
+        for (int sx : new int[]{-4, 4}) {
+            for (int sz : new int[]{-4, 4}) {
+                level.setBlock(center.offset(sx, 0, sz), stoneBrick, 2);
+                level.setBlock(center.offset(sx, 1, sz), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+                level.setBlock(center.offset(sx, 2, sz), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+                placeNightLamp(level, center.offset(sx, 3, sz));
+            }
+        }
+
+        // Fuente central de la plaza
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                level.setBlock(center.offset(dx, 0, dz), edge ? stoneBrick : Blocks.WATER.defaultBlockState(), 2);
+            }
+        }
+        level.setBlock(center.offset(0, 0, 0), stoneBrick, 2);
+        level.setBlock(center.offset(0, 1, 0), silver, 2);
+        level.setBlock(center.offset(0, 2, 0), Blocks.LANTERN.defaultBlockState(), 2);
+
+        // 4 Torres de vigilancia altas con Arqueros Cazadores (Arco de Plata)
+        int[][] towers = {{-14, -14}, {14, -14}, {-14, 14}, {14, 14}};
+        for (int[] c : towers) {
+            BlockPos tp = center.offset(c[0], 0, c[1]);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int y = 0; y <= 6; y++) {
+                        boolean edge = Math.abs(dx) == 1 || Math.abs(dz) == 1;
+                        if (y < 6 && edge && !(dx == 0 && dz == 0)) {
+                            level.setBlock(tp.offset(dx, y, dz), (y == 3) ? silver : stoneBrick, 2);
+                        } else if (y == 6) {
+                            level.setBlock(tp.offset(dx, y, dz), Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+                        }
+                    }
+                    if (Math.abs(dx) == 1 && Math.abs(dz) == 1) {
+                        level.setBlock(tp.offset(dx, 7, dz), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+                    }
+                }
+            }
+            var archer = ModEntities.HUNTER_ARCHER.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (archer != null) {
+                archer.snapTo(tp.getX() + 0.5, tp.getY() + 7.0, tp.getZ() + 0.5, 0.0F, 0.0F);
+                level.addFreshEntity(archer);
+            }
+        }
+
+        // Salón del Líder Cazador (Norte)
+        BlockPos hall = center.offset(0, 0, -10);
+        buildPitchedHouse(level, hall, 5, 4, 4, 3,
+                Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), Blocks.DARK_OAK_LOG.defaultBlockState(),
+                Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DARK_OAK_STAIRS.defaultBlockState(), Blocks.GLASS_PANE.defaultBlockState(), true);
+        placeDoubleBed(level, hall.offset(-4, 0, -3), net.minecraft.core.Direction.SOUTH, "blue");
+        level.setBlock(hall.offset(3, 0, -2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+        level.setBlock(hall.offset(3, 0, -1), Blocks.CHEST.defaultBlockState(), 2);
+        if (level.getBlockEntity(hall.offset(3, 0, -1)) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(ModItems.SILVER_INGOT.get(), 14));
+            chest.setItem(1, new ItemStack(Items.ARROW, 48));
+            chest.setItem(2, PotionContents.createItemStack(Items.POTION, ModPotions.LYCANTHROPY_RESISTANCE));
+        }
+        var leader = ModEntities.HUNTER_LEADER.get().create(level, EntitySpawnReason.STRUCTURE);
+        if (leader != null) {
+            leader.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0.0F, 0.0F);
+            level.addFreshEntity(leader);
+        }
+
+        // Cuartel y Armería de Cazadores (Sur)
+        BlockPos barracks = center.offset(0, 0, 10);
+        buildPitchedHouse(level, barracks, 4, 3, 4, 3,
+                Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState(), Blocks.SPRUCE_LOG.defaultBlockState(),
+                Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.SPRUCE_STAIRS.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), false);
+        placeDoubleBed(level, barracks.offset(-3, 0, 1), net.minecraft.core.Direction.NORTH, "gray");
+        level.setBlock(barracks.offset(2, 0, 1), Blocks.ANVIL.defaultBlockState(), 2);
+        level.setBlock(barracks.offset(2, 0, 2), Blocks.BLAST_FURNACE.defaultBlockState(), 2);
+
+        // 2 Grandes Parcelas Irrigadas de Wolfsbane (Este y Oeste)
+        for (int side : new int[]{-1, 1}) {
+            BlockPos farm = center.offset(side * 10, 0, 0);
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    boolean border = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                    if (border) {
+                        level.setBlock(farm.offset(dx, 0, dz), (Math.abs(dx) == 3 && Math.abs(dz) == 3) ? Blocks.SPRUCE_LOG.defaultBlockState() : Blocks.OAK_FENCE.defaultBlockState(), 2);
+                    } else if (dx == 0 && dz == 0) {
+                        level.setBlock(farm.offset(dx, -1, dz), Blocks.WATER.defaultBlockState(), 2);
+                        level.setBlock(farm.offset(dx, 0, dz), Blocks.OAK_FENCE.defaultBlockState(), 2);
+                        level.setBlock(farm.offset(dx, 1, dz), Blocks.LANTERN.defaultBlockState(), 2);
+                    } else {
+                        level.setBlock(farm.offset(dx, -1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                        level.setBlock(farm.offset(dx, 0, dz), ModBlocks.WOLFSBANE.get().defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+
+        // Patrulla de Cazadores
+        for (int i = -2; i <= 2; i++) {
+            if (i == 0) continue;
+            var guard = ModEntities.HUNTER.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (guard != null) {
+                guard.snapTo(center.getX() + i * 3 + 0.5, center.getY(), center.getZ() + (i % 2 == 0 ? 5 : -5) + 0.5, 0.0F, 0.0F);
+                level.addFreshEntity(guard);
+            }
+        }
+    }
+
+    // =========================================================================
+    // 4. LA NACIÓN DE LOS LOBOS (49x49 Octagonal, Murallas Altas, 4 Mansiones Altas
+    //    con Camas Dobles válidas, Mercado, Corrales, Redstone Nocturno, Altar Lunar y Okchan)
+    // =========================================================================
+    public static void generateWolfNationVillage(ServerLevel level, BlockPos center) {
+        int r = 24;
+        int bevel = 40;
+        BlockState wallMat = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        BlockState trimMat = ModBlocks.SILVER_BLOCK.get().defaultBlockState();
+
+        prepareOctagonPlatform(level, center, r, bevel, Blocks.DEEPSLATE_TILES.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState());
+
+        // Caminos de adoquín de pizarra profunda
+        for (int i = -r + 1; i <= r - 1; i++) {
+            for (int w = -1; w <= 1; w++) {
+                level.setBlock(center.offset(i, -1, w), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
+                level.setBlock(center.offset(w, -1, i), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
+            }
+        }
+
+        // Murallas altas (6 bloques de alto) con banda de Plata y almenas
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                int manh = Math.abs(dx) + Math.abs(dz);
+                if (manh > bevel) continue;
+                boolean onWall = (Math.abs(dx) == r || Math.abs(dz) == r || manh == bevel);
+                if (!onWall) continue;
+                boolean isGate = (Math.abs(dx) <= 1 && Math.abs(dz) == r) || (Math.abs(dz) <= 1 && Math.abs(dx) == r);
+                for (int y = 0; y <= 5; y++) {
+                    if (isGate && y <= 4) continue;
+                    level.setBlock(center.offset(dx, y, dz), (y == 3) ? trimMat : wallMat, 2);
+                }
+                if (!isGate && ((dx + dz) & 1) == 0) {
+                    level.setBlock(center.offset(dx, 6, dz), wallMat, 2);
+                }
+            }
+        }
+
+        // 4 Casas/Mansiones Altas para hitbox de Licántropo (techo alto, puerta 2x4, SIEMPRE con camas dobles 2x2)
+        int[][] houses = {{-12, -12}, {12, -12}, {-12, 12}, {12, 12}};
+        for (int idx = 0; idx < houses.length; idx++) {
+            BlockPos house = center.offset(houses[idx][0], 0, houses[idx][1]);
+            boolean southDoor = (idx < 2);
+            buildPitchedHouse(level, house, 4, 4, 6, 4,
+                    Blocks.SPRUCE_PLANKS.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), Blocks.DARK_OAK_LOG.defaultBlockState(),
+                    Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.DARK_OAK_STAIRS.defaultBlockState(), Blocks.TINTED_GLASS.defaultBlockState(), southDoor);
+            // Camas dobles completas (2 camas lado a lado = 4 bloques válidos dentro de la habitación)
+            placeDoubleBed(level, house.offset(-3, 0, southDoor ? -3 : 3),
+                    southDoor ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH,
+                    (idx % 2 == 0) ? "red" : "blue");
+            // Iluminación automática nocturna con Detector de Luz invertido
+            placeNightLamp(level, house.offset(0, 5, 0));
+            level.setBlock(house.offset(3, 0, 0), Blocks.BOOKSHELF.defaultBlockState(), 2);
+            level.setBlock(house.offset(3, 1, 0), Blocks.BOOKSHELF.defaultBlockState(), 2);
+            level.setBlock(house.offset(3, 0, 1), Blocks.BARREL.defaultBlockState(), 2);
+        }
+
+        // 2 Puestos de Mercado para Comerciantes Licántropos Verdaderos (Norte y Sur de la plaza)
+        BlockState whiteWool = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("white_wool")).defaultBlockState();
+        BlockState blueWool = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("blue_wool")).defaultBlockState();
+        for (int side : new int[]{-1, 1}) {
+            BlockPos stall = center.offset(side * 6, 0, -5);
+            for (int dx = -1; dx <= 1; dx++) {
+                level.setBlock(stall.offset(dx, 0, -1), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+                level.setBlock(stall.offset(dx, 1, -1), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
+                level.setBlock(stall.offset(dx, 2, -1), (dx == 0) ? whiteWool : blueWool, 2);
+                level.setBlock(stall.offset(dx, 2, 0), (dx == 0) ? whiteWool : blueWool, 2);
+            }
+            level.setBlock(stall.offset(0, 0, 0), Blocks.BARREL.defaultBlockState(), 2);
+        }
+
+        // Corral Grande con Animales (Vacas y Ovejas)
+        BlockPos pen = center.offset(0, 0, 12);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                level.setBlock(pen.offset(dx, -1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                if (Math.abs(dx) == 4 || Math.abs(dz) == 3) {
+                    level.setBlock(pen.offset(dx, 0, dz), (dx == 0 && dz == -3) ? Blocks.OAK_FENCE_GATE.defaultBlockState() : Blocks.OAK_FENCE.defaultBlockState(), 2);
+                }
+            }
+        }
+        level.setBlock(pen.offset(-2, 0, 0), Blocks.HAY_BLOCK.defaultBlockState(), 2);
+        level.setBlock(pen.offset(2, -1, 0), Blocks.WATER.defaultBlockState(), 2);
+        var cowType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("cow"));
+        var sheepType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("sheep"));
+        for (int a = 0; a < 2; a++) {
+            var cow = cowType.create(level, EntitySpawnReason.STRUCTURE);
+            if (cow != null) {
+                cow.snapTo(pen.getX() - 1 + a * 2, pen.getY(), pen.getZ() + 1, 0.0F, 0.0F);
+                level.addFreshEntity(cow);
+            }
+            var sheep = sheepType.create(level, EntitySpawnReason.STRUCTURE);
+            if (sheep != null) {
+                sheep.snapTo(pen.getX() - 1 + a * 2, pen.getY(), pen.getZ() - 1, 0.0F, 0.0F);
+                level.addFreshEntity(sheep);
+            }
+        }
+
+        // Farolas de Redstone con Sensores de Luz Solar invertidos (se encienden DE NOCHE)
+        for (int sx : new int[]{-5, 5}) {
+            for (int sz : new int[]{-5, 5}) {
+                level.setBlock(center.offset(sx, 0, sz), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), 2);
+                level.setBlock(center.offset(sx, 1, sz), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), 2);
+                level.setBlock(center.offset(sx, 2, sz), Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), 2);
+                placeNightLamp(level, center.offset(sx, 3, sz));
+            }
+        }
+
+        // Santuario / Altar a la Luna elevado (centro)
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) == 3 && Math.abs(dz) == 3) continue;
+                boolean ring = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                level.setBlock(center.offset(dx, 0, dz), ring ? trimMat : Blocks.CHISELED_DEEPSLATE.defaultBlockState(), 2);
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                    level.setBlock(center.offset(dx, 1, dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
+                }
+            }
+        }
+        level.setBlock(center.offset(0, 2, 0), Blocks.LODESTONE.defaultBlockState(), 2);
+        level.setBlock(center.offset(0, 3, 0), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+        for (int px : new int[]{-2, 2}) {
+            for (int pz : new int[]{-2, 2}) {
+                level.setBlock(center.offset(px, 1, pz), wallMat, 2);
+                level.setBlock(center.offset(px, 2, pz), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+            }
+        }
+
+        // Cofre de provisiones (saqueable si el jugador tiene Karma negativo, vigilado por Guardias)
+        level.setBlock(center.offset(6, 0, 3), Blocks.CHEST.defaultBlockState(), 2);
+        if (level.getBlockEntity(center.offset(6, 0, 3)) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(ModItems.WOLFITE_INGOT.get(), 4));
+            chest.setItem(1, new ItemStack(ModItems.SILVER_INGOT.get(), 12));
+            chest.setItem(2, new ItemStack(Items.EMERALD, 16));
+        }
+
+        // Líder: Okchan, el Alfa Verdadero
+        var okchan = ModEntities.OKCHAN.get().create(level, EntitySpawnReason.STRUCTURE);
+        if (okchan != null) {
+            okchan.snapTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 3.5, 0.0F, 0.0F);
+            level.addFreshEntity(okchan);
+        }
+        // 3 Comerciantes + 6 Guardias Licántropos Verdaderos
+        for (int i = 0; i < 3; i++) {
+            var trader = ModEntities.TRUE_WEREWOLF.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (trader != null) {
+                trader.setGuard(false);
+                trader.snapTo(center.getX() - 6 + i * 6 + 0.5, center.getY(), center.getZ() - 4 + 0.5, 0.0F, 0.0F);
+                level.addFreshEntity(trader);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            var guard = ModEntities.TRUE_WEREWOLF.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (guard != null) {
+                guard.setGuard(true);
+                int gx = (i % 2 == 0) ? -16 : 16;
+                int gz = (i < 2) ? -16 : (i < 4 ? 0 : 16);
+                guard.snapTo(center.getX() + gx + 0.5, center.getY(), center.getZ() + gz + 0.5, 0.0F, 0.0F);
+                level.addFreshEntity(guard);
+            }
         }
     }
 }

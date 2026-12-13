@@ -123,7 +123,8 @@ public class RpgStatsManager {
         if (atkAttr != null) atkAttr.removeModifier(RPG_ATTACK_ID);
         if (luckAttr != null) luckAttr.removeModifier(RPG_LUCK_ID);
 
-        double rawHp = hpAttr != null ? hpAttr.getValue() : 20.0;
+        // Aislamiento de stats base en nuestro motor propio (evita oscilaciones por modificadores externos o cambios de forma)
+        double rawHp = hpAttr != null ? hpAttr.getBaseValue() : 20.0;
         double rawDef = defAttr != null ? defAttr.getValue() : 0.0;
         double rawAtk = atkAttr != null ? atkAttr.getValue() : 1.0;
 
@@ -193,6 +194,7 @@ public class RpgStatsManager {
 
         com.wereworld.enchantment.EnchantmentEffectsHandler.applyRpgStatHooks(player, profile, luckAttr);
         com.wereworld.nutrition.FoodStatBuffManager.applyFoodBuffs(player, profile, luckAttr);
+        com.wereworld.dungeon.PitQuestManager.applyTimedBuffs(player, profile);
         if (player.hasEffect(com.wereworld.registry.ModMobEffects.HEAT_VULNERABILITY)) {
             profile.gearFlatResistance -= 25.0;
         }

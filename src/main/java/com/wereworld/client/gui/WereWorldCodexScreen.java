@@ -100,11 +100,7 @@ public class WereWorldCodexScreen extends Screen {
         int left = (this.width - w) / 2;
         int top = (this.height - h) / 2;
 
-        g.fill(left, top, left + w, top + h, 0xF00D1017);
-        g.fill(left - 1, top - 1, left + w + 1, top, 0xFFDAA520);
-        g.fill(left - 1, top + h, left + w + 1, top + h + 1, 0xFFDAA520);
-        g.fill(left - 1, top, left, top + h, 0xFFDAA520);
-        g.fill(left + w, top, left + w + 1, top + h, 0xFFDAA520);
+        GothicUiHelper.drawGothicWindow(g, left, top, w, h, 0xFFF59E0B);
 
         g.text(this.font, this.title, left + 12, top + 8, 0xFFFFD54F, true);
 

@@ -310,8 +310,9 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Marco principal de la GUI
+        // 1. Marco principal de la GUI + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFFE11D48);
 
         // 2. Línea indicadora de pestaña activa
         int tabIndicatorX = switch (this.currentTab) {

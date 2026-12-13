@@ -109,8 +109,7 @@ public class FangStormFilterScreen extends Screen {
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
-        graphics.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF7F1D1D);
-        graphics.fill(left, top, left + panelW, top + panelH, 0xEE141418);
+        GothicUiHelper.drawGothicWindow(graphics, left, top, panelW, panelH, 0xFFE11D48);
         graphics.centeredText(this.font, this.title, this.width / 2, top + 10, 0xFFFCA5A5);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }

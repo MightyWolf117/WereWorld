@@ -107,12 +107,8 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Fondo oscuro RPG
-        g.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xEE0E1118);
-        g.fill(x - 1, y - 1, x + this.imageWidth + 1, y, 0xFF7B5EA7);
-        g.fill(x - 1, y + this.imageHeight, x + this.imageWidth + 1, y + this.imageHeight + 1, 0xFF7B5EA7);
-        g.fill(x - 1, y, x, y + this.imageHeight, 0xFF7B5EA7);
-        g.fill(x + this.imageWidth, y, x + this.imageWidth + 1, y + this.imageHeight, 0xFF7B5EA7);
+        // Fondo oscuro RPG Gótico Plateado
+        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFA855F7);
 
         int xp = (this.minecraft != null && this.minecraft.player != null) ? this.minecraft.player.experienceLevel : 0;
         g.text(this.font, Component.translatable("gui.wereworld.skill.xp", xp), x + 172, y + 8, 0xFF80FF80, true);

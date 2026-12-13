@@ -39,6 +39,15 @@ public class DruidWerewolfEntity extends WerewolfEntity {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> DATA_CASTING =
             net.minecraft.network.syncher.SynchedEntityData.defineId(DruidWerewolfEntity.class,
                     net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final com.geckolib.animation.RawAnimation ANIM_CAST =
+            com.geckolib.animation.RawAnimation.begin().thenLoop("animation.werewolf.cast");
+    private static final com.geckolib.animation.RawAnimation ANIM_IDLE =
+            com.geckolib.animation.RawAnimation.begin().thenLoop("animation.werewolf.idle");
+    private static final com.geckolib.animation.RawAnimation ANIM_WALK =
+            com.geckolib.animation.RawAnimation.begin().thenLoop("animation.werewolf.walk");
+    private static final com.geckolib.animation.RawAnimation ANIM_SWIM =
+            com.geckolib.animation.RawAnimation.begin().thenLoop("animation.werewolf.swim");
+
     private int castTicks = 0;
 
     public DruidWerewolfEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -51,6 +60,22 @@ public class DruidWerewolfEntity extends WerewolfEntity {
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CASTING, false);
+    }
+
+    @Override
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<>("movement", 4, state -> {
+            if (this.isCasting()) {
+                return state.setAndContinue(ANIM_CAST);
+            }
+            if (this.isInWater() && !this.onGround()) {
+                return state.setAndContinue(ANIM_SWIM);
+            }
+            if (state.isMoving()) {
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
     }
 
     public boolean isCasting() {

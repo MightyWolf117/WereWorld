@@ -43,6 +43,7 @@ public class FoodStatBuffManager {
 
         ACTIVE_FOOD_BUFFS.put(sp.getUUID(), buff);
         StatusAlertPayload.send(sp, "food_buff", buff.label(), buff.colorRgb(), 3500);
+        com.wereworld.rpg.RpgStatsManager.recalculateAndApply(sp);
         com.wereworld.enchantment.EnchantmentEffectsHandler.syncCombatIndicators(sp);
     }
 
@@ -134,7 +135,7 @@ public class FoodStatBuffManager {
                 || (FarmersDelightCompat.isLoaded() && !key.getNamespace().equals("minecraft") && !key.getNamespace().equals("wereworld")))) {
             String path = key.getPath().toLowerCase(Locale.ROOT);
             if (path.contains("feast") || path.contains("platter") || path.contains("roast_dinner")) {
-                return new FoodBuffEntry(12, 5, 3, 12, 8, 8, 15, 8, 12, 8, 8,
+                return new FoodBuffEntry(12, 5, 3, 12, 8, 8, 15, 10, 12, 8, 8,
                         now + 3000L, "🍽 Festín FD: +Todas las Stats (2.5m)", 0xF59E0B);
             }
             if (path.contains("steak") || path.contains("chops") || path.contains("burger") || path.contains("bacon") || path.contains("grilled")) {

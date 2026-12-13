@@ -85,11 +85,7 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
     }
 
     static void drawPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFFD8C2A2);
-        g.fill(x, y, x + w, y + 2, 0xFFF2E2CA);
-        g.fill(x, y, x + 2, y + h, 0xFFF2E2CA);
-        g.fill(x, y + h - 2, x + w, y + h, 0xFF84684C);
-        g.fill(x + w - 2, y, x + w, y + h, 0xFF84684C);
+        GothicUiHelper.drawGothicWindow(g, x, y, w, h, 0xFFF59E0B);
     }
 
     static void drawBorder(GuiGraphicsExtractor g, int x, int y, int w, int h, int topLeft, int bottomRight) {
@@ -100,8 +96,8 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
     }
 
     static void drawSlotBox(GuiGraphicsExtractor g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
-        drawBorder(g, x, y, 18, 18, 0xFF373737, 0xFFFFFFFF);
+        g.fill(x, y, x + 18, y + 18, 0xFF0F1622);
+        drawBorder(g, x, y, 18, 18, 0xFF334155, 0xFF64748B);
     }
 
     static void drawPlayerInventorySlots(GuiGraphicsExtractor g, int startX, int startY) {

@@ -56,8 +56,9 @@ public class FermentationBarrelScreen extends AbstractContainerScreen<Fermentati
             this.modeButton.setMessage(this.getModeButtonText());
         }
 
-        // 1. Fondo del Barril de Fermentación
+        // 1. Fondo del Barril de Fermentación + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFF22C55E);
 
         // 2. Estado Térmico en texto
         int heat = this.menu.getHeatStatus();

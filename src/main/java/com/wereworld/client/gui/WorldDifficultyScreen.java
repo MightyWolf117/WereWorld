@@ -222,11 +222,7 @@ public class WorldDifficultyScreen extends Screen {
         int px = cx - panelW / 2;
         int py = cy - 104;
 
-        g.fill(px, py, px + panelW, py + panelH, 0xE810131A);
-        g.fill(px - 1, py - 1, px + panelW + 1, py, 0xFF6B4C9A);
-        g.fill(px - 1, py + panelH, px + panelW + 1, py + panelH + 1, 0xFF6B4C9A);
-        g.fill(px - 1, py, px, py + panelH, 0xFF6B4C9A);
-        g.fill(px + panelW, py, px + panelW + 1, py + panelH, 0xFF6B4C9A);
+        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFA855F7);
 
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 8, 0xFFFFD54F);

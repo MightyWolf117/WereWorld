@@ -28,8 +28,9 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Fondo principal de la Fundidora
+        // 1. Fondo principal de la Fundidora + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFFF97316);
 
         // 2. Indicador de llama encendida (Combustión activa)
         if (this.menu.isLit()) {

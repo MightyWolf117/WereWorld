@@ -42,6 +42,7 @@ public class WereWorld {
         ModMenus.register(modEventBus);
         ModMobEffects.register(modEventBus);
         ModPotions.register(modEventBus);
+        com.wereworld.registry.ModSounds.register(modEventBus);
         com.wereworld.registry.ModRecipeSerializers.register(modEventBus);
 
         modEventBus.addListener(this::registerEntityAttributes);
@@ -65,6 +66,10 @@ public class WereWorld {
         event.put(ModEntities.NYXAR_BOSS.get(), com.wereworld.entity.NyxarBossEntity.createNyxarAttributes().build());
         event.put(ModEntities.DRUID_WEREWOLF.get(), com.wereworld.entity.DruidWerewolfEntity.createDruidAttributes().build());
         event.put(ModEntities.CERBERUS_BOSS.get(), com.wereworld.entity.CerberusBossEntity.createCerberusAttributes().build());
+        event.put(ModEntities.HUNTER_ARCHER.get(), com.wereworld.entity.HunterArcherEntity.createArcherAttributes().build());
+        event.put(ModEntities.HUNTER_LEADER.get(), com.wereworld.entity.HunterLeaderEntity.createLeaderAttributes().build());
+        event.put(ModEntities.TRUE_WEREWOLF.get(), com.wereworld.entity.TrueWerewolfEntity.createTrueWerewolfAttributes().build());
+        event.put(ModEntities.OKCHAN.get(), com.wereworld.entity.OkchanEntity.createOkchanAttributes().build());
     }
 
     private void registerSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
@@ -175,6 +180,26 @@ public class WereWorld {
                 com.wereworld.network.CreativeProgressionBoostPayload.TYPE,
                 com.wereworld.network.CreativeProgressionBoostPayload.STREAM_CODEC,
                 com.wereworld.network.CreativeProgressionBoostPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncEnchantRerollPayload.TYPE,
+                com.wereworld.network.SyncEnchantRerollPayload.STREAM_CODEC,
+                com.wereworld.network.SyncEnchantRerollPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.RerollEnchantmentPayload.TYPE,
+                com.wereworld.network.RerollEnchantmentPayload.STREAM_CODEC,
+                com.wereworld.network.RerollEnchantmentPayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.OpenGuaranteedEnchantPayload.TYPE,
+                com.wereworld.network.OpenGuaranteedEnchantPayload.STREAM_CODEC,
+                com.wereworld.network.OpenGuaranteedEnchantPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.ApplyGuaranteedEnchantPayload.TYPE,
+                com.wereworld.network.ApplyGuaranteedEnchantPayload.STREAM_CODEC,
+                com.wereworld.network.ApplyGuaranteedEnchantPayload::handle
         );
         registrar.playToClient(
                 com.wereworld.network.BossRoarEffectPayload.TYPE,

@@ -1,5 +1,12 @@
 package com.wereworld.entity;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
 import com.wereworld.registry.ModPotions;
@@ -28,7 +35,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 
-public class HunterEntity extends PathfinderMob {
+public class HunterEntity extends PathfinderMob implements GeoEntity {
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.hunter.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.hunter.walk");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.hunter.attack");
+    private static final RawAnimation ANIM_SWIM = RawAnimation.begin().thenLoop("animation.hunter.swim");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int potionCooldown = 0;
 
     public HunterEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -60,6 +73,31 @@ public class HunterEntity extends PathfinderMob {
     }
 
     @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("movement", 4, state -> {
+            if (this.isInWater() && !this.onGround()) {
+                return state.setAndContinue(ANIM_SWIM);
+            }
+            if (state.isMoving()) {
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>("attack", 2, state -> {
+            if (this.getSwingAnimation(0.0F) > 0.0F) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            state.controller().reset();
+            return PlayState.STOP;
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2D, false));
@@ -70,8 +108,15 @@ public class HunterEntity extends PathfinderMob {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, WerewolfEntity.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                (target, lvl) -> target instanceof Player p && isNegativeKarmaPlayer(p)));
+                (target, lvl) -> target instanceof Player p && (isTransformedPlayer(p) || isNegativeKarmaPlayer(p))));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, true));
+    }
+
+    private static boolean isTransformedPlayer(Player player) {
+        if (player.isCreative() || player.isSpectator()) {
+            return false;
+        }
+        return player.getPersistentData().getBooleanOr("wereworld_transformed", false);
     }
 
     private static boolean isNegativeKarmaPlayer(Player player) {

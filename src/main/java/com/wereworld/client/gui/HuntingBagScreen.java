@@ -17,11 +17,7 @@ public class HuntingBagScreen extends AbstractContainerScreen<HuntingBagMenu> {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
-        g.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF1A1E28);
-        g.fill(x, y, x + this.imageWidth, y + 1, 0xFF8D6E63);
-        g.fill(x, y + this.imageHeight - 1, x + this.imageWidth, y + this.imageHeight, 0xFF8D6E63);
-        g.fill(x, y, x + 1, y + this.imageHeight, 0xFF8D6E63);
-        g.fill(x + this.imageWidth - 1, y, x + this.imageWidth, y + this.imageHeight, 0xFF8D6E63);
+        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFF59E0B);
 
         // Dibujar slots de la Bolsa (3x5)
         for (int r = 0; r < 3; r++) {

@@ -33,9 +33,14 @@ import java.lang.reflect.Field;
 @EventBusSubscriber(modid = WereWorld.MODID, value = Dist.CLIENT)
 public class RpgClientHandler {
 
-    private static boolean showStatsWindow = true;
+    private static int activeInvMode = 0; // 0 = Inventario, 1 = Stats RPG, 2 = Menú RPG
+    private static int statsCategoryTab = 0; // 0=Vida, 1=Ataque, 2=Defensa, 3=Habilidades, 4=Bestia
     private static Field leftPosField;
     private static Field topPosField;
+
+    public static boolean isStatsWindowOpen() {
+        return activeInvMode != 0;
+    }
 
     static {
         try {
@@ -87,108 +92,92 @@ public class RpgClientHandler {
             } catch (Exception ignored) {}
         }
 
-        Button skillsBtn = Button.builder(Component.translatable("gui.wereworld.skills_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.player != null && mc.getConnection() != null) {
-                        mc.getConnection().sendCommand("wereworld skills");
-                    }
-                })
-                .bounds(left + 12, top - 16, 60, 14)
+        // Solo 3 pestañas superiores limpias organizadas por secciones RPG (caben dentro de 176px)
+        Button tabInvBtn = Button.builder(Component.literal("Inventario"), b -> activeInvMode = 0)
+                .bounds(left + 2, top - 18, 56, 16)
                 .build();
-        event.addListener(skillsBtn);
+        event.addListener(tabInvBtn);
 
-        Button gearBtn = Button.builder(Component.translatable("gui.wereworld.gear_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.player != null && mc.getConnection() != null) {
-                        mc.getConnection().sendCommand("wereworld gear");
-                    }
-                })
-                .bounds(left + 76, top - 16, 48, 14)
+        Button tabStatsBtn = Button.builder(Component.translatable("gui.wereworld.stats_button"), b -> activeInvMode = (activeInvMode == 1 ? 0 : 1))
+                .bounds(left + 60, top - 18, 56, 16)
                 .build();
-        event.addListener(gearBtn);
+        event.addListener(tabStatsBtn);
 
-        Button toggleBtn = Button.builder(Component.translatable("gui.wereworld.stats_button"), b -> showStatsWindow = !showStatsWindow)
-                .bounds(left + 128, top - 16, 48, 14)
+        Button tabMenuBtn = Button.builder(Component.literal("Menú RPG"), b -> activeInvMode = (activeInvMode == 2 ? 0 : 2))
+                .bounds(left + 118, top - 18, 56, 16)
                 .build();
-        event.addListener(toggleBtn);
+        event.addListener(tabMenuBtn);
+    }
 
-        Button codexBtn = Button.builder(Component.translatable("gui.wereworld.codex_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.WereWorldCodexScreen());
-                    }
-                })
-                .bounds(left + 12, top - 32, 60, 14)
-                .build();
-        event.addListener(codexBtn);
+    private static final net.minecraft.resources.Identifier INV_UI_TEX =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/inventory_rpg_ui.png");
 
-        Button journalBtn = Button.builder(Component.translatable("gui.wereworld.journal_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.ExplorationJournalScreen());
-                    }
-                })
-                .bounds(left + 76, top - 32, 60, 14)
-                .build();
-        event.addListener(journalBtn);
-
-        Button dietBtn = Button.builder(Component.translatable("gui.wereworld.nutrition_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.NutritionTableScreen(inv));
-                    }
-                })
-                .bounds(left + 12, top - 48, 44, 14)
-                .build();
-        event.addListener(dietBtn);
-
-        Button visionBtn = Button.builder(Component.translatable("gui.wereworld.vision_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.PredatorVisionScreen(inv));
-                    }
-                })
-                .bounds(left + 58, top - 48, 48, 14)
-                .build();
-        event.addListener(visionBtn);
-
-        Button diffBtn = Button.builder(Component.translatable("gui.wereworld.difficulty_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.WorldDifficultyScreen(inv));
-                    }
-                })
-                .bounds(left + 108, top - 48, 56, 14)
-                .build();
-        event.addListener(diffBtn);
-
-        Button achBtn = Button.builder(Component.translatable("gui.wereworld.achievements_button"), b -> {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc != null && mc.gui != null) {
-                        mc.gui.setScreen(new com.wereworld.client.gui.AchievementsScreen(inv));
-                    }
-                })
-                .bounds(left + 140, top - 32, 48, 14)
-                .build();
-        event.addListener(achBtn);
-
-        Minecraft mcCheck = Minecraft.getInstance();
-        if (mcCheck.player != null && mcCheck.player.isCreative()) {
-            Button creativeBtn = Button.builder(Component.translatable("gui.wereworld.creative_stats_button"), b -> {
-                        Minecraft mc = Minecraft.getInstance();
-                        if (mc != null && mc.gui != null && mc.player != null && mc.player.isCreative()) {
-                            mc.gui.setScreen(new com.wereworld.client.gui.CreativeStatsScreen(inv));
-                        }
-                    })
-                    .bounds(left + 166, top - 48, 52, 14)
-                    .build();
-            event.addListener(creativeBtn);
+    @SubscribeEvent
+    public static void onScreenMousePre(ScreenEvent.MouseButtonPressed.Pre event) {
+        if (activeInvMode == 0 || !(event.getScreen() instanceof InventoryScreen inv)) return;
+        int left = (inv.width - 176) / 2;
+        int top = (inv.height - 166) / 2;
+        if (leftPosField != null && topPosField != null) {
+            try {
+                left = leftPosField.getInt(inv);
+                top = topPosField.getInt(inv);
+            } catch (Exception ignored) {}
         }
+        double mx = event.getMouseX();
+        double my = event.getMouseY();
+        if (mx >= left && mx <= left + 176 && my >= top && my <= top + 166) {
+            if (activeInvMode == 1) {
+                if (my >= top + 18 && my <= top + 32) {
+                    int relX = (int) (mx - (left + 6));
+                    if (relX >= 0 && relX < 165) {
+                        statsCategoryTab = Math.clamp(relX / 33, 0, 4);
+                    }
+                }
+            } else if (activeInvMode == 2) {
+                handleRpgMenuClick(inv, left, top, mx, my);
+            }
+            event.setCanceled(true);
+        }
+    }
+
+    private static void handleRpgMenuClick(InventoryScreen inv, int px, int py, double mx, double my) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.gui == null) return;
+        // Sección 1: Personaje y Combate
+        if (inBox(mx, my, px + 8, py + 31, 78, 16) && mc.getConnection() != null) {
+            mc.getConnection().sendCommand("wereworld skills");
+        } else if (inBox(mx, my, px + 90, py + 31, 78, 16) && mc.getConnection() != null) {
+            mc.getConnection().sendCommand("wereworld gear");
+        } else if (inBox(mx, my, px + 8, py + 50, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.NutritionTableScreen(inv));
+        } else if (inBox(mx, my, px + 90, py + 50, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.PredatorVisionScreen(inv));
+        }
+        // Sección 2: Mundo y Progreso
+        else if (inBox(mx, my, px + 8, py + 83, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.WereWorldCodexScreen());
+        } else if (inBox(mx, my, px + 90, py + 83, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.ExplorationJournalScreen());
+        } else if (inBox(mx, my, px + 8, py + 102, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.AchievementsScreen(inv));
+        } else if (inBox(mx, my, px + 90, py + 102, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.WorldDifficultyScreen(inv));
+        }
+        // Sección 3: Sistema
+        else if (inBox(mx, my, px + 8, py + 135, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.HudLayoutScreen(inv));
+        } else if (mc.player != null && mc.player.isCreative() && inBox(mx, my, px + 90, py + 135, 78, 16)) {
+            mc.gui.setScreen(new com.wereworld.client.gui.CreativeStatsScreen(inv));
+        }
+    }
+
+    private static boolean inBox(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
 
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
-        if (!showStatsWindow || !(event.getScreen() instanceof InventoryScreen inv)) {
+        if (!(event.getScreen() instanceof InventoryScreen inv)) {
             return;
         }
 
@@ -201,115 +190,225 @@ public class RpgClientHandler {
             } catch (Exception ignored) {}
         }
 
-        int panelW = 204;
-        int panelH = 292;
-        int px = left - panelW - 4;
-        // Si el libro de recetas desplazó el inventario o no cabe a la izquierda, colocar a la derecha sin solapar el inventario
-        if (left > (inv.width - 176) / 2 + 10 || px < 4) {
-            int rightPx = left + 176 + 4;
-            if (rightPx + panelW <= inv.width - 4) {
-                px = rightPx;
-            } else {
-                px = Math.max(4, left - panelW - 4);
-            }
-        }
-        int py = Math.max(4, top - 28);
-
         GuiGraphicsExtractor g = event.getGuiGraphics();
         Font font = Minecraft.getInstance().font;
-
-        // Fondo oscuro RPG elegante
-        g.fill(px, py, px + panelW, py + panelH, 0xEE10131A);
-        g.fill(px - 1, py - 1, px + panelW + 1, py, 0xFF6B4C9A);
-        g.fill(px - 1, py + panelH, px + panelW + 1, py + panelH + 1, 0xFF6B4C9A);
-        g.fill(px - 1, py, px, py + panelH, 0xFF6B4C9A);
-        g.fill(px + panelW, py, px + panelW + 1, py + panelH, 0xFF6B4C9A);
-
-        g.text(font, Component.translatable("gui.wereworld.stats_title"), px + 6, py + 5, 0xFFFFD54F, true);
-        g.fill(px + 5, py + 15, px + panelW - 5, py + 16, 0xFF3A3F4B);
-
-        int y = py + 19;
-        int step = 12;
-
-        // GRUPO 1: STATS DE VIDA
-        g.text(font, Component.translatable("gui.wereworld.stats_group.life"), px + 6, y, 0xFFFF8A80, true);
-        y += 11;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.max_health"),
-                formatStatBonus(ClientRpgStatsData.finalMaxHealth, ClientRpgStatsData.flatHealth, ClientRpgStatsData.pctHealth, false), 0xFFFF5555);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.lifesteal"),
-                formatStatBonus(ClientRpgStatsData.finalLifesteal, ClientRpgStatsData.finalLifesteal, 0.0, true), 0xFFFF7096);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.luck"),
-                formatStatBonus(ClientRpgStatsData.finalLuck, ClientRpgStatsData.finalLuck, 0.0, false), 0xFF66FF99);
-        y += step + 3;
-
-        // GRUPO 2: STATS DE ATAQUE
-        g.text(font, Component.translatable("gui.wereworld.stats_group.attack"), px + 6, y, 0xFFFFB74D, true);
-        y += 11;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.attack"),
-                formatStatBonus(ClientRpgStatsData.finalAttack, ClientRpgStatsData.flatAttack, ClientRpgStatsData.pctAttack, false), 0xFFFF9800);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.piercing"),
-                formatStatBonus(ClientRpgStatsData.finalPiercing, ClientRpgStatsData.flatPiercing, ClientRpgStatsData.pctPiercing, true), 0xFFCE93D8);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_chance"),
-                formatStatBonus(ClientRpgStatsData.finalCritChance, ClientRpgStatsData.flatCritChance, ClientRpgStatsData.pctCritChance, true), 0xFFFFEE58);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_damage"),
-                formatStatBonus(ClientRpgStatsData.finalCritDamage, ClientRpgStatsData.flatCritDamage, ClientRpgStatsData.pctCritDamage, true), 0xFFFF5252);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_dealt"),
-                String.format(Locale.ROOT, "+%.1f%%", ClientRpgStatsData.finalDamageDealt), 0xFFFF7043);
-        y += step + 3;
-
-        // GRUPO 3: STATS DE DEFENSA
-        g.text(font, Component.translatable("gui.wereworld.stats_group.defense"), px + 6, y, 0xFF81D4FA, true);
-        y += 11;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.defense"),
-                formatStatBonus(ClientRpgStatsData.finalDefense, ClientRpgStatsData.flatDefense, ClientRpgStatsData.pctDefense, false), 0xFF55CCFF);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.resistance"),
-                formatStatBonus(ClientRpgStatsData.finalResistance, ClientRpgStatsData.flatResistance, ClientRpgStatsData.pctResistance, true), 0xFF66BB6A);
-        y += step;
         var mcPlayer = Minecraft.getInstance().player;
-        double def = ClientRpgStatsData.finalDefense;
-        double toughness = mcPlayer != null ? mcPlayer.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) : 0.0;
-        double refDamage = 10.0;
-        double effectiveArmorPts = Math.min(20.0, Math.max(def / 5.0, def - refDamage / (2.0 + toughness / 4.0)));
-        double armorRed = Math.clamp(effectiveArmorPts / 25.0, 0.0, 0.80);
 
-        double resPct = Math.clamp(ClientRpgStatsData.finalResistance, 0.0, 95.0) / 100.0;
-        double dietDr = switch (com.wereworld.nutrition.NutritionManager.clientDietType) {
-            case BALANCED -> 0.10;
-            case VEGETARIAN -> 0.15;
-            default -> 0.0;
-        };
-        double totalDmgRed = (1.0 - (1.0 - armorRed) * (1.0 - resPct) * (1.0 - dietDr)) * 100.0;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_reduction"),
-                String.format(Locale.ROOT, "%.1f%%", totalDmgRed), 0xFF4DD0E1);
-        y += step;
-        drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.deep_wounds"),
-                String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalDeepWounds), 0xFF66BB6A);
+        // 1. Retrato circular con zoom por encima de los hombros (Humano o Licántropo/Alfa)
+        if (mcPlayer != null) {
+            int portX = Math.max(4, left - 80);
+            int portY = top + 4;
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_UI_TEX, portX, portY, 0.0F, 0.0F, 76, 76, 256, 256);
+            float portraitOffsetY = ClientLycanthropyData.isTransformed
+                    ? (ClientLycanthropyData.isAlpha ? 1.25F : 1.15F)
+                    : 0.82F;
+            int portraitScale = ClientLycanthropyData.isTransformed ? 38 : 46;
+            g.enableScissor(portX + 8, portY + 8, portX + 68, portY + 68);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(
+                    g, portX + 8, portY + 8, portX + 68, portY + 68,
+                    portraitScale, portraitOffsetY, event.getMouseX(), event.getMouseY(), mcPlayer);
+            g.disableScissor();
+        }
 
-        // Sección de Habilidades Adquiridas y Cooldowns
-        y += step + 4;
-        g.fill(px + 5, y, px + panelW - 5, y + 1, 0xFF3A3F4B);
-        y += 4;
-        g.text(font, Component.translatable("gui.wereworld.stats_skills_header"), px + 6, y, 0xFFE1BEE7, true);
-        y += 11;
+        if (activeInvMode == 0) {
+            return;
+        }
+        if (activeInvMode == 2) {
+            renderRpgMenuSection(g, font, mcPlayer, left, top, event.getMouseX(), event.getMouseY());
+            return;
+        }
 
-        drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_apex"),
-                ClientRpgStatsData.hasApexPassive, 0);
-        y += 11;
-        drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_spirit"),
-                ClientRpgStatsData.hasSpiritMagic, 0);
-        y += 11;
-        drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_wall"),
-                ClientRpgStatsData.hasImmovableWall, ClientRpgStatsData.fortressCooldownTicks);
-        y += 11;
-        drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_okami"),
-                ClientRpgStatsData.hasOkamiGod, ClientRpgStatsData.okamiCooldownTicks);
+        // 2. Limpiar el área del inventario (176x166) y poblarla con las Stats por categoría
+        int px = left;
+        int py = top;
+        int panelW = 176;
+        int panelH = 166;
+
+        // Fondo oscuro Gótico Plateado cubriendo exactamente el área del inventario (176x166)
+        com.wereworld.client.gui.GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFF38BDF8);
+
+        g.text(font, Component.translatable("gui.wereworld.stats_title"), px + 6, py + 5, 0xFFFDE047, true);
+
+        // 5 Pestañas de Categoría dentro de la ventana de inventario (incluye sección Bestia/Licantropía)
+        String[] catLabels = {"Vida", "Ataq.", "Def.", "Habil.", "Bestia"};
+        int[] catCols = {0xFFEF4444, 0xFFF59E0B, 0xFF38BDF8, 0xFFA855F7, 0xFFE11D48};
+        for (int i = 0; i < 5; i++) {
+            int tx = px + 6 + i * 33;
+            int ty = py + 18;
+            boolean active = (statsCategoryTab == i);
+            g.fill(tx, ty, tx + 31, ty + 14, active ? 0xFF1E293B : 0xFF0F172A);
+            g.fill(tx, ty, tx + 31, ty + 1, active ? 0xFF94A3B8 : 0xFF334155);
+            g.fill(tx, ty + 13, tx + 31, ty + 14, active ? catCols[i] : 0xFF334155);
+            int lw = font.width(catLabels[i]);
+            g.text(font, catLabels[i], tx + (31 - lw) / 2, ty + 3, active ? 0xFFFFFFFF : 0xFF94A3B8, true);
+        }
+
+        int y = py + 38;
+        int step = 14;
+
+        switch (statsCategoryTab) {
+            case 0 -> {
+                g.text(font, Component.translatable("gui.wereworld.stats_group.life"), px + 8, y, 0xFFFF8A80, true);
+                y += 14;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.max_health"),
+                        formatStatBonus(ClientRpgStatsData.finalMaxHealth, ClientRpgStatsData.flatHealth, ClientRpgStatsData.pctHealth, false), 0xFFFF5555);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.lifesteal"),
+                        formatStatBonus(ClientRpgStatsData.finalLifesteal, ClientRpgStatsData.finalLifesteal, 0.0, true), 0xFFFF7096);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.luck"),
+                        formatStatBonus(ClientRpgStatsData.finalLuck, ClientRpgStatsData.finalLuck, 0.0, false), 0xFF66FF99);
+            }
+            case 1 -> {
+                g.text(font, Component.translatable("gui.wereworld.stats_group.attack"), px + 8, y, 0xFFFFB74D, true);
+                y += 14;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.attack"),
+                        formatStatBonus(ClientRpgStatsData.finalAttack, ClientRpgStatsData.flatAttack, ClientRpgStatsData.pctAttack, false), 0xFFFF9800);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.piercing"),
+                        formatStatBonus(ClientRpgStatsData.finalPiercing, ClientRpgStatsData.flatPiercing, ClientRpgStatsData.pctPiercing, true), 0xFFCE93D8);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_chance"),
+                        formatStatBonus(ClientRpgStatsData.finalCritChance, ClientRpgStatsData.flatCritChance, ClientRpgStatsData.pctCritChance, true), 0xFFFFEE58);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.crit_damage"),
+                        formatStatBonus(ClientRpgStatsData.finalCritDamage, ClientRpgStatsData.flatCritDamage, ClientRpgStatsData.pctCritDamage, true), 0xFFFF5252);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_dealt"),
+                        String.format(Locale.ROOT, "+%.1f%%", ClientRpgStatsData.finalDamageDealt), 0xFFFF7043);
+            }
+            case 2 -> {
+                g.text(font, Component.translatable("gui.wereworld.stats_group.defense"), px + 8, y, 0xFF81D4FA, true);
+                y += 14;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.defense"),
+                        formatStatBonus(ClientRpgStatsData.finalDefense, ClientRpgStatsData.flatDefense, ClientRpgStatsData.pctDefense, false), 0xFF55CCFF);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.resistance"),
+                        formatStatBonus(ClientRpgStatsData.finalResistance, ClientRpgStatsData.flatResistance, ClientRpgStatsData.pctResistance, true), 0xFF66BB6A);
+                y += step;
+                double def = ClientRpgStatsData.finalDefense;
+                double toughness = mcPlayer != null ? mcPlayer.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) : 0.0;
+                double refDamage = 10.0;
+                double effectiveArmorPts = Math.min(20.0, Math.max(def / 5.0, def - refDamage / (2.0 + toughness / 4.0)));
+                double armorRed = Math.clamp(effectiveArmorPts / 25.0, 0.0, 0.80);
+
+                double resPct = Math.clamp(ClientRpgStatsData.finalResistance, 0.0, 95.0) / 100.0;
+                double dietDr = switch (com.wereworld.nutrition.NutritionManager.clientDietType) {
+                    case BALANCED -> 0.10;
+                    case VEGETARIAN -> 0.15;
+                    default -> 0.0;
+                };
+                double totalDmgRed = (1.0 - (1.0 - armorRed) * (1.0 - resPct) * (1.0 - dietDr)) * 100.0;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.damage_reduction"),
+                        String.format(Locale.ROOT, "%.1f%%", totalDmgRed), 0xFF4DD0E1);
+                y += step;
+                drawStatRow(g, font, px, panelW, y, Component.translatable("stat.wereworld.deep_wounds"),
+                        String.format(Locale.ROOT, "%.1f%%", ClientRpgStatsData.finalDeepWounds), 0xFF66BB6A);
+            }
+            case 3 -> {
+                g.text(font, Component.translatable("gui.wereworld.stats_skills_header"), px + 8, y, 0xFFE1BEE7, true);
+                y += 14;
+                drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_apex"),
+                        ClientRpgStatsData.hasApexPassive, 0);
+                y += step;
+                drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_spirit"),
+                        ClientRpgStatsData.hasSpiritMagic, 0);
+                y += step;
+                drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_wall"),
+                        ClientRpgStatsData.hasImmovableWall, ClientRpgStatsData.fortressCooldownTicks);
+                y += step;
+                drawSkillLine(g, font, px, panelW, y, Component.translatable("gui.wereworld.skill.short_okami"),
+                        ClientRpgStatsData.hasOkamiGod, ClientRpgStatsData.okamiCooldownTicks);
+            }
+            default -> {
+                Component formComp = ClientLycanthropyData.isTransformed
+                        ? Component.translatable(ClientLycanthropyData.isAlpha ? "hud.wereworld.alpha" : "hud.wereworld.savage")
+                        : Component.translatable("hud.wereworld.human");
+                g.text(font, formComp, px + 6, y, ClientLycanthropyData.isAlpha ? 0xFFFBBF24 : 0xFFFB7185, true);
+                y += 14;
+
+                int karma = ClientLycanthropyData.karma;
+                String karmaSigned = String.format(Locale.ROOT, "%+d", karma);
+                Component karmaComp = karma >= 20
+                        ? Component.translatable("hud.wereworld.karma_protector", karmaSigned)
+                        : (karma <= -20
+                            ? Component.translatable("hud.wereworld.karma_predator", karmaSigned)
+                            : Component.translatable("hud.wereworld.karma_neutral", karmaSigned));
+                g.text(font, karmaComp, px + 6, y, 0xFFE2E8F0, false);
+                y += step;
+
+                Component levelsComp = Component.translatable("hud.wereworld.path_levels",
+                        ClientLycanthropyData.controlLevel, ClientLycanthropyData.wildLevel);
+                g.text(font, levelsComp, px + 6, y, 0xFF7DD3FC, false);
+                y += step;
+
+                if (ClientLycanthropyData.isTransformed) {
+                    double spdBonus = 50.0 + (ClientLycanthropyData.alphaSpd * 1.5);
+                    int extraAtk = ClientLycanthropyData.alphaAtk + (ClientLycanthropyData.wildLevel >= 5 ? 2 : 0);
+                    int reach = ClientLycanthropyData.isAlpha ? 5 : 3;
+                    String bonusText = String.format(Locale.ROOT, "⚔+%.0f ⚡+%.0f%% 🖐+%dm 🛡+%d",
+                            (double) extraAtk, spdBonus, reach, ClientLycanthropyData.alphaDef);
+                    g.text(font, Component.literal(bonusText), px + 6, y, 0xFFFDE047, true);
+                } else {
+                    int extraHp = (ClientLycanthropyData.controlLevel >= 5 ? 2 : 0) + ClientLycanthropyData.alphaHp;
+                    g.text(font, Component.translatable("hud.wereworld.human_bonus", extraHp), px + 6, y, 0xFFA5D6A7, false);
+                }
+                y += step;
+
+                if (mcPlayer != null) {
+                    StringBuilder effSb = new StringBuilder();
+                    for (var eff : mcPlayer.getActiveEffects()) {
+                        var h = eff.getEffect();
+                        if (h.is(com.wereworld.registry.ModMobEffects.LYCANTHROPY_INFECTION.getId())) effSb.append("Infección ");
+                        else if (h.is(com.wereworld.registry.ModMobEffects.LYCANTHROPY_RESISTANCE.getId())) effSb.append("Res.Lic ");
+                        else if (h.is(com.wereworld.registry.ModMobEffects.SILVER_POISON.getId())) effSb.append("Plata ");
+                        else if (h.is(com.wereworld.registry.ModMobEffects.ANTISEPTIC_PROTECTION.getId())) effSb.append("Antisépt. ");
+                        else if (h.is(com.wereworld.registry.ModMobEffects.BURNING_PURIFICATION.getId())) effSb.append("Purif. ");
+                    }
+                    if (!effSb.isEmpty()) {
+                        g.text(font, Component.literal("§d" + effSb.toString().trim()), px + 6, y, 0xFFE9D5FF, false);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void renderRpgMenuSection(GuiGraphicsExtractor g, Font font, net.minecraft.world.entity.player.Player player,
+                                             int px, int py, double mx, double my) {
+        com.wereworld.client.gui.GothicUiHelper.drawGothicWindow(g, px, py, 176, 166, 0xFFA855F7);
+        g.text(font, Component.literal("✦ Menú RPG WereWorld"), px + 8, py + 6, 0xFFFDE047, true);
+
+        // Sección 1: Personaje y Combate
+        g.text(font, Component.literal("▸ Personaje y Combate"), px + 8, py + 20, 0xFF38BDF8, true);
+        drawMenuCard(g, font, px + 8, py + 31, 78, 16, Component.translatable("gui.wereworld.skills_button"), 0xFF38BDF8, mx, my);
+        drawMenuCard(g, font, px + 90, py + 31, 78, 16, Component.translatable("gui.wereworld.gear_button"), 0xFF38BDF8, mx, my);
+        drawMenuCard(g, font, px + 8, py + 50, 78, 16, Component.translatable("gui.wereworld.nutrition_button"), 0xFFF97316, mx, my);
+        drawMenuCard(g, font, px + 90, py + 50, 78, 16, Component.translatable("gui.wereworld.vision_button"), 0xFFE11D48, mx, my);
+
+        // Sección 2: Mundo y Progreso
+        g.text(font, Component.literal("▸ Mundo y Progreso"), px + 8, py + 72, 0xFFF59E0B, true);
+        drawMenuCard(g, font, px + 8, py + 83, 78, 16, Component.translatable("gui.wereworld.codex_button"), 0xFFF59E0B, mx, my);
+        drawMenuCard(g, font, px + 90, py + 83, 78, 16, Component.translatable("gui.wereworld.journal_button"), 0xFF22C55E, mx, my);
+        drawMenuCard(g, font, px + 8, py + 102, 78, 16, Component.translatable("gui.wereworld.achievements_button"), 0xFFFACC15, mx, my);
+        drawMenuCard(g, font, px + 90, py + 102, 78, 16, Component.translatable("gui.wereworld.difficulty_button"), 0xFFA855F7, mx, my);
+
+        // Sección 3: Sistema e Interfaz
+        g.text(font, Component.literal("▸ Sistema e Interfaz"), px + 8, py + 124, 0xFFA855F7, true);
+        drawMenuCard(g, font, px + 8, py + 135, 78, 16, Component.literal("Editor HUD"), 0xFF38BDF8, mx, my);
+        if (player != null && player.isCreative()) {
+            drawMenuCard(g, font, px + 90, py + 135, 78, 16, Component.translatable("gui.wereworld.creative_stats_button"), 0xFFFACC15, mx, my);
+        }
+    }
+
+    private static void drawMenuCard(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h,
+                                     Component label, int accent, double mx, double my) {
+        boolean hover = inBox(mx, my, x, y, w, h);
+        com.wereworld.client.gui.GothicUiHelper.drawGothicBadge(g, x, y, w, h, hover ? 0xFFF8FAFC : accent, hover ? 255 : 220);
+        if (hover) {
+            g.fill(x + 3, y + 1, x + w - 1, y + h - 1, 0x2238BDF8);
+        }
+        int lw = font.width(label);
+        g.text(font, label, x + 3 + (w - 4 - lw) / 2, y + 4, hover ? 0xFFFFFFFF : 0xFFE2E8F0, true);
     }
 
     private static String formatStatBonus(double total, double flat, double pct, boolean isPercent) {
@@ -382,28 +481,20 @@ public class RpgClientHandler {
         int bx = (screenW - boxW) / 2;
         int by = (screenH / 2) - 46;
 
-        g.fill(bx, by, bx + boxW, by + boxH, 0xDD120508);
-        int borderCol = ClientLycanthropyData.isAlpha ? 0xFFDAA520 : 0xFFCC2222;
-        g.fill(bx - 1, by - 1, bx + boxW + 1, by, borderCol);
-        g.fill(bx - 1, by + boxH, bx + boxW + 1, by + boxH + 1, borderCol);
-        g.fill(bx - 1, by, bx, by + boxH, borderCol);
-        g.fill(bx + boxW, by, bx + boxW + 1, by + boxH, borderCol);
+        int accentCol = ClientLycanthropyData.isAlpha ? 0xFFF59E0B : 0xFFE11D48;
+        com.wereworld.client.gui.GothicUiHelper.drawGothicWindow(g, bx, by, boxW, boxH, accentCol);
 
         int nameW = font.width(name);
-        g.text(font, name, bx + (boxW - nameW) / 2, by + 3, 0xFFFFFFFF, true);
+        g.text(font, name, bx + (boxW - nameW) / 2, by + 3, 0xFFF8FAFC, true);
 
         int barX = bx + 6;
         int barY = by + 13;
         int barW = boxW - 12;
-        g.fill(barX, barY, barX + barW, barY + 5, 0xFF2B1115);
-        int fillW = (int) (barW * ratio);
-        if (fillW > 0) {
-            int barCol = ratio > 0.5F ? 0xFF4CAF50 : (ratio > 0.25F ? 0xFFFF9800 : 0xFFE53935);
-            g.fill(barX, barY, barX + fillW, barY + 5, barCol);
-        }
+        int barCol = ratio > 0.5F ? 0xFF22C55E : (ratio > 0.25F ? 0xFFF59E0B : 0xFFE11D48);
+        com.wereworld.client.gui.GothicUiHelper.drawGothicProgressBar(g, barX, barY, barW, 5, ratio, barCol, 0xFF64748B);
 
         int hpW = font.width(hpText);
-        g.text(font, hpText, bx + (boxW - hpW) / 2, by + 20, 0xFFFFD5D5, true);
+        g.text(font, hpText, bx + (boxW - hpW) / 2, by + 20, 0xFFE2E8F0, true);
     }
 
     private static LivingEntity findLookedAtEntity(Minecraft mc, double range) {

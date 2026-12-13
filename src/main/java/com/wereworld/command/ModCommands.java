@@ -92,7 +92,7 @@ public class ModCommands {
                     .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                     .then(Commands.argument("target", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                java.util.List.of("dark_pine_forest", "nyxar_dungeon", "hunter_cabin", "cerberus_bastion", "pit_of_fallen"), builder))
+                                java.util.List.of("dark_pine_forest", "nyxar_dungeon", "hunter_cabin", "hunter_village", "wolf_nation", "cerberus_bastion", "pit_of_fallen"), builder))
                         .executes(context -> executeLocate(context.getSource(),
                                 com.mojang.brigadier.arguments.StringArgumentType.getString(context, "target")))
                     )
@@ -327,6 +327,20 @@ public class ModCommands {
                     .getDataPublic(level.getServer().overworld()).findNearestDungeon(origin);
             case "hunter_cabin" -> found = com.wereworld.worldgen.WereWorldStructureGenerator
                     .getDataPublic(level.getServer().overworld()).findNearestCabin(origin);
+            case "hunter_village" -> {
+                var ow = level.getServer().overworld();
+                found = com.wereworld.worldgen.WereWorldStructureGenerator.getDataPublic(ow).findNearestHunterVillage(origin);
+                if (found == null) {
+                    found = predictNearestGridCenter(origin, 20, 6, 6);
+                }
+            }
+            case "wolf_nation" -> {
+                var ow = level.getServer().overworld();
+                found = com.wereworld.worldgen.WereWorldStructureGenerator.getDataPublic(ow).findNearestWolfNation(origin);
+                if (found == null) {
+                    found = predictNearestGridCenter(origin, 22, 15, 15);
+                }
+            }
             case "cerberus_bastion" -> found = findNearestRegion(level, "cerberus_bastion_", origin);
             case "pit_of_fallen" -> found = findNearestRegion(level, "pit_of_fallen_", origin);
             default -> {
@@ -366,5 +380,13 @@ public class ModCommands {
             }
         }
         return best;
+    }
+
+    private static net.minecraft.core.BlockPos predictNearestGridCenter(net.minecraft.core.BlockPos origin, int grid, int offX, int offZ) {
+        int ocx = Math.floorDiv(origin.getX(), 16);
+        int ocz = Math.floorDiv(origin.getZ(), 16);
+        int bestCx = Math.floorDiv(ocx, grid) * grid + offX;
+        int bestCz = Math.floorDiv(ocz, grid) * grid + offZ;
+        return new net.minecraft.core.BlockPos(bestCx * 16 + 8, 80, bestCz * 16 + 8);
     }
 }

@@ -148,11 +148,7 @@ public class CreativeStatsScreen extends Screen {
         int right = cx + 148;
         int bottom = cy + 114;
 
-        g.fill(left, top, right, bottom, 0xE812141E);
-        g.fill(left, top, right, top + 2, 0xFFFACC15);
-        g.fill(left, bottom - 1, right, bottom, 0xFF475569);
-        g.fill(left, top, left + 1, bottom, 0xFF475569);
-        g.fill(right - 1, top, right, bottom, 0xFF475569);
+        GothicUiHelper.drawGothicWindow(g, left, top, right - left, bottom - top, 0xFFFACC15);
 
         g.centeredText(this.font, this.title, cx, top + 8, 0xFFFDE047);
         g.centeredText(this.font, Component.translatable("gui.wereworld.creative_stats.hint"), cx, top + 20, 0xFF94A3B8);

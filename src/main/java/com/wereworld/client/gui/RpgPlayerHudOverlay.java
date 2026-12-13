@@ -1,12 +1,15 @@
 package com.wereworld.client.gui;
 
 import com.wereworld.WereWorld;
+import com.wereworld.client.ClientLycanthropyData;
+import com.wereworld.client.ClientProgressionData;
 import com.wereworld.client.ClientRpgStatsData;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
@@ -36,6 +39,7 @@ public class RpgPlayerHudOverlay {
     private record FloatingDamage(double x, double y, double z, float amount, boolean isCrit, long createdAtMs) {}
     private record StatusAlert(String key, String label, int colorRgb, long expiresAtMs) {}
 
+    private static final Identifier RPG_HUD_TEX = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/rpg_hud.png");
     private static final List<FloatingDamage> DAMAGE_NUMBERS = new CopyOnWriteArrayList<>();
     private static final List<StatusAlert> STATUS_ALERTS = new CopyOnWriteArrayList<>();
     private static final long INDICATOR_LIFETIME_MS = 1000L;
@@ -107,11 +111,21 @@ public class RpgPlayerHudOverlay {
         renderStatusAlerts(g, font, screenW, screenH);
         renderNyxarEntranceIndicator(g, font, mc.player, screenW);
 
-        // 2. Barras RPG numéricas de Vida, Armadura y Hambre (Supervivencia / Aventura)
+        // 2. Barras RPG modernas de Vida, Armadura, Hambre y Módulos configurables
         if (com.wereworld.Config.VITAL_HUD_ENABLED.get() && mc.gameMode != null && mc.gameMode.canHurtPlayer()) {
-            renderRpgVitalBars(g, font, mc.player, screenW, screenH);
-            renderCombatIndicators(g, font, screenW, screenH);
-            renderEquipmentDurability(g, font, mc.player, screenW, screenH);
+            float scale = (float) Math.clamp(com.wereworld.Config.HUD_SCALE.get(), 0.65, 1.50);
+            int sW = Math.max(1, Math.round(screenW / scale));
+            int sH = Math.max(1, Math.round(screenH / scale));
+            g.pose().pushMatrix();
+            g.pose().scale(scale, scale);
+            renderRpgVitalBars(g, font, mc.player, sW, sH);
+            if (com.wereworld.Config.HUD_SHOW_COMBAT.get()) {
+                renderCombatIndicators(g, font, sW, sH);
+            }
+            if (com.wereworld.Config.HUD_SHOW_DURABILITY.get()) {
+                renderEquipmentDurability(g, font, mc.player, sW, sH);
+            }
+            g.pose().popMatrix();
         }
 
         if (shaking) {
@@ -140,13 +154,11 @@ public class RpgPlayerHudOverlay {
         int dy = ClientRpgStatsData.nyxarY - player.getBlockY();
         String vArrow = dy > 4 ? " ▲" : (dy < -4 ? " ▼" : "");
         String label = "⛩ Nyxar " + dist + "m " + arrow + vArrow;
-        int w = font.width(label) + 10;
+        int w = font.width(label) + 14;
         int x = (screenW - w) / 2;
         int y = 24;
-        g.fill(x, y, x + w, y + 12, 0xB8140E1C);
-        g.fill(x, y, x + w, y + 1, 0xFFA855F7);
-        g.fill(x, y + 11, x + w, y + 12, 0xFF6B21A8);
-        drawCenteredText(g, font, label, x, y + 2, w, 0xFFE9D5FF);
+        GothicUiHelper.drawGothicBadge(g, x, y, w, 13, 0xFFA855F7, 220);
+        drawCenteredText(g, font, label, x, y + 3, w, 0xFFE9D5FF);
     }
 
     private static void renderStatusAlerts(GuiGraphicsExtractor g, Font font, int screenW, int screenH) {
@@ -160,24 +172,42 @@ public class RpgPlayerHudOverlay {
             long rem = alert.expiresAtMs() - now;
             int alpha = rem < 400L ? Math.max(30, (int) (255 * (rem / 400.0))) : 230;
             int rgb = alert.colorRgb() & 0x00FFFFFF;
-            int bg = (Math.min(185, alpha) << 24) | 0x0D111A;
-            int border = (alpha << 24) | rgb;
             int textCol = (alpha << 24) | 0xF8FAFC;
-            int w = font.width(alert.label()) + 14;
-            int x = baseX - w;
+            int w = font.width(alert.label()) + 16;
+            int x = Math.max(4, baseX - w);
             int y = baseY + idx * 17;
-            g.fill(x, y, x + w, y + 14, bg);
-            g.fill(x, y, x + w, y + 1, border);
-            g.fill(x, y + 13, x + w, y + 14, border);
-            g.fill(x, y, x + 3, y + 14, border);
-            g.text(font, alert.label(), x + 6, y + 3, textCol, true);
+            GothicUiHelper.drawGothicBadge(g, x, y, w, 14, rgb, alpha);
+            g.text(font, alert.label(), x + 7, y + 3, textCol, true);
             idx++;
         }
     }
 
+    private static int[] resolveModuleOrigin(String anchorRaw, int offX, int offY, int modW, int modH, int screenW, int screenH, String defaultAnchor) {
+        String anchor = (anchorRaw == null || anchorRaw.isEmpty()) ? defaultAnchor : anchorRaw.toUpperCase(Locale.ROOT);
+        int baseX;
+        int baseY;
+        switch (anchor) {
+            case "TOP_LEFT" -> { baseX = 8; baseY = 8; }
+            case "TOP_RIGHT" -> { baseX = screenW - modW - 8; baseY = 8; }
+            case "BOTTOM_LEFT" -> { baseX = 8; baseY = screenH - modH - 8; }
+            case "BOTTOM_RIGHT" -> { baseX = screenW - modW - 8; baseY = screenH - modH - 8; }
+            case "BOTTOM_CENTER" -> { baseX = (screenW - modW) / 2; baseY = screenH - modH - 42; }
+            default -> { baseX = 0; baseY = 0; }
+        }
+        int x = Math.clamp(baseX + offX, 4, Math.max(4, screenW - modW - 4));
+        int y = Math.clamp(baseY + offY, 4, Math.max(4, screenH - modH - 4));
+        return new int[]{x, y};
+    }
+
     private static void renderCombatIndicators(GuiGraphicsExtractor g, Font font, int screenW, int screenH) {
-        int x = screenW / 2 - 58;
-        int y = screenH - 68;
+        int[] origin = resolveModuleOrigin(
+                com.wereworld.Config.COMBAT_HUD_ANCHOR.get(),
+                com.wereworld.Config.COMBAT_HUD_OFFSET_X.get(),
+                com.wereworld.Config.COMBAT_HUD_OFFSET_Y.get(),
+                124, 52, screenW, screenH, "BOTTOM_CENTER");
+        int centerX = origin[0] + 62;
+        int x = centerX - 58;
+        int y = origin[1] + 24;
 
         // Barra de acumulación de Contraataque (Venganza 0..500)
         if (ClientRpgStatsData.vengeancePts > 0.05) {
@@ -195,40 +225,40 @@ public class RpgPlayerHudOverlay {
             y -= 13;
         }
 
-        // Chips de estado activos (Abrumar / Bloqueo Perforación / Arrebatar)
+        // Chips de estado activos (Abrumar / Bloqueo Perforación / Arrebatar / Buff Comida)
         if (ClientRpgStatsData.overwhelmPrep) {
-            String t = "✦ Abrumar: 100% Perf.";
-            int w = font.width(t) + 10;
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC1C1917);
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFFFACC15);
-            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFFDE047);
-            y -= 12;
+            String t = "✦ Abrumar · 100% Perf.";
+            int w = font.width(t) + 14;
+            int cx = Math.clamp(centerX - w / 2, 4, Math.max(4, screenW - w - 4));
+            GothicUiHelper.drawGothicBadge(g, cx, y, w, 13, 0xFFFACC15, 235);
+            drawCenteredText(g, font, t, cx + 2, y + 3, w - 2, 0xFFFDE047);
+            y -= 15;
         } else if (ClientRpgStatsData.pierceLockSecs > 0) {
-            String t = "✖ Perf. 0 (" + ClientRpgStatsData.pierceLockSecs + "s)";
-            int w = font.width(t) + 10;
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC111827);
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFF9CA3AF);
-            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFD1D5DB);
-            y -= 12;
+            String t = "✖ Perf. 0 · " + ClientRpgStatsData.pierceLockSecs + "s";
+            int w = font.width(t) + 14;
+            int cx = Math.clamp(centerX - w / 2, 4, Math.max(4, screenW - w - 4));
+            GothicUiHelper.drawGothicBadge(g, cx, y, w, 13, 0xFF94A3B8, 225);
+            drawCenteredText(g, font, t, cx + 2, y + 3, w - 2, 0xFFE2E8F0);
+            y -= 15;
         }
         if (ClientRpgStatsData.snatchSecs > 0) {
-            String t = "✦ Robo Stats (" + ClientRpgStatsData.snatchSecs + "s)";
-            int w = font.width(t) + 10;
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC1E1B2E);
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFFA855F7);
-            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFE9D5FF);
-            y -= 12;
+            String t = "✦ Robo Stats · " + ClientRpgStatsData.snatchSecs + "s";
+            int w = font.width(t) + 14;
+            int cx = Math.clamp(centerX - w / 2, 4, Math.max(4, screenW - w - 4));
+            GothicUiHelper.drawGothicBadge(g, cx, y, w, 13, 0xFFA855F7, 235);
+            drawCenteredText(g, font, t, cx + 2, y + 3, w - 2, 0xFFE9D5FF);
+            y -= 15;
         }
         if (ClientRpgStatsData.foodBuffSecs > 0 && !ClientRpgStatsData.foodBuffLabel.isEmpty()) {
             int mins = ClientRpgStatsData.foodBuffSecs / 60;
             int secs = ClientRpgStatsData.foodBuffSecs % 60;
             String dur = mins > 0 ? String.format(Locale.ROOT, "%d:%02d", mins, secs) : (secs + "s");
-            String t = ClientRpgStatsData.foodBuffLabel + " [" + dur + "]";
-            int w = font.width(t) + 10;
+            String t = ClientRpgStatsData.foodBuffLabel + " · " + dur;
+            int w = font.width(t) + 14;
+            int cx = Math.clamp(centerX - w / 2, 4, Math.max(4, screenW - w - 4));
             int rgb = ClientRpgStatsData.foodBuffColor & 0x00FFFFFF;
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 11, 0xCC0D131A);
-            g.fill(screenW / 2 - w / 2, y, screenW / 2 + w / 2, y + 1, 0xFF000000 | rgb);
-            drawCenteredText(g, font, t, screenW / 2 - w / 2, y + 2, w, 0xFFF8FAFC);
+            GothicUiHelper.drawGothicBadge(g, cx, y, w, 13, rgb, 235);
+            drawCenteredText(g, font, t, cx + 2, y + 3, w - 2, 0xFFF8FAFC);
         }
     }
 
@@ -254,8 +284,14 @@ public class RpgPlayerHudOverlay {
 
         int rowH = 18;
         int panelW = 74;
-        int x = 6;
-        int startY = screenH - 8 - DURABILITY_SCRATCH.size() * rowH;
+        int totalH = DURABILITY_SCRATCH.size() * rowH;
+        int[] origin = resolveModuleOrigin(
+                com.wereworld.Config.DURABILITY_HUD_ANCHOR.get(),
+                com.wereworld.Config.DURABILITY_HUD_OFFSET_X.get(),
+                com.wereworld.Config.DURABILITY_HUD_OFFSET_Y.get(),
+                panelW, totalH, screenW, screenH, "BOTTOM_LEFT");
+        int x = origin[0];
+        int startY = origin[1];
 
         for (int i = 0; i < DURABILITY_SCRATCH.size(); i++) {
             var st = DURABILITY_SCRATCH.get(i);
@@ -283,105 +319,203 @@ public class RpgPlayerHudOverlay {
         }
     }
 
-    private static void renderRpgVitalBars(GuiGraphicsExtractor g, Font font, Player player, int screenW, int screenH) {
+    public static int[] getVitalFrameBounds(int screenW, int screenH) {
         String anchor = com.wereworld.Config.VITAL_HUD_ANCHOR.get().toUpperCase(Locale.ROOT);
         int offX = com.wereworld.Config.VITAL_HUD_OFFSET_X.get();
         int offY = com.wereworld.Config.VITAL_HUD_OFFSET_Y.get();
-
-        int centerX = screenW / 2;
-        int barW = 80;
-        int leftX;
-        int rightX;
-        int row1Y;
-        int row2Y;
-
+        int w = 218;
+        int h = 64;
         if ("BOTTOM_CENTER".equals(anchor)) {
-            // Deja 22px libres en el centro para el nivel de XP y 6px sobre la barra de XP (screenH - 29)
-            leftX = centerX - 91 + offX;
-            rightX = centerX + 11 + offX;
-            row1Y = screenH - 41 + offY;
-            row2Y = row1Y - 12;
-        } else {
-            // En modos de esquina o CUSTOM, apila las 3 barras limpiamente en una columna compacta (110px de ancho)
-            barW = 112;
-            int baseX;
-            int baseY;
-            switch (anchor) {
-                case "TOP_LEFT" -> { baseX = 8; baseY = 8; }
-                case "TOP_RIGHT" -> { baseX = screenW - barW - 8; baseY = 8; }
-                case "BOTTOM_LEFT" -> { baseX = 8; baseY = screenH - 42; }
-                case "BOTTOM_RIGHT" -> { baseX = screenW - barW - 8; baseY = screenH - 42; }
-                default -> { baseX = 0; baseY = 0; } // CUSTOM: coordenadas absolutas via offX, offY
-            }
-            leftX = Math.clamp(baseX + offX, 4, Math.max(4, screenW - barW - 4));
-            rightX = leftX;
-            row2Y = Math.clamp(baseY + offY, 4, Math.max(4, screenH - 36));
-            row1Y = row2Y + 12;
+            int x = Math.clamp((screenW - w) / 2 + offX, 4, Math.max(4, screenW - w - 4));
+            int y = Math.clamp(screenH - 42 - h + offY, 4, Math.max(4, screenH - h - 4));
+            return new int[]{x, y, w, h};
+        }
+        int[] origin = resolveModuleOrigin(anchor, offX, offY, w, h, screenW, screenH, "TOP_LEFT");
+        return new int[]{origin[0], origin[1], w, h};
+    }
+
+    public static int[] getCombatFrameBounds(int screenW, int screenH) {
+        int w = 124;
+        int h = 52;
+        int[] origin = resolveModuleOrigin(
+                com.wereworld.Config.COMBAT_HUD_ANCHOR.get(),
+                com.wereworld.Config.COMBAT_HUD_OFFSET_X.get(),
+                com.wereworld.Config.COMBAT_HUD_OFFSET_Y.get(),
+                w, h, screenW, screenH, "BOTTOM_CENTER");
+        return new int[]{origin[0], origin[1], w, h};
+    }
+
+    public static int[] getDurabilityFrameBounds(int screenW, int screenH) {
+        int w = 74;
+        int h = 72;
+        int[] origin = resolveModuleOrigin(
+                com.wereworld.Config.DURABILITY_HUD_ANCHOR.get(),
+                com.wereworld.Config.DURABILITY_HUD_OFFSET_X.get(),
+                com.wereworld.Config.DURABILITY_HUD_OFFSET_Y.get(),
+                w, h, screenW, screenH, "BOTTOM_LEFT");
+        return new int[]{origin[0], origin[1], w, h};
+    }
+
+    private static void renderRpgVitalBars(GuiGraphicsExtractor g, Font font, Player player, int screenW, int screenH) {
+        int[] bounds = getVitalFrameBounds(screenW, screenH);
+        int x = bounds[0];
+        int y = bounds[1];
+
+        var pipeline = RenderPipelines.GUI_TEXTURED;
+
+        // 1. Fondos translúcidos y rellenos brillantes configurables detrás del marco metálico
+        float hp = player.getHealth();
+        float maxHp = Math.max(1.0F, player.getMaxHealth());
+        float abs = player.getAbsorptionAmount();
+        float hpRatio = Math.clamp(hp / maxHp, 0.0F, 1.0F);
+        int hpRgb = com.wereworld.Config.HUD_COLOR_HP.get() & 0x00FFFFFF;
+        if (player.hasEffect(MobEffects.WITHER)) hpRgb = 0x7E22CE;
+        else if (player.hasEffect(MobEffects.POISON)) hpRgb = 0x65A30D;
+        else if (player.isFreezing()) hpRgb = 0x0284C7;
+        drawGlossySegmentedFill(g, x + 55, y + 12, 155, 11, hpRatio, 0xBB0A0E16, 0xFF000000 | hpRgb, 5);
+        if (abs > 0.0F) {
+            int absW = Math.min(155, Math.max(2, Math.round((abs / maxHp) * 155)));
+            g.fill(x + 55, y + 21, x + 55 + absW, y + 23, 0xFFFACC15);
         }
 
-        // --- A. VIDA NUMÉRICA ---
+        double armor = Math.max(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), ClientRpgStatsData.finalDefense);
+        double res = ClientRpgStatsData.finalResistance;
+        double maxArmorScale = Math.max(30.0, Math.ceil(armor / 30.0) * 30.0);
+        float armorRatio = Math.clamp((float) (armor / maxArmorScale), 0.0F, 1.0F);
+        int defRgb = com.wereworld.Config.HUD_COLOR_DEFENSE.get() & 0x00FFFFFF;
+        drawGlossySegmentedFill(g, x + 55, y + 28, 136, 9, armorRatio, 0xBB0A0E16, 0xFF000000 | defRgb, 4);
+
+        double food = com.wereworld.nutrition.NutritionManager.clientHunger;
+        double sat = com.wereworld.nutrition.NutritionManager.clientSaturation;
+        float foodRatio = Math.clamp((float) (food / 50.0), 0.0F, 1.0F);
+        int foodRgb = player.hasEffect(MobEffects.HUNGER) ? 0x65A30D : (com.wereworld.Config.HUD_COLOR_HUNGER.get() & 0x00FFFFFF);
+        drawGlossySegmentedFill(g, x + 55, y + 41, 120, 9, foodRatio, 0xBB0A0E16, 0xFF000000 | foodRgb, 4);
+        if (sat > 0.0) {
+            int satW = Math.round(120 * Math.clamp((float) (sat / 50.0), 0.0F, 1.0F));
+            g.fill(x + 55, y + 41, x + 55 + satW, y + 42, 0xFFFEF08A);
+        }
+
+        // 2. Marco principal gótico de media luna plateada con garras
+        g.blit(pipeline, RPG_HUD_TEX, x, y, 0.0F, 0.0F, 218, 64, 256, 256);
+
+        // 3. Emblema de forma dentro de la media luna
+        boolean transformed = ClientLycanthropyData.isLycanthrope && ClientLycanthropyData.isTransformed;
+        boolean alpha = transformed && ClientLycanthropyData.isAlpha;
+        float iconU = alpha ? 208.0F : (transformed ? 192.0F : 176.0F);
+        g.blit(pipeline, RPG_HUD_TEX, x + 22, y + 24, iconU, 72.0F, 16, 16, 256, 256);
+
+        // 4. Nivel de Progresión dentro de la insignia circular (48, 46)
+        if (com.wereworld.Config.HUD_SHOW_PROGRESSION.get()) {
+            String lvlStr = String.valueOf(ClientProgressionData.progLevel);
+            int lw = font.width(lvlStr);
+            g.text(font, lvlStr, x + 48 - lw / 2, y + 42, 0xFFFACC15, true);
+        }
+
+        // 5. Lecturas numéricas limpias sobre las barras
+        String hpText = abs > 0.05F
+                ? String.format(Locale.ROOT, "%.0f+%.0f / %.0f", hp, abs, maxHp)
+                : String.format(Locale.ROOT, "%.0f / %.0f", hp, maxHp);
+        drawCenteredText(g, font, hpText, x + 62, y + 14, 146, 0xFFFFFFFF);
+
+        String armorText = res > 0.5
+                ? String.format(Locale.ROOT, "%.0f | %.0f%%", armor, res)
+                : String.format(Locale.ROOT, "%.0f", armor);
+        drawCenteredText(g, font, armorText, x + 62, y + 29, 126, 0xFFE0F2FE);
+
+        String foodText = String.format(Locale.ROOT, "%.0f/50 ⚡%.0f", food, sat);
+        drawCenteredText(g, font, foodText, x + 62, y + 42, 110, 0xFFFFFBEB);
+
+        // 6. Barra de oxígeno debajo cuando está bajo el agua
+        int air = Math.max(0, player.getAirSupply());
+        int maxAir = Math.max(1, player.getMaxAirSupply());
+        if (player.isUnderWater() || air < maxAir) {
+            float airRatio = Math.clamp(air / (float) maxAir, 0.0F, 1.0F);
+            int airW = Math.round(114 * airRatio);
+            g.fill(x + 59, y + 54, x + 175, y + 63, 0xCC06181C);
+            if (airW > 0) {
+                g.blit(pipeline, RPG_HUD_TEX, x + 60, y + 55, 0.0F, 104.0F, airW, 7, 256, 256);
+            }
+            drawCenteredText(g, font, Math.round(airRatio * 100.0F) + "% O₂", x + 60, y + 55, 114, 0xFFECFEFF);
+        }
+    }
+
+    private static void drawModernHpBar(GuiGraphicsExtractor g, Font font, Player player, int x, int y, int w, int h) {
         float hp = player.getHealth();
         float maxHp = Math.max(1.0F, player.getMaxHealth());
         float abs = player.getAbsorptionAmount();
         float hpRatio = Math.clamp(hp / maxHp, 0.0F, 1.0F);
 
-        int hpColor = 0xFFD32F2F;
-        if (player.hasEffect(MobEffects.WITHER)) {
-            hpColor = 0xFF4A148C;
-        } else if (player.hasEffect(MobEffects.POISON)) {
-            hpColor = 0xFF558B2F;
-        } else if (player.isFreezing()) {
-            hpColor = 0xFF29B6F6;
-        }
+        int hpColor = 0xFFDC2626;
+        if (player.hasEffect(MobEffects.WITHER)) hpColor = 0xFF581C87;
+        else if (player.hasEffect(MobEffects.POISON)) hpColor = 0xFF65A30D;
+        else if (player.isFreezing()) hpColor = 0xFF0284C7;
 
-        drawRpgBar(g, leftX, row1Y, barW, 11, hpRatio, 0xCC180B0D, hpColor, 0xFF5C1E22);
+        drawRpgBar(g, x, y, w, h, hpRatio, 0xCC16090C, hpColor, 0xFF451A1E);
         if (abs > 0.0F) {
-            int absW = Math.min(barW, Math.max(2, (int) ((abs / maxHp) * barW)));
-            g.fill(leftX, row1Y + 9, leftX + absW, row1Y + 11, 0xFFFFD54F);
+            int absW = Math.min(w, Math.max(2, (int) ((abs / maxHp) * w)));
+            g.fill(x, y + h - 2, x + absW, y + h, 0xFFFACC15);
         }
         String hpText = abs > 0.05F
                 ? String.format(Locale.ROOT, "❤ %.1f+%.0f / %.0f", hp, abs, maxHp)
                 : String.format(Locale.ROOT, "❤ %.1f / %.1f", hp, maxHp);
-        drawCenteredText(g, font, hpText, leftX, row1Y + 2, barW, 0xFFFFFFFF);
+        drawCenteredText(g, font, hpText, x, y + 2, w, 0xFFFFFFFF);
+    }
 
-        // --- B. ARMADURA Y RESISTENCIA (sin límite artificial de 30) ---
+    private static void drawModernArmorBar(GuiGraphicsExtractor g, Font font, Player player, int x, int y, int w, int h) {
         double armor = Math.max(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), ClientRpgStatsData.finalDefense);
         double res = ClientRpgStatsData.finalResistance;
         double maxArmorScale = Math.max(30.0, Math.ceil(armor / 30.0) * 30.0);
         float armorRatio = Math.clamp((float) (armor / maxArmorScale), 0.0F, 1.0F);
-        drawRpgBar(g, leftX, row2Y, barW, 9, armorRatio, 0xCC0D1622, 0xFF42A5F5, 0xFF2A4D6E);
+        drawRpgBar(g, x, y, w, h, armorRatio, 0xCC0A1624, 0xFF38BDF8, 0xFF1E3A5F);
         String armorText = res > 0.5
                 ? String.format(Locale.ROOT, "🛡 %.0f | %.0f%%", armor, res)
                 : String.format(Locale.ROOT, "🛡 %.0f", armor);
-        drawCenteredText(g, font, armorText, leftX, row2Y + 1, barW, 0xFFE3F2FD);
+        drawCenteredText(g, font, armorText, x, y + 1, w, 0xFFE0F2FE);
+    }
 
-        // --- C. HAMBRE Y SATURACIÓN (50 / 50) ---
-        int foodRowY = "BOTTOM_CENTER".equals(anchor) ? row1Y : row1Y + 13;
+    private static void drawModernFoodBar(GuiGraphicsExtractor g, Font font, Player player, int x, int y, int w, int h) {
         double food = com.wereworld.nutrition.NutritionManager.clientHunger;
         double sat = com.wereworld.nutrition.NutritionManager.clientSaturation;
         float foodRatio = Math.clamp((float) (food / 50.0), 0.0F, 1.0F);
-        int foodColor = player.hasEffect(MobEffects.HUNGER) ? 0xFF7CB342 : 0xFFEF6C00;
+        int foodColor = player.hasEffect(MobEffects.HUNGER) ? 0xFF65A30D : 0xFFEA580C;
 
-        drawRpgBar(g, rightX, foodRowY, barW, 11, foodRatio, 0xCC1B1208, foodColor, 0xFF6E3B08);
+        drawRpgBar(g, x, y, w, h, foodRatio, 0xCC1A1108, foodColor, 0xFF5C2D0C);
         if (sat > 0.0) {
             float satRatio = Math.clamp((float) (sat / 50.0), 0.0F, 1.0F);
-            int satW = (int) (barW * satRatio);
-            g.fill(rightX, foodRowY, rightX + satW, foodRowY + 2, 0xFFFFD700);
+            int satW = (int) (w * satRatio);
+            g.fill(x, y, x + satW, y + 2, 0xFFFACC15);
         }
         String foodText = String.format(Locale.ROOT, "%.0f/50 ⚡%.1f", food, sat);
-        drawCenteredText(g, font, foodText, rightX, foodRowY + 2, barW, 0xFFFFF8E1);
+        drawCenteredText(g, font, foodText, x, y + 1, w, 0xFFFFFBEB);
+    }
 
-        // --- D. OXÍGENO (reemplaza burbujas vanilla, ubicado encima de la barra de hambre) ---
+    private static void drawModernAirBarIfNeeded(GuiGraphicsExtractor g, Font font, Player player, int x, int y, int w, int h) {
         int air = Math.max(0, player.getAirSupply());
         int maxAir = Math.max(1, player.getMaxAirSupply());
         if (player.isUnderWater() || air < maxAir) {
-            int airRowY = "BOTTOM_CENTER".equals(anchor) ? row2Y : foodRowY + 13;
             float airRatio = Math.clamp(air / (float) maxAir, 0.0F, 1.0F);
             int airPct = Math.round(airRatio * 100.0F);
-            int airColor = airPct <= 25 ? 0xFFFF5252 : 0xFF00BCD4;
-            drawRpgBar(g, rightX, airRowY, barW, 9, airRatio, 0xCC06181C, airColor, 0xFF006064);
+            int airColor = airPct <= 25 ? 0xFFEF4444 : 0xFF06B6D4;
+            drawRpgBar(g, x, y, w, h, airRatio, 0xCC06181C, airColor, 0xFF155E75);
             String airText = String.format(Locale.ROOT, "O₂ %d%%", airPct);
-            drawCenteredText(g, font, airText, rightX, airRowY + 1, barW, 0xFFE0F7FA);
+            drawCenteredText(g, font, airText, x, y + 1, w, 0xFFECFEFF);
+        }
+    }
+
+    private static void drawGlossySegmentedFill(GuiGraphicsExtractor g, int x, int y, int w, int h, float ratio, int bgCol, int fillCol, int segments) {
+        g.fill(x, y, x + w, y + h, bgCol);
+        int fillW = Math.round(w * ratio);
+        if (fillW > 0) {
+            g.fill(x, y, x + fillW, y + h, fillCol);
+            // Brillo superior y sombra inferior para efecto biselado vibrante
+            g.fill(x, y, x + fillW, y + 2, 0x55FFFFFF);
+            g.fill(x, y + h - 2, x + fillW, y + h, 0x44000000);
+            for (int s = 1; s < segments; s++) {
+                int sx = x + (w * s) / segments;
+                if (sx < x + fillW) {
+                    g.fill(sx, y, sx + 1, y + h, 0x66090D16);
+                }
+            }
         }
     }
 

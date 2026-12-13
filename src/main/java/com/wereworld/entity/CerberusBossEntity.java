@@ -1,5 +1,12 @@
 package com.wereworld.entity;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +49,14 @@ import java.util.List;
  * Posee 3 cabezas y 4 fases de combate (Incineración, Ascua Infernal, Frenesí de Almas).
  * Dropea el Corazón de Cerbero al morir.
  */
-public class CerberusBossEntity extends Monster {
+public class CerberusBossEntity extends Monster implements GeoEntity {
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.cerberus.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.cerberus.walk");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.cerberus.attack");
+    private static final RawAnimation ANIM_ROAR = RawAnimation.begin().thenPlay("animation.cerberus.roar");
+    private static final RawAnimation ANIM_FIREBALL = RawAnimation.begin().thenPlay("animation.cerberus.fireball");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             this.getUUID(),
@@ -166,6 +180,7 @@ public class CerberusBossEntity extends Monster {
     }
 
     private void triggerTripleHeadFlameRoar(ServerLevel sl, LivingEntity target) {
+        this.triggerAnim("action", "roar");
         Vec3 origin = new Vec3(this.getX(), this.getY() + 2.4, this.getZ());
         Vec3 baseDir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(origin).normalize();
         sl.playSound(null, this.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.6F, 0.78F);
@@ -215,6 +230,7 @@ public class CerberusBossEntity extends Monster {
     }
 
     private void shootTripleHeadFireballs(ServerLevel sl, LivingEntity target) {
+        this.triggerAnim("action", "fireball");
         Vec3 origin = new Vec3(this.getX(), this.getY() + 2.2, this.getZ());
         Vec3 dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(origin).normalize();
         for (int head = -1; head <= 1; head++) {
@@ -251,6 +267,31 @@ public class CerberusBossEntity extends Monster {
                 }
             }
         }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("movement", 4, state -> {
+            if (state.isMoving()) {
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>("attack", 2, state -> {
+            if (this.getSwingAnimation(0.0F) > 0.0F) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            state.controller().reset();
+            return PlayState.STOP;
+        }));
+        controllers.add(new AnimationController<>("action", 2, state -> PlayState.STOP)
+                .triggerableAnim("roar", ANIM_ROAR)
+                .triggerableAnim("fireball", ANIM_FIREBALL));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 
     @Override

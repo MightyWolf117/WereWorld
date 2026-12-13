@@ -73,11 +73,25 @@ public class Config {
     public static final ModConfigSpec.IntValue HUD_STATS_X;
     public static final ModConfigSpec.IntValue HUD_STATS_Y;
     public static final ModConfigSpec.ConfigValue<String> HUNTER_BANNER_MODE;
+    public static final ModConfigSpec.IntValue HUNTER_BANNER_X;
     public static final ModConfigSpec.IntValue HUNTER_BANNER_Y;
     public static final ModConfigSpec.BooleanValue VITAL_HUD_ENABLED;
     public static final ModConfigSpec.ConfigValue<String> VITAL_HUD_ANCHOR;
     public static final ModConfigSpec.IntValue VITAL_HUD_OFFSET_X;
     public static final ModConfigSpec.IntValue VITAL_HUD_OFFSET_Y;
+    public static final ModConfigSpec.DoubleValue HUD_SCALE;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_PROGRESSION;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_COMBAT;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_DURABILITY;
+    public static final ModConfigSpec.ConfigValue<String> COMBAT_HUD_ANCHOR;
+    public static final ModConfigSpec.IntValue COMBAT_HUD_OFFSET_X;
+    public static final ModConfigSpec.IntValue COMBAT_HUD_OFFSET_Y;
+    public static final ModConfigSpec.ConfigValue<String> DURABILITY_HUD_ANCHOR;
+    public static final ModConfigSpec.IntValue DURABILITY_HUD_OFFSET_X;
+    public static final ModConfigSpec.IntValue DURABILITY_HUD_OFFSET_Y;
+    public static final ModConfigSpec.IntValue HUD_COLOR_HP;
+    public static final ModConfigSpec.IntValue HUD_COLOR_DEFENSE;
+    public static final ModConfigSpec.IntValue HUD_COLOR_HUNGER;
 
     static {
         BUILDER.push("spawning");
@@ -181,8 +195,11 @@ public class Config {
                 .comment("Y position for the Lycanthrope stats HUD box")
                 .defineInRange("hudStatsY", 6, 0, 2000);
         HUNTER_BANNER_MODE = BUILDER
-                .comment("Display mode for the Olfato Feral banner: AUTO (prevents overlap), TOP_CENTER, BELOW_STATS, TOP_RIGHT, or OFF")
+                .comment("Display mode for the Olfato Feral banner: AUTO (prevents overlap), TOP_CENTER, BELOW_STATS, TOP_RIGHT, CUSTOM, or OFF")
                 .define("hunterBannerMode", "AUTO");
+        HUNTER_BANNER_X = BUILDER
+                .comment("X position for the Olfato Feral banner when hunterBannerMode=CUSTOM")
+                .defineInRange("hunterBannerX", 0, 0, 2000);
         HUNTER_BANNER_Y = BUILDER
                 .comment("Y position for the Olfato Feral banner when not docked below stats")
                 .defineInRange("hunterBannerY", 4, 0, 2000);
@@ -190,14 +207,53 @@ public class Config {
                 .comment("Enable custom numeric RPG Health, Armor, and Food bars replacing vanilla icons")
                 .define("vitalHudEnabled", true);
         VITAL_HUD_ANCHOR = BUILDER
-                .comment("Anchor preset for RPG Vital Bars: BOTTOM_CENTER, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, or CUSTOM")
-                .define("vitalHudAnchor", "BOTTOM_CENTER");
+                .comment("Anchor preset for RPG Vital Bars: TOP_LEFT, BOTTOM_CENTER, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, or CUSTOM")
+                .define("vitalHudAnchor", "TOP_LEFT");
         VITAL_HUD_OFFSET_X = BUILDER
                 .comment("Horizontal offset in pixels (or exact X when vitalHudAnchor=CUSTOM) for the RPG Vital Bars")
                 .defineInRange("vitalHudOffsetX", 0, -2000, 2000);
         VITAL_HUD_OFFSET_Y = BUILDER
                 .comment("Vertical offset in pixels (or exact Y when vitalHudAnchor=CUSTOM) for the RPG Vital Bars")
                 .defineInRange("vitalHudOffsetY", 0, -2000, 2000);
+        HUD_SCALE = BUILDER
+                .comment("Global scale for the modern RPG HUD modules (0.65 to 1.50)")
+                .defineInRange("hudScale", 1.0, 0.65, 1.50);
+        HUD_SHOW_PROGRESSION = BUILDER
+                .comment("Show Progression Level, XP micro-bar and Agility badge in the RPG Vital Frame")
+                .define("hudShowProgression", true);
+        HUD_SHOW_COMBAT = BUILDER
+                .comment("Show Combat Indicators (Vengeance, Overwhelm, Snatch, Food Buffs) on the HUD")
+                .define("hudShowCombat", true);
+        HUD_SHOW_DURABILITY = BUILDER
+                .comment("Show Equipment Durability strip on the HUD")
+                .define("hudShowDurability", true);
+        COMBAT_HUD_ANCHOR = BUILDER
+                .comment("Anchor preset for Combat Indicators: BOTTOM_CENTER, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, or CUSTOM")
+                .define("combatHudAnchor", "BOTTOM_CENTER");
+        COMBAT_HUD_OFFSET_X = BUILDER
+                .comment("Horizontal offset for Combat Indicators")
+                .defineInRange("combatHudOffsetX", 0, -2000, 2000);
+        COMBAT_HUD_OFFSET_Y = BUILDER
+                .comment("Vertical offset for Combat Indicators")
+                .defineInRange("combatHudOffsetY", 0, -2000, 2000);
+        DURABILITY_HUD_ANCHOR = BUILDER
+                .comment("Anchor preset for Durability Strip: BOTTOM_LEFT, TOP_LEFT, TOP_RIGHT, BOTTOM_RIGHT, BOTTOM_CENTER, or CUSTOM")
+                .define("durabilityHudAnchor", "BOTTOM_LEFT");
+        DURABILITY_HUD_OFFSET_X = BUILDER
+                .comment("Horizontal offset for Durability Strip")
+                .defineInRange("durabilityHudOffsetX", 0, -2000, 2000);
+        DURABILITY_HUD_OFFSET_Y = BUILDER
+                .comment("Vertical offset for Durability Strip")
+                .defineInRange("durabilityHudOffsetY", 0, -2000, 2000);
+        HUD_COLOR_HP = BUILDER
+                .comment("RGB color (decimal) for the RPG Health Bar")
+                .defineInRange("hudColorHp", 0xEF4444, 0, 0xFFFFFF);
+        HUD_COLOR_DEFENSE = BUILDER
+                .comment("RGB color (decimal) for the RPG Defense/Armor Bar")
+                .defineInRange("hudColorDefense", 0x38BDF8, 0, 0xFFFFFF);
+        HUD_COLOR_HUNGER = BUILDER
+                .comment("RGB color (decimal) for the RPG Hunger Bar")
+                .defineInRange("hudColorHunger", 0xF59E0B, 0, 0xFFFFFF);
         BUILDER.pop();
 
         BUILDER.push("performance");

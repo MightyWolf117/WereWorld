@@ -29,6 +29,14 @@ public class ModEntities {
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "druid_werewolf"));
     public static final ResourceKey<EntityType<?>> CERBERUS_BOSS_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "cerberus_boss"));
+    public static final ResourceKey<EntityType<?>> HUNTER_ARCHER_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "hunter_archer"));
+    public static final ResourceKey<EntityType<?>> HUNTER_LEADER_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "hunter_leader"));
+    public static final ResourceKey<EntityType<?>> TRUE_WEREWOLF_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "true_werewolf"));
+    public static final ResourceKey<EntityType<?>> OKCHAN_KEY =
+            ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "okchan"));
     public static final ResourceKey<EntityType<?>> THROWN_GREATSWORD_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WereWorld.MODID, "thrown_greatsword"));
     public static final ResourceKey<EntityType<?>> THROWN_CURSED_AXE_KEY =
@@ -79,6 +87,34 @@ public class ModEntities {
                             .fireImmune()
                             .clientTrackingRange(16)
                             .build(CERBERUS_BOSS_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.HunterArcherEntity>> HUNTER_ARCHER =
+            ENTITIES.register("hunter_archer", () ->
+                    EntityType.Builder.of(com.wereworld.entity.HunterArcherEntity::new, MobCategory.CREATURE)
+                            .sized(0.6F, 1.95F)
+                            .clientTrackingRange(10)
+                            .build(HUNTER_ARCHER_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.HunterLeaderEntity>> HUNTER_LEADER =
+            ENTITIES.register("hunter_leader", () ->
+                    EntityType.Builder.of(com.wereworld.entity.HunterLeaderEntity::new, MobCategory.CREATURE)
+                            .sized(0.6F, 1.95F)
+                            .clientTrackingRange(10)
+                            .build(HUNTER_LEADER_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.TrueWerewolfEntity>> TRUE_WEREWOLF =
+            ENTITIES.register("true_werewolf", () ->
+                    EntityType.Builder.of(com.wereworld.entity.TrueWerewolfEntity::new, MobCategory.CREATURE)
+                            .sized(1.4F, 3.5F)
+                            .clientTrackingRange(10)
+                            .build(TRUE_WEREWOLF_KEY));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.OkchanEntity>> OKCHAN =
+            ENTITIES.register("okchan", () ->
+                    EntityType.Builder.of(com.wereworld.entity.OkchanEntity::new, MobCategory.CREATURE)
+                            .sized(1.85F, 4.4F)
+                            .clientTrackingRange(12)
+                            .build(OKCHAN_KEY));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.wereworld.entity.ThrownGreatswordEntity>> THROWN_GREATSWORD =
             ENTITIES.register("thrown_greatsword", () ->

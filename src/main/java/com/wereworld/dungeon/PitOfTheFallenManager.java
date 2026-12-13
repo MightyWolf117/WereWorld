@@ -175,6 +175,7 @@ public class PitOfTheFallenManager {
             LycanthropyManager.applyAttributes(player);
         }
         player.sendSystemMessage(Component.translatable("message.wereworld.pit_started", durationMinutes, pit.activePassive));
+        PitQuestManager.startRunQuest(player, sl);
         return true;
     }
 

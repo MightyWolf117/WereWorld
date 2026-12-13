@@ -28,8 +28,9 @@ public class ExtractionTableScreen extends AbstractContainerScreen<ExtractionTab
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Fondo temático "Magia de la Noche"
+        // 1. Fondo temático "Magia de la Noche" + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFFA855F7);
 
         // 2. Indicador de combustible de azufre (Barra luminosa mística)
         int fuel = this.menu.getFuel();

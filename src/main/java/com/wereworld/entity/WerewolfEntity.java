@@ -1,5 +1,12 @@
 package com.wereworld.entity;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 import com.wereworld.WereWorld;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
@@ -52,7 +59,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
-public class WerewolfEntity extends Monster {
+public class WerewolfEntity extends Monster implements GeoEntity {
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.werewolf.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.werewolf.walk");
+    private static final RawAnimation ANIM_SPRINT = RawAnimation.begin().thenLoop("animation.werewolf.sprint");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.werewolf.attack");
+    private static final RawAnimation ANIM_DANCE = RawAnimation.begin().thenLoop("animation.werewolf.dance");
+    private static final RawAnimation ANIM_EAT = RawAnimation.begin().thenLoop("animation.werewolf.eat");
+    private static final RawAnimation ANIM_EAT_ONE_HAND = RawAnimation.begin().thenLoop("animation.werewolf.eat_one_hand");
+    private static final RawAnimation ANIM_SLEEP = RawAnimation.begin().thenLoop("animation.werewolf.sleep");
+    private static final RawAnimation ANIM_SWIM = RawAnimation.begin().thenLoop("animation.werewolf.swim");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private static final Identifier NIGHT_SPEED_MODIFIER_ID = Identifier.fromNamespaceAndPath("wereworld",
             "night_speed_boost");
     private static final Identifier NIGHT_ARMOR_MODIFIER_ID = Identifier.fromNamespaceAndPath("wereworld",
@@ -625,21 +643,60 @@ public class WerewolfEntity extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.RAVAGER_ROAR;
+        return this.isAggressive()
+                ? com.wereworld.registry.ModSounds.WEREWOLF_VIOLENT_HOWL.get()
+                : com.wereworld.registry.ModSounds.WEREWOLF_VIOLENT_GROWL.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.RAVAGER_HURT;
+        return com.wereworld.registry.ModSounds.WEREWOLF_VIOLENT_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return com.wereworld.registry.ModSounds.WEREWOLF_VIOLENT_DEATH.get();
     }
 
     @Override
     public float getVoicePitch() {
         return 0.6F; // Pitch grave para sonar monstruoso y corpulento
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("movement", 4, state -> {
+            if (this.isSleeping()) {
+                return state.setAndContinue(ANIM_SLEEP);
+            }
+            if (this.isDancing()) {
+                return state.setAndContinue(ANIM_DANCE);
+            }
+            if (this.isEatingFood()) {
+                return state.setAndContinue((this.getId() & 1) == 0 ? ANIM_EAT : ANIM_EAT_ONE_HAND);
+            }
+            if (this.isInWater() && !this.onGround()) {
+                return state.setAndContinue(ANIM_SWIM);
+            }
+            if (state.isMoving()) {
+                if (this.isAggressive() || this.isSprinting()) {
+                    return state.setAndContinue(ANIM_SPRINT);
+                }
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>("attack", 2, state -> {
+            if (this.getSwingAnimation(0.0F) > 0.0F) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            state.controller().reset();
+            return PlayState.STOP;
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 }

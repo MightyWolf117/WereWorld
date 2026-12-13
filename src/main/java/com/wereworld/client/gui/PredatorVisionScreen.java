@@ -129,11 +129,7 @@ public class PredatorVisionScreen extends Screen {
         int px = cx - panelW / 2;
         int py = cy - 76;
 
-        g.fill(px, py, px + panelW, py + panelH, 0xE810131A);
-        g.fill(px - 1, py - 1, px + panelW + 1, py, 0xFFCC2222);
-        g.fill(px - 1, py + panelH, px + panelW + 1, py + panelH + 1, 0xFFCC2222);
-        g.fill(px - 1, py, px, py + panelH, 0xFFCC2222);
-        g.fill(px + panelW, py, px + panelW + 1, py + panelH, 0xFFCC2222);
+        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFE11D48);
 
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 10, 0xFFFFD54F);

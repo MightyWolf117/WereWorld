@@ -28,8 +28,9 @@ public class FoodProcessingScreen extends AbstractContainerScreen<FoodProcessing
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Fondo de la estación de cocina industrial
+        // 1. Fondo de la estación de cocina industrial + marco Gótico Plateado
         extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFF38BDF8);
 
         // 2. Indicador de progreso de procesado / corte (Flecha / cuchillo activo)
         int progressWidth = this.menu.getProcessPercent();
