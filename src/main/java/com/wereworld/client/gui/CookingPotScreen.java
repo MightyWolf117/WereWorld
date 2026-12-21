@@ -1,17 +1,20 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
+import com.wereworld.WereWorld;
 import com.wereworld.block.entity.CookingPotBlockEntity;
 import com.wereworld.menu.CookingPotMenu;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
+public class CookingPotScreen extends UnlimitedContainerScreen<CookingPotMenu> {
 
     public CookingPotScreen(CookingPotMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 220, 176);
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "cooking_pot"), menu, playerInventory, title, 220, 176);
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 30;
@@ -19,23 +22,23 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
     }
 
     @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFF59E0B));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "cooking_pot_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFFF59E0B, 7.0F));
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Fondo de panel estilo cocina rústica cálida
-        drawPanel(g, x, y, this.imageWidth, this.imageHeight);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
         // Panel superior de estación (madera/cobre cálido)
         g.fill(x + 7, y + 17, x + 213, y + 79, 0xFF4A382C);
         drawBorder(g, x + 7, y + 17, 206, 62, 0xFF2B1F18, 0xFF8C6E58);
-
-        // Ranuras de los 5 slots de la Olla
-        drawSlotBox(g, x + 23, y + 43);  // Agua
-        drawSlotBox(g, x + 61, y + 43);  // Arroz
-        drawSlotBox(g, x + 99, y + 43);  // Extra
-        drawSlotBox(g, x + 141, y + 43); // Cuenco
-        drawSlotBox(g, x + 179, y + 43); // Salida
 
         // Etiquetas cortas sobre cada slot
         g.text(this.font, Component.translatable("gui.wereworld.slot.water"), x + 20, y + 33, 0xFF7FD4FF, false);
@@ -58,14 +61,12 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
         int barX = x + 14;
         int barY = y + 66;
         int barW = 192;
-        g.fill(barX, barY, barX + barW, barY + 8, 0xFF1A1614);
         int progress = this.menu.getCookingProgress();
-        int fillW = (progress * barW) / CookingPotBlockEntity.COOK_TIME;
-        if (this.menu.getPortionsReady() > 0) {
-            g.fill(barX, barY, barX + barW, barY + 8, 0xFF4CAF50);
-        } else if (fillW > 0) {
-            g.fill(barX, barY, barX + fillW, barY + 8, 0xFFFF9800);
-        }
+        float ratio = this.menu.getPortionsReady() > 0
+                ? 1.0F
+                : (progress > 0 ? Math.clamp(progress / (float) CookingPotBlockEntity.COOK_TIME, 0.0F, 1.0F) : 0.0F);
+        int fillCol = this.menu.getPortionsReady() > 0 ? 0xFF4CAF50 : 0xFFFF9800;
+        GothicUiHelper.drawSlantedMeter(g, barX, barY, barW, 8, 2.5F, ratio, 0.0F, fillCol, 0xFF1A1614, 0xFF8C6E58);
 
         // Texto de resumen
         Component statusLine;
@@ -80,8 +81,15 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> {
         int tw = this.font.width(statusLine);
         g.text(this.font, statusLine, barX + (barW - tw) / 2, barY, 0xFFFFFFFF, true);
 
-        // Ranuras del inventario del jugador (3x9 + 1x9)
-        drawPlayerInventorySlots(g, x + 29, y + 93);
+        // Ranuras de los 5 slots + inventario exactamente alineadas
+        GothicUiHelper.drawMenuSlots(g, this.menu, x, y, 0xFFF59E0B, i -> i == 4);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 
     static void drawPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {

@@ -1,5 +1,7 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.nutrition.DietType;
 import com.wereworld.nutrition.NutritionManager;
 
@@ -7,20 +9,28 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Tabla de Alimentación (50/50 Hambre y Saturación + Dieta Activa).
+ * Tabla de Alimentación (50/50 Hambre y Saturación + Dieta Activa) sobre UnlimitedScreen.
  */
-public class NutritionTableScreen extends Screen {
-
-    private final Screen parent;
+public class NutritionTableScreen extends WereWorldScreen {
 
     public NutritionTableScreen(Screen parent) {
-        super(Component.translatable("gui.wereworld.nutrition.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "nutrition_table"),
+                Component.translatable("gui.wereworld.nutrition.title"), parent);
+    }
+
+    @Override
+    public void onWindowInit() {
+        int px = (this.width - 280) / 2;
+        int py = (this.height / 2) - 112;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "nutrition_panel"),
+                UiRect.of(px, py, 280, 224), null, 0xFFF97316, 7.0F));
     }
 
     @Override
@@ -45,8 +55,6 @@ public class NutritionTableScreen extends Screen {
         int panelH = 224;
         int px = cx - panelW / 2;
         int py = cy - 112;
-
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFF97316);
 
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 8, 0xFFFFD54F);
@@ -104,11 +112,8 @@ public class NutritionTableScreen extends Screen {
     }
 
     private static void drawBar(GuiGraphicsExtractor g, int x, int y, int w, int h, double ratio, int color) {
-        g.fill(x, y, x + w, y + h, 0xFF1B1F2A);
-        int fillW = (int) Math.round(w * Math.clamp(ratio, 0.0, 1.0));
-        if (fillW > 0) {
-            g.fill(x, y, x + fillW, y + h, color);
-        }
+        GothicUiHelper.drawSlantedMeter(g, x, y, w, h, 2.5F, (float) Math.clamp(ratio, 0.0, 1.0), 0.0F,
+                color, 0xE60B0F17, 0xFF475569);
     }
 
     @Override

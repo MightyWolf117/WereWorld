@@ -1,41 +1,69 @@
 package com.wereworld.client.gui;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UiShapes;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
 import com.wereworld.WereWorld;
 import com.wereworld.menu.FoodProcessingMenu;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class FoodProcessingScreen extends AbstractContainerScreen<FoodProcessingMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/container/food_processing_table.png");
+public class FoodProcessingScreen extends UnlimitedContainerScreen<FoodProcessingMenu> {
 
     public FoodProcessingScreen(FoodProcessingMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 176, 166);
-        this.titleLabelX = 24;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "food_processing"), menu, playerInventory, title, 176, 166);
+        this.titleLabelX = 10;
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = 72;
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-        RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFF38BDF8));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "food_processing_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFF38BDF8, 7.0F));
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
 
-        // 1. Fondo de la estación de cocina industrial + marco Gótico Plateado
-        extractor.blit(pipeline, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        GothicUiHelper.drawGothicContainerFrame(extractor, x, y, this.imageWidth, this.imageHeight, 0xFF38BDF8);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
-        // 2. Indicador de progreso de procesado / corte (Flecha / cuchillo activo)
-        int progressWidth = this.menu.getProcessPercent();
-        if (progressWidth > 0) {
-            extractor.blit(pipeline, TEXTURE, x + 82, y + 36, 176.0F, 0.0F, progressWidth, 17, 256, 256);
+        // Bahía interior de procesado alimentario
+        UiShapes.fillChamferedPanel(g, x + 7.0F, y + 17.0F, 162.0F, 52.0F, 4.0F, 0xFF141D2E, 0xFF0A0F1A, 0xFF334155);
+
+        // Etiquetas alineadas sobre Entrada y Salida
+        g.centeredText(this.font, Component.literal("Entrada"), x + 64, y + 22, 0xFF93C5FD);
+        g.centeredText(this.font, Component.literal("Salida"), x + 124, y + 22, 0xFFFDE047);
+
+        // Barra inclinada de progreso entre (56,35) y (116,35)
+        int max = Math.max(1, this.menu.getMaxProgress());
+        float ratio = this.menu.getMaxProgress() > 0
+                ? Math.clamp(this.menu.getProgress() / (float) max, 0.0F, 1.0F)
+                : 0.0F;
+        GothicUiHelper.drawSlantedMeter(g, x + 78.0F, y + 39.0F, 33.0F, 8.0F, 2.5F, ratio, 0.0F,
+                0xFF38BDF8, 0xFF090D16, 0xFF475569);
+
+        if (ratio > 0.0F) {
+            int pct = Math.min(100, Math.round(ratio * 100.0F));
+            g.centeredText(this.font, Component.literal("§b" + pct + "%"), x + 94, y + 51, 0xFFFFFFFF);
         }
+
+        // Ranuras alineadas exactamente a FoodProcessingMenu.slots
+        GothicUiHelper.drawMenuSlots(g, this.menu, x, y, 0xFF38BDF8, i -> i == FoodProcessingMenu.SLOT_OUTPUT);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 20,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 }

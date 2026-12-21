@@ -1,141 +1,610 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "wereworld:block/fermentation_barrel_side",
-    "up": "wereworld:block/fermentation_barrel_top",
-    "down": "wereworld:block/fermentation_barrel_bottom",
-    "north": "wereworld:block/fermentation_barrel_side",
-    "side": "wereworld:block/fermentation_barrel_side"
-  },
-  "elements": [
-    {
-      "name": "staves",
-      "from": [
-        0.5,
-        0,
-        0.5
-      ],
-      "to": [
-        15.5,
-        16,
-        15.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#up"
-        },
-        "down": {
-          "texture": "#down"
-        },
-        "north": {
-          "texture": "#north"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "name": "lower_hoop",
-      "from": [
-        0,
-        2,
-        0
-      ],
-      "to": [
-        16,
-        4,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "name": "upper_hoop",
-      "from": [
-        0,
-        12,
-        0
-      ],
-      "to": [
-        16,
-        14,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "name": "airlock_bung",
-      "from": [
-        6.5,
-        16,
-        6.5
-      ],
-      "to": [
-        9.5,
-        17.5,
-        9.5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#up"
-        },
-        "north": {
-          "texture": "#up"
-        },
-        "south": {
-          "texture": "#up"
-        },
-        "west": {
-          "texture": "#up"
-        },
-        "east": {
-          "texture": "#up"
-        }
-      }
-    }
-  ]
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"up": "wereworld:block/fermentation_barrel_top",
+		"down": "wereworld:block/fermentation_barrel_bottom",
+		"particle": "wereworld:block/fermentation_barrel_side",
+		"north": "wereworld:block/fermentation_barrel_side"
+	},
+	"elements": [
+		{
+			"name": "barrel_body",
+			"from": [
+				1,
+				0,
+				1
+			],
+			"to": [
+				15,
+				16,
+				15
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						0,
+						15,
+						16
+					],
+					"texture": "#north"
+				},
+				"east": {
+					"uv": [
+						1,
+						0,
+						15,
+						16
+					],
+					"texture": "#north"
+				},
+				"south": {
+					"uv": [
+						1,
+						0,
+						15,
+						16
+					],
+					"texture": "#north"
+				},
+				"west": {
+					"uv": [
+						1,
+						0,
+						15,
+						16
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": "#up"
+				},
+				"down": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": "#down"
+				}
+			}
+		},
+		{
+			"name": "airlock_bung",
+			"from": [
+				6.5,
+				16,
+				6.5
+			],
+			"to": [
+				9.5,
+				17.5,
+				9.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.5,
+						0,
+						9.5,
+						1.5
+					],
+					"texture": "#up"
+				},
+				"east": {
+					"uv": [
+						6.5,
+						0,
+						9.5,
+						1.5
+					],
+					"texture": "#up"
+				},
+				"south": {
+					"uv": [
+						6.5,
+						0,
+						9.5,
+						1.5
+					],
+					"texture": "#up"
+				},
+				"west": {
+					"uv": [
+						6.5,
+						0,
+						9.5,
+						1.5
+					],
+					"texture": "#up"
+				},
+				"up": {
+					"uv": [
+						6.5,
+						6.5,
+						9.5,
+						9.5
+					],
+					"texture": "#up"
+				}
+			}
+		},
+		{
+			"name": "hoop_low_n",
+			"from": [
+				0.5,
+				2,
+				0.5
+			],
+			"to": [
+				15.5,
+				4,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				},
+				"east": {
+					"uv": [
+						0,
+						12,
+						0.5,
+						14
+					],
+					"texture": "#north"
+				},
+				"west": {
+					"uv": [
+						15.5,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						12,
+						16,
+						12.5
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						12,
+						16,
+						12.5
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_low_s",
+			"from": [
+				0.5,
+				2,
+				15
+			],
+			"to": [
+				15.5,
+				4,
+				15.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						15.5,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				},
+				"south": {
+					"uv": [
+						0,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				},
+				"west": {
+					"uv": [
+						0,
+						12,
+						0.5,
+						14
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						12,
+						16,
+						12.5
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						12,
+						16,
+						12.5
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_low_w",
+			"from": [
+				0.5,
+				2,
+				1
+			],
+			"to": [
+				1,
+				4,
+				15
+			],
+			"faces": {
+				"west": {
+					"uv": [
+						1,
+						12,
+						15,
+						14
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						12,
+						0.5,
+						14
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						12,
+						0.5,
+						14
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_low_e",
+			"from": [
+				15,
+				2,
+				1
+			],
+			"to": [
+				15.5,
+				4,
+				15
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						1,
+						12,
+						15,
+						14
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						15.5,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						15.5,
+						12,
+						16,
+						14
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_hi_n",
+			"from": [
+				0.5,
+				12,
+				0.5
+			],
+			"to": [
+				15.5,
+				14,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				},
+				"east": {
+					"uv": [
+						0,
+						2,
+						0.5,
+						4
+					],
+					"texture": "#north"
+				},
+				"west": {
+					"uv": [
+						15.5,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						16,
+						2.5
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						2,
+						16,
+						2.5
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_hi_s",
+			"from": [
+				0.5,
+				12,
+				15
+			],
+			"to": [
+				15.5,
+				14,
+				15.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						15.5,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				},
+				"south": {
+					"uv": [
+						0,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				},
+				"west": {
+					"uv": [
+						0,
+						2,
+						0.5,
+						4
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						16,
+						2.5
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						2,
+						16,
+						2.5
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_hi_w",
+			"from": [
+				0.5,
+				12,
+				1
+			],
+			"to": [
+				1,
+				14,
+				15
+			],
+			"faces": {
+				"west": {
+					"uv": [
+						1,
+						2,
+						15,
+						4
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						0,
+						2,
+						0.5,
+						4
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						0,
+						2,
+						0.5,
+						4
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "hoop_hi_e",
+			"from": [
+				15,
+				12,
+				1
+			],
+			"to": [
+				15.5,
+				14,
+				15
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						1,
+						2,
+						15,
+						4
+					],
+					"texture": "#north"
+				},
+				"up": {
+					"uv": [
+						15.5,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				},
+				"down": {
+					"uv": [
+						15.5,
+						2,
+						16,
+						4
+					],
+					"texture": "#north"
+				}
+			}
+		},
+		{
+			"name": "front_spigot",
+			"from": [
+				7,
+				5,
+				-0.5
+			],
+			"to": [
+				9,
+				7,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						7,
+						9,
+						9
+					],
+					"texture": "#up"
+				},
+				"east": {
+					"uv": [
+						7,
+						7,
+						8.5,
+						9
+					],
+					"texture": "#up"
+				},
+				"west": {
+					"uv": [
+						7,
+						7,
+						8.5,
+						9
+					],
+					"texture": "#up"
+				},
+				"up": {
+					"uv": [
+						7,
+						7,
+						9,
+						8.5
+					],
+					"texture": "#up"
+				},
+				"down": {
+					"uv": [
+						7,
+						7,
+						9,
+						8.5
+					],
+					"texture": "#up"
+				}
+			}
+		}
+	]
 }

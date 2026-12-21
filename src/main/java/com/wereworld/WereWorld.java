@@ -56,6 +56,7 @@ public class WereWorld {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(com.wereworld.integration.UnlimitedBridge::init);
         LOGGER.info("WereWorld: Inicializando configuración y registros comunes.");
     }
 
@@ -166,6 +167,31 @@ public class WereWorld {
                 com.wereworld.network.SyncProgressionPayload.STREAM_CODEC,
                 com.wereworld.network.SyncProgressionPayload::handle
         );
+        registrar.playToClient(
+                com.wereworld.network.SyncFactionPayload.TYPE,
+                com.wereworld.network.SyncFactionPayload.STREAM_CODEC,
+                com.wereworld.network.SyncFactionPayload::handleOnClient
+        );
+        registrar.playToClient(
+                com.wereworld.network.OpenHunterAmbushPayload.TYPE,
+                com.wereworld.network.OpenHunterAmbushPayload.STREAM_CODEC,
+                com.wereworld.network.OpenHunterAmbushPayload::handleOnClient
+        );
+        registrar.playToServer(
+                com.wereworld.network.HunterAmbushChoicePayload.TYPE,
+                com.wereworld.network.HunterAmbushChoicePayload.STREAM_CODEC,
+                com.wereworld.network.HunterAmbushChoicePayload::handleOnServer
+        );
+        registrar.playToServer(
+                com.wereworld.network.DiamondReachAttackPayload.TYPE,
+                com.wereworld.network.DiamondReachAttackPayload.STREAM_CODEC,
+                com.wereworld.network.DiamondReachAttackPayload::handleOnServer
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncCorruptionPayload.TYPE,
+                com.wereworld.network.SyncCorruptionPayload.STREAM_CODEC,
+                com.wereworld.network.SyncCorruptionPayload::handleOnClient
+        );
         registrar.playToServer(
                 com.wereworld.network.InvestSkillPointPayload.TYPE,
                 com.wereworld.network.InvestSkillPointPayload.STREAM_CODEC,
@@ -210,6 +236,16 @@ public class WereWorld {
                 com.wereworld.network.ToggleBrutalSprintPayload.TYPE,
                 com.wereworld.network.ToggleBrutalSprintPayload.STREAM_CODEC,
                 com.wereworld.network.ToggleBrutalSprintPayload::handle
+        );
+        registrar.playToServer(
+                com.wereworld.network.ToggleCorruptEssencePayload.TYPE,
+                com.wereworld.network.ToggleCorruptEssencePayload.STREAM_CODEC,
+                com.wereworld.network.ToggleCorruptEssencePayload::handle
+        );
+        registrar.playToClient(
+                com.wereworld.network.SyncCorruptEssencePayload.TYPE,
+                com.wereworld.network.SyncCorruptEssencePayload.STREAM_CODEC,
+                com.wereworld.network.SyncCorruptEssencePayload::handle
         );
         registrar.playToServer(
                 com.wereworld.network.UpdateCreativeStatsPayload.TYPE,

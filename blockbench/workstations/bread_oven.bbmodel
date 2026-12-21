@@ -1,0 +1,558 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "java_block",
+		"box_uv": false
+	},
+	"name": "bread_oven",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"uuid": "ddccc821-6772-4420-a04e-60295beeb929",
+			"name": "body",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				0,
+				0,
+				1
+			],
+			"to": [
+				16,
+				15,
+				16
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						1,
+						16,
+						16
+					],
+					"texture": 1
+				},
+				"east": {
+					"uv": [
+						0,
+						1,
+						15,
+						16
+					],
+					"texture": 2
+				},
+				"south": {
+					"uv": [
+						0,
+						1,
+						16,
+						16
+					],
+					"texture": 2
+				},
+				"west": {
+					"uv": [
+						1,
+						1,
+						16,
+						16
+					],
+					"texture": 2
+				},
+				"up": {
+					"uv": [
+						0,
+						1,
+						16,
+						16
+					],
+					"texture": 0
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						15
+					],
+					"texture": 3
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 2
+		},
+		{
+			"uuid": "7d524d56-98cb-4c0b-9c8f-ae4ae6e17c4a",
+			"name": "crown_cap",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 1,
+			"type": "cube",
+			"from": [
+				1,
+				15,
+				2
+			],
+			"to": [
+				15,
+				16,
+				15
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						0,
+						15,
+						1
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						1,
+						0,
+						14,
+						1
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						1,
+						0,
+						15,
+						1
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						2,
+						0,
+						15,
+						1
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						1,
+						2,
+						15,
+						15
+					],
+					"texture": 0
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": null
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 2
+		},
+		{
+			"uuid": "d5349413-a3bd-4da0-8c59-11b06a5f76ae",
+			"name": "front_sill",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 2,
+			"type": "cube",
+			"from": [
+				2,
+				0,
+				0
+			],
+			"to": [
+				14,
+				2.5,
+				1
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						13,
+						14,
+						16
+					],
+					"texture": 3
+				},
+				"east": {
+					"uv": [
+						15,
+						13,
+						16,
+						16
+					],
+					"texture": 3
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": null
+				},
+				"west": {
+					"uv": [
+						0,
+						13,
+						1,
+						16
+					],
+					"texture": 3
+				},
+				"up": {
+					"uv": [
+						2,
+						0,
+						14,
+						1
+					],
+					"texture": 3
+				},
+				"down": {
+					"uv": [
+						2,
+						15,
+						14,
+						16
+					],
+					"texture": 3
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 2
+		},
+		{
+			"uuid": "0a877646-33e2-450b-9ac2-d32bb45f10aa",
+			"name": "chimney",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 3,
+			"type": "cube",
+			"from": [
+				5,
+				16,
+				10
+			],
+			"to": [
+				11,
+				19.5,
+				15
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						0,
+						11,
+						4
+					],
+					"texture": 2
+				},
+				"east": {
+					"uv": [
+						1,
+						0,
+						6,
+						4
+					],
+					"texture": 2
+				},
+				"south": {
+					"uv": [
+						5,
+						0,
+						11,
+						4
+					],
+					"texture": 2
+				},
+				"west": {
+					"uv": [
+						10,
+						0,
+						15,
+						4
+					],
+					"texture": 2
+				},
+				"up": {
+					"uv": [
+						5,
+						10,
+						11,
+						15
+					],
+					"texture": 2
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": null
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 2
+		},
+		{
+			"name": "chimney_cap",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				4.5,
+				19.5,
+				9.5
+			],
+			"to": [
+				11.5,
+				20.5,
+				15.5
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				8,
+				20,
+				12.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0,
+						11.5,
+						1
+					],
+					"texture": 2
+				},
+				"east": {
+					"uv": [
+						1,
+						0,
+						7,
+						1
+					],
+					"texture": 2
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0,
+						11.5,
+						1
+					],
+					"texture": 2
+				},
+				"west": {
+					"uv": [
+						9,
+						0,
+						15,
+						1
+					],
+					"texture": 2
+				},
+				"up": {
+					"uv": [
+						4.5,
+						9.5,
+						11.5,
+						15.5
+					],
+					"texture": 0
+				},
+				"down": {
+					"uv": [
+						4.5,
+						9.5,
+						11.5,
+						15.5
+					],
+					"texture": 3
+				}
+			},
+			"type": "cube",
+			"uuid": "4e3a2478-5e28-48e0-b3db-6f4bb4a05f69"
+		}
+	],
+	"groups": [],
+	"outliner": [
+		"ddccc821-6772-4420-a04e-60295beeb929",
+		"7d524d56-98cb-4c0b-9c8f-ae4ae6e17c4a",
+		"d5349413-a3bd-4da0-8c59-11b06a5f76ae",
+		"0a877646-33e2-450b-9ac2-d32bb45f10aa",
+		"4e3a2478-5e28-48e0-b3db-6f4bb4a05f69"
+	],
+	"textures": [
+		{
+			"uuid": "77c5b0ac-4c79-4286-985a-14ec8fb8116a",
+			"name": "bread_oven_top.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD2UlEQVR4nO2bS3caRxCF7xQwDG8BeiApQnYUJ/8mi6zy121LsSUiCb2QeMPAMDnTVYXdnOy9KH8L9ek+Pd0NEtzbVaXg77/+TGGYfPaj8XAFCgI3UC26IawT/32ZxWvX1ksF106X3B8c/orTtxs8Txaun2xSb51Sgdsk5fHBdOnaVrnorT+YyXiFx3NynvmK95nIfjni8f1qhNu9LlqP/7h+RfYbzVeuLYd5/4XmAm+dTZpieHQBgnEIxiEYh2AcgnEIxgnM+4D20xf3TqySxLXFfM57h5723+N4cO10MyNP/EcziVlvS4Wc5xtEvrFY8Xrj499Qvv2Meil0/eU6+V+dVp+h+4/mMWanH1C7v3T9SPaRY2x1fS77VEP2J+vNxrWZr7lvnePgmV+fovsXcrwewTgE4xCMQzAOwTgE4wTmfQAAvBv1MJZ78iphHY1FL1V/t/q8WHnz1t0/sP/0Zauve6L3C+mrTsdrnn/SKLlWfYWi8Yi74dy1YZ48nxHJ/m/zeHue54P3yN98dP1CjufXI/YDeh71I6E8r/NqxTy+1s9+fgQIxiEYh2AcgnEIxgnM+4CT12svXq963Cyznt82z1H89xOOaqzfidy3cxIXeJV4vsp6itTT27ejC5RuP+OgGnnPD2as50pL9tN1nyYLzE8/YO/hyvMdAQIv7tCU/MLuuR7Gcyx/+R2n8vpeZT/1H5p/IBiHYByCcQjGIRiHYJzAvA9Adje+v0Qgwqr3adV3ze8PF6yj7QrreSg6f9M4w9nbDYYSJxB5Rin08wVrqRtQ/Ra78N2vAn7cX+oAtvH/OPEea0QF9Pa66A57rh+LT3iZcp1CIwq9+gL1CxrPSNPU5SzMfwQIxiEYh2AcgnEIxgnM+4Cu6Oj9aObF9TV/f11nndc6P9Xn/mjh1xXKfbxaZB+xEd3vt9+52P1Zs8Ljss7LhH2G0q7K/VyMQu916nIOnZevPC77TpYrv05B8hmdeuT5jazOMPMJ56OeV3+geYXjepnXhXEIxiEYh2AcgnEIxgnM+wBIfUB/vPDu+TXR88cJ5+tPGqybjzvzhp0Ldyfvj3Qe5w9eJM+gfkLv+arHrQr7DWUwjb35GjfQ+W2J42v9QKdecrGIRv/Kiwcc1tgP3A3Z1xxW+Txj8Q86r1OLftYHZJj/DiAYh2AcgnEIxgnM+4DK3aV3r9+t98/y+1kNwVT0WOv2vulz5PX1edX9B4kHaL2A6rnWIyiar1f/kNUDZPGAI4kH7K6rfkHzANrXusRKmMdd83xbX7D7/wYaRyAYh2AcgnEIxiEYh370AX40/wHdS53WM6O6AQAAAABJRU5ErkJggg==",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/bread_oven_top.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "top",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "3c1ab074-f4cc-44dd-bc8f-53b07fa847c0",
+			"name": "bread_oven_front.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEq0lEQVR4nO1bO3PbRhBeLEESfIikRNmKpJCy48hSkYxnPC40LjzjFOmSIlV+Q8r8gvyA1P4j6VK4cKFx4Ulhp5AdO7bISIqe5kt8gKSQucdyAApWRIAGMD59M9LhbnB3u0scvr3bhfbjD99boDB09i+//wZQ03hDNsmbYDB02qVtDniZS8V5edoT9ZPrX8ByrQJHrS6vD88sxzipuCiHlmg/Oe3xci6ddIx/0pbtGdEek/J0+mKelpwvhqJ9PmvATqEMcwd/83pGztfo9HmZTuhORWOaY5wzy4L6wi1AUBwIigNBcSAoDgTFgaA4NOX9gOLhW26J/nDIy6Qec1jocP4mLJ5sc95k0FE8NC1T8G0qHnP4DZK+odsX4zUXv4T0zl+QSyV4vTcYuvI0+Rk0f6NjQnt5FWb2XvO6IeeRYox4vSPnySaEfzI4O+Ml82v25lbg2pHQj0Dzx2NiPATFgaA4EBQHguJAUBwIikNT3g8AALjRqEJT7pP7Q8GjpuRL4t8RP3f7jvsG5TWYP3w74teC5PuurBNPmwNx/1I+xUvyKwh0HrFb7/AyoaPDzzDk/LWOOZLn6NpN0CsveT0eE/fnDOEPkDzkjyRkf7pvJqnDu1zpagkgKA4ExYGgOPSPMeiL9G1ebtx/AE83nziuD8baCaM2w70fw9ftV9F/Al5coLzbNftjYG3/d01jR9IPWL/37aUUntb11rPfpyE2aD8/vGPZz+uJj2fTgs93Zlcg+c8rWJgR/D2U++2YPBd43+7B8nc/eVaG4MUIO789glkZXxiXa7/Zgd7nt2H5/baU03T4HxR/0KZhgGrxq3MC/rH5GKaJu/e/OTdH6fhP3wZAv4IFobx9TPs7geb2A/TT+XlqNRDlLzICyeAV6FeooJS/yAihGOB5avXcSykojFOkn6cA/QhhV/7Rr79AUGBzufkJgfkB6y6cH8TjP84K0/ANNGYAdvauSfqj/TSjN3t8v94VNFLMGLCVXQtV+Q8ZYb31Eo5PRZ5C3kg48guILuk8w7IsHrOYyhIIE36XAHrpFNbLz00Ov0ZAL50ucmmDxPimyQvQ6+RhKx/aEtjKrgXu/FzWKaKX80c1wEZE1r9dHj9PgjapH1AzjUhQ4IeosJAQNHhZ6OV6lV/sNdqOc32K32/nSlCqVUZ5frWMcwlEAfTrs3JJbn9ZnmG1UIaVRtWRf0BxhcVcmpfKLwH0Ym2GqDwFfqkQvUwaFeUJgTpCG58YC+CkHa6WAHxaS0Cv5EviKi+KQ5ebGJ0QNu45l0DYfgD9GCNv8JnTD2A07obKeH7Av03RMTGKn4tzgYOWiNcv5dORXgJkhDtdwfu7deHXXM+K4/xmT5wDmDKv4bMZg+cHeIoN2pWfnytAlIwwKXDSDlcssBnNJUDXkwK9TBoV5QlXjhB4N4Luxdr2p6C8ftdXqJvgdYxzLDChPpryeYKZ3deO7/zG8/1rC7f4HvtU7qcpb4/21yxOYK9Tf0oD3C/e4Ll8lJ9XlGFpCscTKFx9LNtZHiLLQVw4fuc6Lp1XUByA6pSXmEnosDu7AoX9N67fG9D3gwiKA0FxICgOBMWBoDgwbAHCxn8VBADmW15P7wAAAABJRU5ErkJggg==",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/bread_oven_front.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "front",
+			"particle": true,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "b2c30c93-ae38-4e46-a099-197a8a17d35e",
+			"name": "bread_oven_side.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD2UlEQVR4nO2bS3caRxCF7xQwDG8BeiApQnYUJ/8mi6zy121LsSUiCb2QeMPAMDnTVYXdnOy9KH8L9ek+Pd0NEtzbVaXg77/+TGGYfPaj8XAFCgI3UC26IawT/32ZxWvX1ksF106X3B8c/orTtxs8Txaun2xSb51Sgdsk5fHBdOnaVrnorT+YyXiFx3NynvmK95nIfjni8f1qhNu9LlqP/7h+RfYbzVeuLYd5/4XmAm+dTZpieHQBgnEIxiEYh2AcgnEIxgnM+4D20xf3TqySxLXFfM57h5723+N4cO10MyNP/EcziVlvS4Wc5xtEvrFY8Xrj499Qvv2Meil0/eU6+V+dVp+h+4/mMWanH1C7v3T9SPaRY2x1fS77VEP2J+vNxrWZr7lvnePgmV+fovsXcrwewTgE4xCMQzAOwTgE4wTmfQAAvBv1MJZ78iphHY1FL1V/t/q8WHnz1t0/sP/0Zauve6L3C+mrTsdrnn/SKLlWfYWi8Yi74dy1YZ48nxHJ/m/zeHue54P3yN98dP1CjufXI/YDeh71I6E8r/NqxTy+1s9+fgQIxiEYh2AcgnEIxgnM+4CT12svXq963Cyznt82z1H89xOOaqzfidy3cxIXeJV4vsp6itTT27ejC5RuP+OgGnnPD2as50pL9tN1nyYLzE8/YO/hyvMdAQIv7tCU/MLuuR7Gcyx/+R2n8vpeZT/1H5p/IBiHYByCcQjGIRiHYJzAvA9Adje+v0Qgwqr3adV3ze8PF6yj7QrreSg6f9M4w9nbDYYSJxB5Rin08wVrqRtQ/Ra78N2vAn7cX+oAtvH/OPEea0QF9Pa66A57rh+LT3iZcp1CIwq9+gL1CxrPSNPU5SzMfwQIxiEYh2AcgnEIxgnM+4Cu6Oj9aObF9TV/f11nndc6P9Xn/mjh1xXKfbxaZB+xEd3vt9+52P1Zs8Ljss7LhH2G0q7K/VyMQu916nIOnZevPC77TpYrv05B8hmdeuT5jazOMPMJ56OeV3+geYXjepnXhXEIxiEYh2AcgnEIxgnM+wBIfUB/vPDu+TXR88cJ5+tPGqybjzvzhp0Ldyfvj3Qe5w9eJM+gfkLv+arHrQr7DWUwjb35GjfQ+W2J42v9QKdecrGIRv/Kiwcc1tgP3A3Z1xxW+Txj8Q86r1OLftYHZJj/DiAYh2AcgnEIxgnM+4DK3aV3r9+t98/y+1kNwVT0WOv2vulz5PX1edX9B4kHaL2A6rnWIyiar1f/kNUDZPGAI4kH7K6rfkHzANrXusRKmMdd83xbX7D7/wYaRyAYh2AcgnEIxiEYh370AX40/wHdS53WM6O6AQAAAABJRU5ErkJggg==",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/bread_oven_side.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "side",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "22f47f33-e325-4470-9830-313325cfde1c",
+			"name": "bread_oven_bottom.png",
+			"source": "data:image/png;base64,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",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/bread_oven_bottom.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "bottom",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		}
+	],
+	"parent": "minecraft:block/block",
+	"java_block_version": "26.3",
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "antigravity-client"
+}

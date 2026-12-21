@@ -12,6 +12,7 @@ import com.wereworld.client.model.WerewolfModel;
 import com.wereworld.client.renderer.AlphaWerewolfRenderer;
 import com.wereworld.client.renderer.WerewolfRenderState;
 import com.wereworld.client.renderer.WerewolfRenderer;
+import com.wereworld.item.weapons.ArmoredClawsItem;
 import com.wereworld.lycanthropy.LycanthropyManager;
 import com.wereworld.registry.ModEntities;
 import com.wereworld.registry.ModItems;
@@ -19,6 +20,7 @@ import com.wereworld.registry.ModMenus;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -27,10 +29,14 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,6 +49,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -55,9 +62,11 @@ public class WereWorldClient {
     public static final Identifier WEREWOLF_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/werewolf.png");
     public static final Identifier ALPHA_WEREWOLF_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/alpha_werewolf.png");
     public static final Identifier ALPHA_PLAYER_WEREWOLF_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/alpha_player_werewolf.png");
+    public static final Identifier NYXAR_BOSS_TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/entity/nyxar_boss.png");
 
     private static WerewolfModel playerWerewolfModel;
     private static WerewolfModel playerAlphaWerewolfModel;
+    private static final ItemStackRenderState FIRST_PERSON_DUAL_CLAW_STATE = new ItemStackRenderState();
 
     public static final KeyMapping.Category CATEGORY_WEREWORLD = new KeyMapping.Category(Identifier.fromNamespaceAndPath(WereWorld.MODID, "keys"));
 
@@ -85,7 +94,15 @@ public class WereWorldClient {
             CATEGORY_WEREWORLD
     );
 
+    public static final KeyMapping KEY_CORRUPT_ESSENCE = new KeyMapping(
+            "key.wereworld.corrupt_essence",
+            InputConstants.KEY_G,
+            CATEGORY_WEREWORLD
+    );
+
     public WereWorldClient(ModContainer container, IEventBus modEventBus) {
+        com.wereworld.client.gui.WereWorldHudOverlays.init();
+        com.wereworld.client.model.WereWorldModernModels.init(modEventBus);
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (modContainer, parent) -> new com.wereworld.client.gui.HudLayoutScreen(parent, new ConfigurationScreen(modContainer, parent)));
         modEventBus.addListener(this::registerScreens);
@@ -134,6 +151,7 @@ public class WereWorldClient {
         event.register(KEY_TOGGLE_FORM);
         event.register(KEY_BRUTAL_SPRINT);
         event.register(KEY_FANG_STORM);
+        event.register(KEY_CORRUPT_ESSENCE);
     }
 
     @SubscribeEvent
@@ -167,6 +185,14 @@ public class WereWorldClient {
                         new com.wereworld.network.ActivateFangStormPayload()));
             }
         }
+
+        while (KEY_CORRUPT_ESSENCE.consumeClick()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.getConnection() != null) {
+                mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
+                        new com.wereworld.network.ToggleCorruptEssencePayload()));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -176,6 +202,21 @@ public class WereWorldClient {
         if (mc.level != null && state != null) {
             var entity = mc.level.getEntity(state.id);
             if (entity instanceof Player player) {
+                // Empuñadura dual visual para Garras Blindadas: si una mano lleva garras y la otra está vacía, equipa visualmente el par en ambas manos
+                ItemStack rightHeld = player.getItemHeldByArm(HumanoidArm.RIGHT);
+                ItemStack leftHeld = player.getItemHeldByArm(HumanoidArm.LEFT);
+                if (rightHeld.getItem() instanceof ArmoredClawsItem && leftHeld.isEmpty() && state.leftHandItemState.isEmpty()) {
+                    mc.getItemModelResolver().updateForLiving(
+                            state.leftHandItemState, rightHeld, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, player);
+                    state.leftHandItemStack = rightHeld;
+                    state.leftArmPose = HumanoidModel.ArmPose.ITEM;
+                } else if (leftHeld.getItem() instanceof ArmoredClawsItem && rightHeld.isEmpty() && state.rightHandItemState.isEmpty()) {
+                    mc.getItemModelResolver().updateForLiving(
+                            state.rightHandItemState, leftHeld, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, player);
+                    state.rightHandItemStack = leftHeld;
+                    state.rightArmPose = HumanoidModel.ArmPose.ITEM;
+                }
+
                 boolean transformed = false;
                 boolean isAlpha = false;
                 if (player == mc.player) {
@@ -221,7 +262,8 @@ public class WereWorldClient {
                     wwState.eatTicks = wwState.isEating ? (player.getTicksUsingItem() + partialTick) : 0.0F;
                     wwState.attackTime = player.getSwingAnimation(partialTick);
                     wwState.hurtProgress = player.hurtTime > 0 ? Math.max(0.0F, (player.hurtTime - partialTick) / 10.0F) : 0.0F;
-                    wwState.isFeralSprint = !wwState.isEating && (player.isSprinting() || state.walkAnimationSpeed > 0.62F);
+                    wwState.isFeralSprint = !wwState.isEating && (player.isSprinting() || state.walkAnimationSpeed > 0.62F
+                            || (player == mc.player && com.wereworld.client.ClientCorruptionData.stage >= 5));
                     wwState.isBrutalSprint = (player == mc.player) && com.wereworld.client.ClientLycanthropyData.isBrutalSprint;
                     wwState.isAggressive = wwState.isFeralSprint || wwState.isBrutalSprint || wwState.attackTime > 0.0F;
                     wwState.isSwimming = player.isSwimming() || (player.isInWater() && !player.onGround());
@@ -229,7 +271,9 @@ public class WereWorldClient {
                     wwState.isDancing = com.wereworld.network.SyncDancePayload.isEntityDancingClient(
                             player.getId(), player.level().getGameTime());
 
-                    Identifier tex = isAlpha ? ALPHA_PLAYER_WEREWOLF_TEXTURE : WEREWOLF_ENTITY_TEXTURE;
+                    boolean isArcaneBeast = (player == mc.player) && com.wereworld.client.ClientCorruptionData.arcaneBeast;
+                    Identifier tex = isArcaneBeast ? NYXAR_BOSS_TEXTURE
+                            : (isAlpha ? ALPHA_PLAYER_WEREWOLF_TEXTURE : WEREWOLF_ENTITY_TEXTURE);
                     var renderType = model.renderType(tex);
                     int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 
@@ -237,7 +281,7 @@ public class WereWorldClient {
                     SubmitNodeCollector collector = event.getSubmitNodeCollector();
 
                     poseStack.pushPose();
-                    float renderScale = isAlpha ? 1.5F : 1.0F;
+                    float renderScale = isArcaneBeast ? 1.75F : (isAlpha ? 1.5F : 1.0F);
                     poseStack.scale(renderScale, renderScale, renderScale);
                     poseStack.rotateDegrees(Axis.YP, 180.0F - state.bodyRot);
                     if (state.deathTime > 0.0F) {
@@ -279,6 +323,9 @@ public class WereWorldClient {
 
                     poseStack.popPose();
                     com.wereworld.client.AlphaCinematicClientHandler.submitLightBeams(poseStack, collector, state.ageInTicks, state.lightCoords);
+                } else if (player == mc.player && com.wereworld.client.AlphaCinematicClientHandler.isActive()) {
+                    com.wereworld.client.AlphaCinematicClientHandler.submitLightBeams(
+                            event.getPoseStack(), event.getSubmitNodeCollector(), state.ageInTicks, state.lightCoords);
                 }
             }
         }
@@ -355,6 +402,64 @@ public class WereWorldClient {
                     null
             );
         }
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isInvisible() || mc.player.isSpectator()) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ArmoredClawsItem)) {
+            return;
+        }
+        boolean fromMain = event.getHand() == InteractionHand.MAIN_HAND;
+        ItemStack otherStack = fromMain ? mc.player.getOffhandItem() : mc.player.getMainHandItem();
+        if (!otherStack.isEmpty()) {
+            return;
+        }
+
+        // Renderizar la garra gemela en la mano opuesta en primera persona con animación de ataque sincronizada
+        HumanoidArm companionArm = fromMain ? mc.player.getMainArm().getOpposite() : mc.player.getMainArm();
+        boolean isRight = companionArm == HumanoidArm.RIGHT;
+        float side = isRight ? 1.0F : -1.0F;
+        float equip = event.getEquipProgress();
+        float swing = event.getSwingProgress() * 0.72F;
+
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        if (swing > 0.001F) {
+            float sx = -0.4F * Mth.sin(Mth.sqrt(swing) * Mth.PI);
+            float sy = 0.2F * Mth.sin(Mth.sqrt(swing) * (Mth.PI * 2.0F));
+            float sz = -0.2F * Mth.sin(swing * Mth.PI);
+            pose.translate(side * sx, sy, sz);
+        }
+        pose.translate(side * 0.56F, -0.52F + equip * -0.6F, -0.72F);
+        if (swing > 0.001F) {
+            float f = Mth.sin(swing * swing * Mth.PI);
+            float f1 = Mth.sin(Mth.sqrt(swing) * Mth.PI);
+            pose.rotateDegrees(Axis.YP, side * (45.0F + f * -20.0F));
+            pose.rotateDegrees(Axis.ZP, side * f1 * -20.0F);
+            pose.rotateDegrees(Axis.XP, f1 * -80.0F);
+            pose.rotateDegrees(Axis.YP, side * -45.0F);
+        }
+
+        FIRST_PERSON_DUAL_CLAW_STATE.clear();
+        mc.getItemModelResolver().updateForLiving(
+                FIRST_PERSON_DUAL_CLAW_STATE,
+                stack,
+                isRight ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                mc.player
+        );
+        FIRST_PERSON_DUAL_CLAW_STATE.submit(
+                pose,
+                event.getSubmitNodeCollector(),
+                event.getPackedLight(),
+                OverlayTexture.NO_OVERLAY,
+                0
+        );
+        pose.popPose();
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

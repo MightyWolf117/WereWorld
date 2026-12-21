@@ -276,6 +276,16 @@ public class NutritionManager {
         p.lastSyncedSat = mappedSat;
     }
 
+    public static void drainHungerAndSaturation(ServerPlayer sp, double fraction) {
+        NutritionSavedData data = NutritionSavedData.get((ServerLevel) sp.level());
+        PlayerNutritionProfile p = data.getOrCreate(sp.getUUID());
+        p.hunger = Math.max(0.0, p.hunger * (1.0 - fraction));
+        p.saturation = Math.max(0.0, p.saturation * (1.0 - fraction));
+        data.setDirty();
+        pushToVanillaFoodData(sp.getFoodData(), p);
+        syncTo(sp, p);
+    }
+
     public static void syncTo(ServerPlayer sp, PlayerNutritionProfile p) {
         DietType diet = evaluateDiet(p);
         PacketDistributor.sendToPlayer(sp, new SyncNutritionPayload(

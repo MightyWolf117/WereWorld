@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/silver_armored_claws"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:silver_armored_claws"
   }
 }

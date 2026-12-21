@@ -125,7 +125,6 @@ public class WerewolfEntity extends Monster implements GeoEntity {
     public WerewolfEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 15;
-        this.setPersistenceRequired();
     }
 
     @Override
@@ -156,6 +155,11 @@ public class WerewolfEntity extends Monster implements GeoEntity {
     public void triggerDance(int ticks) {
         this.danceTicks = Math.max(this.danceTicks, ticks);
         this.setDancing(true);
+    }
+
+    public void stopDancing() {
+        this.danceTicks = 0;
+        this.setDancing(false);
     }
 
     public boolean isFestive() {
@@ -205,7 +209,17 @@ public class WerewolfEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
+        if (this instanceof NyxarBossEntity) {
+            return false;
+        }
+        var pd = this.getPersistentData();
+        if (!pd.getStringOr(com.wereworld.faction.FactionManager.TAG_ALLIED_DRUID_OWNER, "").isEmpty()
+                || !pd.getStringOr(com.wereworld.worldgen.LunarPortalManager.TAG_COMPANION_OWNER, "").isEmpty()
+                || pd.getBooleanOr(com.wereworld.worldgen.LunarPortalManager.TAG_CORRUPTED_HUNTER, false)
+                || pd.getBooleanOr("wereworld_cinematic_minion", false)) {
+            return false;
+        }
+        return true;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -232,6 +246,11 @@ public class WerewolfEntity extends Monster implements GeoEntity {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
                 (target, level) -> {
                     if (!(target instanceof Player p)) return false;
+                    if (!(this instanceof NyxarBossEntity)
+                            && com.wereworld.faction.FactionManager.isWildWerewolfNeutral(p)
+                            && this.getLastHurtByMob() != p) {
+                        return false;
+                    }
                     if (!(this instanceof NyxarBossEntity)
                             && com.wereworld.event.SpecialGearHandler.hasFullWerewolfLightArmor(p)
                             && this.getLastHurtByMob() != p) {
@@ -291,6 +310,9 @@ public class WerewolfEntity extends Monster implements GeoEntity {
             if (mob instanceof AlphaWerewolfEntity || mob instanceof NyxarBossEntity || mob instanceof DruidWerewolfEntity) {
                 return false;
             }
+            if (com.wereworld.performance.MobPerformanceManager.isHibernated(mob)) {
+                return false;
+            }
             if ((mob.tickCount + mob.getId()) % 10 != 0) {
                 return false;
             }
@@ -345,11 +367,14 @@ public class WerewolfEntity extends Monster implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            if (!mob.avoidsWolfsbane()) {
+            if (!mob.avoidsWolfsbane() || com.wereworld.performance.MobPerformanceManager.isHibernated(mob)) {
                 return false;
             }
-            // Reducido 1:8 (de cada 10 ticks a cada 80 ticks) para evitar escaneos intensivos de bloques
+            // Reducido 1:8 (de cada 10 ticks a cada 80 ticks) y solo si el mob está activo cerca de un jugador
             if ((mob.tickCount + mob.getId()) % 80 != 0) {
+                return false;
+            }
+            if (mob.level().getNearestPlayer(mob, 40.0) == null) {
                 return false;
             }
             net.minecraft.world.phys.Vec3 threatPos = findNearestWolfsbaneThreat();
@@ -385,18 +410,21 @@ public class WerewolfEntity extends Monster implements GeoEntity {
                     || nearestPlayer.getOffhandItem().is(ModItems.WOLFSBANE.get()))) {
                 return nearestPlayer.position();
             }
-            // 2. Bloques de Wolfsbane plantados en el entorno
+            // 2. Bloques de Wolfsbane plantados en el entorno inmediato (con corte temprano)
             net.minecraft.core.BlockPos origin = mob.blockPosition();
-            int r = (int) this.detectRadius;
+            int r = Math.min(6, (int) this.detectRadius);
             net.minecraft.core.BlockPos best = null;
             double bestDist = Double.MAX_VALUE;
             for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
-                    origin.offset(-r, -2, -r), origin.offset(r, 2, r))) {
+                    origin.offset(-r, -1, -r), origin.offset(r, 1, r))) {
                 if (mob.level().getBlockState(pos).is(com.wereworld.registry.ModBlocks.WOLFSBANE.get())) {
                     double d = pos.distSqr(origin);
                     if (d < bestDist) {
                         bestDist = d;
                         best = pos.immutable();
+                        if (d <= 9.0) {
+                            break;
+                        }
                     }
                 }
             }
@@ -431,6 +459,10 @@ public class WerewolfEntity extends Monster implements GeoEntity {
     public void aiStep() {
         super.aiStep();
 
+        if (!this.level().isClientSide() && com.wereworld.performance.MobPerformanceManager.isHibernated(this)) {
+            return;
+        }
+
         int eat = this.getEatTicks();
         if (eat > 0) {
             if (!this.level().isClientSide()) {
@@ -442,33 +474,35 @@ public class WerewolfEntity extends Monster implements GeoEntity {
                     this.heal(6.0F);
                 }
             }
-        } else if (!this.level().isClientSide() && this.tickCount % 160 == 0 && this.getTarget() == null
+        } else if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 160 == 0 && this.getTarget() == null
                 && this.getHealth() < this.getMaxHealth()) {
             // Si está herido fuera de combate, saca un trozo de carne y lo mastica entre
             // sus manos para curarse
             this.setEatTicks(60);
         }
 
-        // Modificador Nocturno: Furia de la Noche (Velocidad x2 y Resistencia x2
-        // equivalente a armadura de hierro completa)
-        if (!this.level().isClientSide() && this.tickCount % 20 == 0) {
+        // Modificador Nocturno: Furia de la Noche (solo se aplica/retira cuando cambia el estado día/noche)
+        if (!this.level().isClientSide() && (this.tickCount + this.getId()) % 20 == 0) {
             boolean isNight = this.level().getSkyDarken() >= 4;
             var speedAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
-            var armorAttr = this.getAttribute(Attributes.ARMOR);
-
             if (speedAttr != null) {
-                speedAttr.removeModifier(NIGHT_SPEED_MODIFIER_ID);
-                if (isNight) {
+                boolean hasMod = speedAttr.hasModifier(NIGHT_SPEED_MODIFIER_ID);
+                if (isNight && !hasMod) {
                     speedAttr.addPermanentModifier(new AttributeModifier(NIGHT_SPEED_MODIFIER_ID, 0.35D,
                             AttributeModifier.Operation.ADD_VALUE));
+                } else if (!isNight && hasMod) {
+                    speedAttr.removeModifier(NIGHT_SPEED_MODIFIER_ID);
                 }
             }
 
+            var armorAttr = this.getAttribute(Attributes.ARMOR);
             if (armorAttr != null) {
-                armorAttr.removeModifier(NIGHT_ARMOR_MODIFIER_ID);
-                if (isNight) {
+                boolean hasMod = armorAttr.hasModifier(NIGHT_ARMOR_MODIFIER_ID);
+                if (isNight && !hasMod) {
                     armorAttr.addPermanentModifier(new AttributeModifier(NIGHT_ARMOR_MODIFIER_ID, 8.0D,
                             AttributeModifier.Operation.ADD_VALUE));
+                } else if (!isNight && hasMod) {
+                    armorAttr.removeModifier(NIGHT_ARMOR_MODIFIER_ID);
                 }
             }
         }
@@ -669,7 +703,8 @@ public class WerewolfEntity extends Monster implements GeoEntity {
             if (this.isSleeping()) {
                 return state.setAndContinue(ANIM_SLEEP);
             }
-            if (this.isDancing()) {
+            if (this.isDancing() || (this.level().isClientSide()
+                    && com.wereworld.network.SyncDancePayload.isEntityDancingClient(this.getId(), this.level().getGameTime()))) {
                 return state.setAndContinue(ANIM_DANCE);
             }
             if (this.isEatingFood()) {
@@ -678,7 +713,7 @@ public class WerewolfEntity extends Monster implements GeoEntity {
             if (this.isInWater() && !this.onGround()) {
                 return state.setAndContinue(ANIM_SWIM);
             }
-            if (state.isMoving()) {
+            if (state.isMoving() || (this.isNoAi() && (this.isAggressive() || this.isSprinting()))) {
                 if (this.isAggressive() || this.isSprinting()) {
                     return state.setAndContinue(ANIM_SPRINT);
                 }

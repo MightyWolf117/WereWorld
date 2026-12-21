@@ -1,139 +1,609 @@
 {
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "wereworld:block/beverage_barrel_front_working",
     "up": "wereworld:block/beverage_barrel_top",
     "down": "wereworld:block/beverage_barrel_bottom",
+    "particle": "wereworld:block/beverage_barrel_front_working",
     "north": "wereworld:block/beverage_barrel_front_working",
     "side": "wereworld:block/beverage_barrel_side"
   },
   "elements": [
     {
-      "name": "staves",
+      "name": "barrel_body",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#north"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#up"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "name": "spigot_tap",
+      "from": [
+        7,
+        5,
+        -0.8
+      ],
+      "to": [
+        9,
+        7.2,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            9,
+            11
+          ],
+          "texture": "#north"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            8,
+            16,
+            11
+          ],
+          "texture": "#north"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            1.5,
+            11
+          ],
+          "texture": "#north"
+        },
+        "up": {
+          "uv": [
+            7,
+            0,
+            9,
+            1.5
+          ],
+          "texture": "#north"
+        },
+        "down": {
+          "uv": [
+            7,
+            14.5,
+            9,
+            16
+          ],
+          "texture": "#north"
+        }
+      }
+    },
+    {
+      "name": "top_bung",
+      "from": [
+        6.5,
+        16,
+        6.5
+      ],
+      "to": [
+        9.5,
+        17,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ],
+          "texture": "#up"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ],
+          "texture": "#up"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ],
+          "texture": "#up"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            1
+          ],
+          "texture": "#up"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ],
+          "texture": "#up"
+        }
+      }
+    },
+    {
+      "name": "hoop_low_n",
       "from": [
         0.5,
-        0,
+        2,
         0.5
       ],
       "to": [
         15.5,
-        16,
+        4,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            14
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            0.5,
+            14
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            12,
+            16,
+            14
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            12,
+            16,
+            12.5
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            12.5
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "hoop_low_s",
+      "from": [
+        0.5,
+        2,
+        15
+      ],
+      "to": [
+        15.5,
+        4,
         15.5
       ],
       "faces": {
-        "up": {
-          "texture": "#up"
-        },
-        "down": {
-          "texture": "#down"
-        },
-        "north": {
-          "texture": "#north"
+        "east": {
+          "uv": [
+            15.5,
+            12,
+            16,
+            14
+          ],
+          "texture": "#side"
         },
         "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            14
+          ],
           "texture": "#side"
         },
         "west": {
+          "uv": [
+            0,
+            12,
+            0.5,
+            14
+          ],
           "texture": "#side"
         },
-        "east": {
+        "up": {
+          "uv": [
+            0,
+            12,
+            16,
+            12.5
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            12.5
+          ],
           "texture": "#side"
         }
       }
     },
     {
-      "name": "lower_hoop",
+      "name": "hoop_low_w",
       "from": [
-        0,
+        0.5,
         2,
-        0
+        1
       ],
       "to": [
-        16,
+        1,
         4,
-        16
+        15
       ],
       "faces": {
+        "west": {
+          "uv": [
+            1,
+            12,
+            15,
+            14
+          ],
+          "texture": "#side"
+        },
         "up": {
+          "uv": [
+            0,
+            12,
+            0.5,
+            14
+          ],
           "texture": "#side"
         },
         "down": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
+          "uv": [
+            0,
+            12,
+            0.5,
+            14
+          ],
           "texture": "#side"
         }
       }
     },
     {
-      "name": "upper_hoop",
+      "name": "hoop_low_e",
       "from": [
-        0,
+        15,
+        2,
+        1
+      ],
+      "to": [
+        15.5,
+        4,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            12,
+            15,
+            14
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            12,
+            16,
+            14
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            15.5,
+            12,
+            16,
+            14
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "hoop_hi_n",
+      "from": [
+        0.5,
         12,
-        0
-      ],
-      "to": [
-        16,
-        14,
-        16
-      ],
-      "faces": {
-        "up": {
-          "texture": "#side"
-        },
-        "down": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        }
-      }
-    },
-    {
-      "name": "spigot",
-      "from": [
-        7,
-        5,
-        -1
-      ],
-      "to": [
-        9,
-        8,
         0.5
       ],
+      "to": [
+        15.5,
+        14,
+        1
+      ],
       "faces": {
-        "up": {
-          "texture": "#north"
-        },
-        "down": {
-          "texture": "#north"
-        },
         "north": {
-          "texture": "#north"
-        },
-        "west": {
-          "texture": "#north"
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
         },
         "east": {
-          "texture": "#north"
+          "uv": [
+            0,
+            2,
+            0.5,
+            4
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            2.5
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            2.5
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "hoop_hi_s",
+      "from": [
+        0.5,
+        12,
+        15
+      ],
+      "to": [
+        15.5,
+        14,
+        15.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            15.5,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            0.5,
+            4
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            2.5
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            2.5
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "hoop_hi_w",
+      "from": [
+        0.5,
+        12,
+        1
+      ],
+      "to": [
+        1,
+        14,
+        15
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            0.5,
+            4
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            0.5,
+            4
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "hoop_hi_e",
+      "from": [
+        15,
+        12,
+        1
+      ],
+      "to": [
+        15.5,
+        14,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            2,
+            15,
+            4
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            15.5,
+            2,
+            16,
+            4
+          ],
+          "texture": "#side"
         }
       }
     }

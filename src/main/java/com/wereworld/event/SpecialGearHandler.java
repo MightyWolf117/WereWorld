@@ -40,7 +40,15 @@ public class SpecialGearHandler {
         // ========================================================
         // Solo escanear inventario si existen efectos activos (evita recorrer 14 slots cada tick)
         if (player.tickCount % 5 == 0 && !player.getActiveEffects().isEmpty() && hasSilverGear(player)) {
-            player.removeAllEffects();
+            boolean keepLycanNv = player.getPersistentData().getBooleanOr("wereworld_lycanthrope", false)
+                    && player.getPersistentData().getBooleanOr("wereworld_transformed", false);
+            var activeCopy = new java.util.ArrayList<>(player.getActiveEffects());
+            for (MobEffectInstance inst : activeCopy) {
+                if (keepLycanNv && inst.getEffect().equals(MobEffects.NIGHT_VISION)) {
+                    continue;
+                }
+                player.removeEffect(inst.getEffect());
+            }
             if (player.tickCount % 20 == 0 && player.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 2, 0.2, 0.3, 0.2, 0.02);
             }

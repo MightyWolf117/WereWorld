@@ -30,6 +30,10 @@ public class MobPerformanceManager {
 
     private static final String TAG_PERF_HIBERNATED = "wereworld_perf_hibernated";
 
+    public static boolean isHibernated(Mob mob) {
+        return mob != null && (mob.isNoAi() || mob.getPersistentData().getBooleanOr(TAG_PERF_HIBERNATED, false));
+    }
+
     private static boolean isExcludedBossOrPlayer(LivingEntity entity) {
         return entity instanceof Player
                 || entity instanceof NyxarBossEntity

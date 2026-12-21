@@ -1,19 +1,19 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.network.StartPitRunPayload;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * Pantalla de entrada del Foso de los Caídos:
- * Permite elegir la duración de la incursión (3, 5, 10 o 15 min) y,
- * si tocó la Pasiva 7, elegir qué estadística sacrificar.
+ * Pantalla de entrada del Foso de los Caídos sobre UnlimitedScreen.
  */
-public class PitTimerScreen extends Screen {
+public class PitTimerScreen extends WereWorldScreen {
 
     private static final String[] SACRIFICE_KEYS = {"", "attack", "defense", "max_health", "piercing", "crit_chance", "crit_damage"};
 
@@ -22,8 +22,18 @@ public class PitTimerScreen extends Screen {
     private int sacrificeIdx = 1;
 
     public PitTimerScreen(int passiveId) {
-        super(Component.translatable("gui.wereworld.pit.title"));
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "pit_timer"),
+                Component.translatable("gui.wereworld.pit.title"), null);
         this.passiveId = passiveId;
+    }
+
+    @Override
+    public void onWindowInit() {
+        int px = (this.width - 280) / 2;
+        int py = (this.height / 2) - 94;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "pit_timer_panel"),
+                UiRect.of(px, py, 280, 190), null, 0xFFA855F7, 7.0F));
     }
 
     @Override
@@ -74,8 +84,6 @@ public class PitTimerScreen extends Screen {
         int panelH = 190;
         int px = cx - panelW / 2;
         int py = cy - 94;
-
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFA855F7);
 
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 8, 0xFFFFD54F);

@@ -13,6 +13,9 @@
     "wereworld:dark_pine_door",
     "wereworld:dark_pine_trapdoor",
     "wereworld:dark_pine_pressure_plate",
-    "wereworld:dark_pine_button"
+    "wereworld:dark_pine_button",
+    "wereworld:fermentation_barrel",
+    "wereworld:beverage_barrel",
+    "wereworld:food_processing_table"
   ]
 }

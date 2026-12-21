@@ -7,20 +7,25 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
+import com.unlimited.api.sanitization.VanillaSanitizer;
+import com.unlimited.handler.EntityStatsHandler;
+import com.unlimited.handler.EntityStatsHandler.EntityStatSheet;
 import com.wereworld.WereWorld;
+import com.wereworld.integration.UnlimitedBridge;
 import com.wereworld.network.SyncRpgStatsPayload;
 import com.wereworld.registry.ModMobEffects;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -47,6 +52,8 @@ public class RpgStatsManager {
     public static final Identifier RPG_DEFENSE_ID = Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_defense");
     public static final Identifier RPG_ATTACK_ID = Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_attack");
     public static final Identifier RPG_LUCK_ID = Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_okami_luck");
+    public static final Identifier RPG_DIAMOND_RANGE_ID = Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_diamond_range");
+    public static final Identifier RPG_MAX_ABSORPTION_ID = Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_max_absorption");
 
     public static final String TAG_ACCUMULATED_XP = "wereworld_accumulated_xp";
 
@@ -103,146 +110,80 @@ public class RpgStatsManager {
     }
 
     /**
-     * Recalcula los valores originales (limpiando primero cualquier modificador RPG),
-     * aplica los bonos de accesorios + árbol de habilidades + efectos activos y sincroniza al cliente.
+     * Recalcula los valores originales (aislados vía Unlimited EntityStatSheet),
+     * ejecuta las reglas priorizadas de Unlimited API, aplica deltas seguros y sincroniza al cliente.
      */
     public static void recalculateAndApply(ServerPlayer player) {
+        UnlimitedBridge.init();
         ServerLevel sl = (ServerLevel) player.level();
         RpgStatsSavedData data = getData(sl);
         RpgStatsProfile profile = data.getOrCreate(player.getUUID());
         long now = getWorldNow(sl);
 
-        // 1. Retirar temporalmente los modificadores RPG para leer el valor original puro
+        // 1. Retirar modificadores gestionados por WereWorld para leer el valor puro vanilla/externo
+        EntityStatsHandler.removeModifier(player, Attributes.MAX_HEALTH, RPG_MAX_HEALTH_ID);
+        EntityStatsHandler.removeModifier(player, Attributes.ARMOR, RPG_DEFENSE_ID);
+        EntityStatsHandler.removeModifier(player, Attributes.ATTACK_DAMAGE, RPG_ATTACK_ID);
+        EntityStatsHandler.removeModifier(player, Attributes.LUCK, RPG_LUCK_ID);
+        EntityStatsHandler.removeModifier(player, Attributes.ENTITY_INTERACTION_RANGE, RPG_DIAMOND_RANGE_ID);
+        EntityStatsHandler.removeModifier(player, Attributes.MAX_ABSORPTION, RPG_MAX_ABSORPTION_ID);
+
         AttributeInstance hpAttr = player.getAttribute(Attributes.MAX_HEALTH);
         AttributeInstance defAttr = player.getAttribute(Attributes.ARMOR);
         AttributeInstance atkAttr = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeInstance luckAttr = player.getAttribute(Attributes.LUCK);
 
-        if (hpAttr != null) hpAttr.removeModifier(RPG_MAX_HEALTH_ID);
-        if (defAttr != null) defAttr.removeModifier(RPG_DEFENSE_ID);
-        if (atkAttr != null) atkAttr.removeModifier(RPG_ATTACK_ID);
-        if (luckAttr != null) luckAttr.removeModifier(RPG_LUCK_ID);
+        double rawHp = VanillaSanitizer.positive(hpAttr != null ? hpAttr.getBaseValue() : 20.0, 1.0, 20.0);
+        double rawDef = VanillaSanitizer.nonNegative(defAttr != null ? defAttr.getValue() : 0.0, 0.0);
+        double rawAtk = VanillaSanitizer.nonNegative(atkAttr != null ? atkAttr.getValue() : 1.0, 1.0);
 
-        // Aislamiento de stats base en nuestro motor propio (evita oscilaciones por modificadores externos o cambios de forma)
-        double rawHp = hpAttr != null ? hpAttr.getBaseValue() : 20.0;
-        double rawDef = defAttr != null ? defAttr.getValue() : 0.0;
-        double rawAtk = atkAttr != null ? atkAttr.getValue() : 1.0;
-
-        boolean changed = profile.baseMaxHealth != rawHp
-                || profile.baseDefense != rawDef
-                || profile.baseAttack != rawAtk;
+        boolean changed = Math.abs(profile.baseMaxHealth - rawHp) > 0.0001
+                || Math.abs(profile.baseDefense - rawDef) > 0.0001
+                || Math.abs(profile.baseAttack - rawAtk) > 0.0001;
         profile.baseMaxHealth = rawHp;
         profile.baseDefense = rawDef;
         profile.baseAttack = rawAtk;
         if (changed) {
             data.setDirty();
-            }
-
-        // 2. Recalcular bonos de árbol de habilidades + 6 accesorios equipados + dieta + Hoja Infernal
-        profile.recomputeSkillBranchTotals();
-        RpgGearManager.applyGearBonuses(player, profile);
-        ProgressionManager.applyProgressionBonuses(player, profile);
-        com.wereworld.nutrition.NutritionManager.applyDietBonuses(player, profile);
-        var pd = player.getPersistentData();
-        profile.gearFlatAttack += pd.getDoubleOr("wereworld_infernal_bonus_attack", 0.0);
-        profile.gearFlatDefense += pd.getDoubleOr("wereworld_infernal_bonus_defense", 0.0);
-        profile.gearFlatMaxHealth += pd.getDoubleOr("wereworld_infernal_bonus_max_health", 0.0);
-        profile.gearFlatCritDamage += pd.getDoubleOr("wereworld_infernal_bonus_crit_damage", 0.0);
-        profile.gearFlatPiercing += pd.getDoubleOr("wereworld_infernal_bonus_piercing", 0.0);
-        com.wereworld.dungeon.PitOfTheFallenManager.applyPassive7Sacrifice(player, profile);
-
-        // 2.5 Efectos de poción / estado activos (Resistencia vanilla, Depredador APEX)
-        var resEffect = player.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
-        if (resEffect != null) {
-            profile.gearPctResistance += (resEffect.getAmplifier() + 1) * 20.0;
-        }
-        if (profile.hasApexPassive || player.hasEffect(ModMobEffects.APEX_PREDATOR)) {
-            double maxHpNow = Math.max(1.0, player.getMaxHealth());
-            double hpPctRemaining = Math.clamp(player.getHealth() / maxHpNow, 0.0, 1.0) * 100.0;
-            double hpPctMissing = Math.max(0.0, 100.0 - hpPctRemaining);
-            profile.gearPctAttack += hpPctRemaining;
-            profile.gearPctCritChance += (hpPctMissing / 1.5) * 2.5;
-            profile.gearPctCritDamage += (hpPctMissing / 1.5) * 3.0;
         }
 
-        // 3. Calcular Suerte y Robo de Vida totales para la ventana de Stats
-        double lifeMult = 1.0 + com.wereworld.nutrition.NutritionManager.getDietLifeBonusMultiplier(player)
-                + (ProgressionManager.getInvestedLifeCategoryPct(player) / 100.0);
-        double okamiLuck = profile.hasOkamiGod ? 30.0 : 0.0;
-        if (luckAttr != null && okamiLuck > 0.0) {
-            luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, okamiLuck, AttributeModifier.Operation.ADD_VALUE));
-            }
-        profile.finalLuck = (luckAttr != null ? luckAttr.getValue() : okamiLuck) * lifeMult;
+        // Registrar snapshot base aislado y ejecutar todas las reglas en EntityStatsHandler
+        EntityStatSheet sheet = EntityStatsHandler.getStats(player);
+        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_HP_SNAPSHOT, rawHp);
+        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_DEF_SNAPSHOT, rawDef);
+        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_ATK_SNAPSHOT, rawAtk);
+        sheet = EntityStatsHandler.recalculate(player);
 
-        double lifesteal = 0.0;
-        int wildLevel = player.getPersistentData().getIntOr("wereworld_wild_level", 0);
-        if (wildLevel >= 15) lifesteal += 5.0;
-        if (profile.lifestealExpireAt > now) lifesteal += 50.0;
-        profile.finalLifestealPct = lifesteal * lifeMult;
+        // 2. Aplicar únicamente el delta sanitizado sobre los atributos vanilla/NeoForge
+        double finalHp = sheet.get(UnlimitedBridge.STAT_MAX_HEALTH, profile.getFinalMaxHealth());
+        double finalDef = sheet.get(UnlimitedBridge.STAT_DEFENSE, profile.getFinalDefense());
+        double finalAtk = sheet.get(UnlimitedBridge.STAT_ATTACK, profile.getFinalAttack());
 
-        // Heridas Profundas (armadura) y Daño Infligido (Salvaje Nv. 51-99)
-        double dwArmor = 0.0;
-        for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            if (com.wereworld.event.DeepWoundsAndCerberusHandler.hasDeepWounds(player.getItemBySlot(s))) {
-                dwArmor += 8.0;
-            }
+        applyDeltaModifier(player, Attributes.MAX_HEALTH, RPG_MAX_HEALTH_ID, finalHp - rawHp, true);
+        applyDeltaModifier(player, Attributes.ARMOR, RPG_DEFENSE_ID, finalDef - rawDef, false);
+        applyDeltaModifier(player, Attributes.ATTACK_DAMAGE, RPG_ATTACK_ID, finalAtk - rawAtk, false);
+        if (profile.diamondBonusRange > 0.0) {
+            EntityStatsHandler.applyModifier(player, Attributes.ENTITY_INTERACTION_RANGE, RPG_DIAMOND_RANGE_ID,
+                    Math.min(64.0, profile.diamondBonusRange), AttributeModifier.Operation.ADD_VALUE, false);
         }
-        profile.finalDeepWoundsPct = Math.min(32.0, dwArmor);
-        boolean isWerewolf = com.wereworld.lycanthropy.LycanthropyManager.isLycanthrope(player)
-                && com.wereworld.lycanthropy.LycanthropyManager.isTransformed(player);
-        profile.finalDamageDealtPct = (isWerewolf && wildLevel >= 51) ? (Math.min(99, wildLevel) - 50) : 0.0;
-
-        com.wereworld.enchantment.EnchantmentEffectsHandler.applyRpgStatHooks(player, profile, luckAttr);
-        com.wereworld.nutrition.FoodStatBuffManager.applyFoodBuffs(player, profile, luckAttr);
-        com.wereworld.dungeon.PitQuestManager.applyTimedBuffs(player, profile);
-        if (player.hasEffect(com.wereworld.registry.ModMobEffects.HEAT_VULNERABILITY)) {
-            profile.gearFlatResistance -= 25.0;
+        if (profile.unleashedLycanthropyActive || player.getAbsorptionAmount() > 0.0F) {
+            EntityStatsHandler.applyModifier(player, Attributes.MAX_ABSORPTION, RPG_MAX_ABSORPTION_ID,
+                    Math.max(60.0, finalHp), AttributeModifier.Operation.ADD_VALUE, false);
         }
-
-        // Override de Modo Creativo (se configura en Creativo y se conserva en Survival si Override está activo)
-        var cpd = player.getPersistentData();
-        if (cpd.getBooleanOr("wereworld_creative_stats_active", false)) {
-            profile.creativeOverride = true;
-            profile.creativeHp = cpd.getDoubleOr("wereworld_cs_hp", 20.0);
-            profile.finalLifestealPct = cpd.getDoubleOr("wereworld_cs_ls", 0.0);
-            profile.finalLuck = cpd.getDoubleOr("wereworld_cs_luck", 0.0);
-            profile.creativeAtk = cpd.getDoubleOr("wereworld_cs_atk", 1.0);
-            profile.creativePierce = cpd.getDoubleOr("wereworld_cs_pierce", 0.0);
-            profile.creativeCc = cpd.getDoubleOr("wereworld_cs_cc", 5.0);
-            profile.creativeCd = cpd.getDoubleOr("wereworld_cs_cd", 50.0);
-            profile.creativeDef = cpd.getDoubleOr("wereworld_cs_def", 0.0);
-            profile.creativeRes = cpd.getDoubleOr("wereworld_cs_res", 0.0);
-            if (luckAttr != null) {
-                luckAttr.removeModifier(RPG_LUCK_ID);
-                luckAttr.addTransientModifier(new AttributeModifier(RPG_LUCK_ID, profile.finalLuck, AttributeModifier.Operation.ADD_VALUE));
-            }
-        } else {
-            profile.creativeOverride = false;
-        }
-
-        // 4. Aplicar únicamente el delta sobre la base original
-        double finalHp = profile.creativeOverride ? profile.creativeHp : profile.getFinalMaxHealth();
-        double finalDef = profile.creativeOverride ? profile.creativeDef : profile.getFinalDefense();
-        double finalAtk = profile.getFinalAttack();
-
-        applyDeltaModifier(hpAttr, RPG_MAX_HEALTH_ID, finalHp - rawHp);
-        applyDeltaModifier(defAttr, RPG_DEFENSE_ID, finalDef - rawDef);
-        applyDeltaModifier(atkAttr, RPG_ATTACK_ID, finalAtk - rawAtk);
 
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
-            }
+        }
 
         syncToClient(player, profile, now);
         com.wereworld.enchantment.EnchantmentEffectsHandler.syncCombatIndicators(player);
-        }
+    }
 
-    private static void applyDeltaModifier(AttributeInstance attr, Identifier id, double delta) {
-        if (attr == null) return;
-        if (Math.abs(delta) > 0.0001) {
-            attr.addTransientModifier(new AttributeModifier(id, delta, AttributeModifier.Operation.ADD_VALUE));
-            }
+    private static void applyDeltaModifier(ServerPlayer player, Holder<Attribute> attr, Identifier id, double delta, boolean persistent) {
+        double safeDelta = VanillaSanitizer.finite(delta, 0.0D);
+        if (Math.abs(safeDelta) > 0.0001D) {
+            EntityStatsHandler.applyModifier(player, attr, id, safeDelta, AttributeModifier.Operation.ADD_VALUE, persistent);
         }
+    }
 
     public static void syncToClient(ServerPlayer player, RpgStatsProfile p, long now) {
         int flags = (p.hasApexPassive ? 1 : 0)
@@ -256,8 +197,8 @@ public class RpgStatsManager {
                 p.baseMaxHealth, p.baseDefense, p.baseAttack,
                 p.getFinalMaxHealth(), p.getFinalDefense(), p.getFinalAttack(),
                 p.getFinalResistance(), p.getFinalPiercing(),
-                p.getFinalCritChance(), p.getFinalCritDamage(),
-                p.finalLuck, p.finalLifestealPct,
+                p.getFinalCritChance(), p.getFinalCritDamage(), p.getFinalCritResistance(),
+                p.finalLuck, p.finalLifestealPct, p.finalDeepWoundsPct, p.finalDamageDealtPct,
                 p.getFlatBonusMaxHealth(), p.getPctBonusMaxHealth(),
                 p.getFlatBonusDefense(), p.getPctBonusDefense(),
                 p.getFlatBonusAttack(), p.getPctBonusAttack(),
@@ -266,23 +207,49 @@ public class RpgStatsManager {
                 p.getFlatBonusCritChance(), p.getPctBonusCritChance(),
                 p.getFlatBonusCritDamage(), p.getPctBonusCritDamage(),
                 p.predationSteps, p.mysticismSteps, p.duskSteps, p.okamiSteps,
-                flags, fortCd, okamiCd
+                flags, fortCd, okamiCd,
+                p.ironSetPieces, p.goldSetPieces, p.diamondSetPieces,
+                p.netheriteSetPieces, p.wolfiteSetPieces, p.trueWolfiteSetPieces,
+                p.luckySevenDropBonusPct, p.diamondBonusRange
         ));
         }
 
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
+            ServerLevel sl = (ServerLevel) sp.level();
+            RpgStatsProfile profile = getData(sl).getOrCreate(sp.getUUID());
+            double savedHp = profile.lastSavedHealth;
             recalculateAndApply(sp);
+            if (savedHp > 0.0D && sp.isAlive()) {
+                float targetHp = (float) Math.min(sp.getMaxHealth(), savedHp);
+                if (targetHp > sp.getHealth() || (savedHp < sp.getHealth() && savedHp > 0.5D)) {
+                    sp.setHealth(Math.max(1.0F, targetHp));
+                }
             }
         }
+    }
 
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             recalculateAndApply(sp);
-            }
+            RpgStatsSavedData data = getData((ServerLevel) sp.level());
+            data.getOrCreate(sp.getUUID()).lastSavedHealth = sp.getMaxHealth();
+            data.setDirty();
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            RpgStatsSavedData data = getData((ServerLevel) sp.level());
+            RpgStatsProfile profile = data.getOrCreate(sp.getUUID());
+            profile.lastSavedHealth = sp.isAlive() ? sp.getHealth() : -1.0D;
+            data.setDirty();
+            EntityStatsHandler.clearEntity(sp);
+        }
+    }
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
@@ -298,6 +265,14 @@ public class RpgStatsManager {
         RpgStatsSavedData data = getData(sl);
         RpgStatsProfile p = data.getOrCreate(sp.getUUID());
         long now = getWorldNow(sl);
+
+        if (sp.tickCount % 20 == 0 && sp.isAlive()) {
+            double curHp = sp.getHealth();
+            if (Math.abs(curHp - p.lastSavedHealth) > 0.25D) {
+                p.lastSavedHealth = curHp;
+                data.setDirty();
+            }
+        }
 
         // 1. Gestión de Mura Inamovible / Fortaleza
         if (p.hasImmovableWall) {

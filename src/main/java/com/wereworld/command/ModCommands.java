@@ -92,9 +92,90 @@ public class ModCommands {
                     .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                     .then(Commands.argument("target", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                java.util.List.of("dark_pine_forest", "nyxar_dungeon", "hunter_cabin", "hunter_village", "wolf_nation", "cerberus_bastion", "pit_of_fallen"), builder))
+                                java.util.List.of("dark_pine_forest", "nyxar_dungeon", "hunter_cabin", "hunter_village", "wolf_nation", "wild_den", "cerberus_bastion", "pit_of_fallen"), builder))
                         .executes(context -> executeLocate(context.getSource(),
                                 com.mojang.brigadier.arguments.StringArgumentType.getString(context, "target")))
+                    )
+                )
+                .then(Commands.literal("faction")
+                    .then(Commands.literal("status").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            var f = com.wereworld.faction.FactionManager.getFaction(sp);
+                            int rep = com.wereworld.faction.FactionManager.getReputation(sp);
+                            int rank = com.wereworld.faction.FactionManager.getRank(sp);
+                            sp.sendSystemMessage(Component.translatable("gui.wereworld.faction.current",
+                                    Component.translatable("faction.wereworld." + f.id), rank));
+                            sp.sendSystemMessage(Component.translatable("gui.wereworld.faction.rep", rep, 1000));
+                        }
+                        return 1;
+                    }))
+                    .then(Commands.literal("leave").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            com.wereworld.faction.FactionManager.leaveFaction(sp);
+                        }
+                        return 1;
+                    }))
+                    .then(Commands.literal("join")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                    java.util.List.of("hunters", "wild_werewolves", "true_werewolves"), builder))
+                            .executes(ctx -> {
+                                if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                    com.wereworld.faction.FactionManager.joinFaction(sp, com.wereworld.faction.FactionType.byId(id));
+                                }
+                                return 1;
+                            })
+                        )
+                    )
+                    .then(Commands.literal("summon").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            com.wereworld.faction.FactionManager.summonFactionAllies(sp);
+                        }
+                        return 1;
+                    }))
+                    .then(Commands.literal("portal").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            com.wereworld.worldgen.LunarPortalManager.activateFactionVillagePortal(sp);
+                        }
+                        return 1;
+                    }))
+                    .then(Commands.literal("passive")
+                        .executes(ctx -> {
+                            if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                com.wereworld.worldgen.LunarPortalManager.toggleLunarPassive(sp);
+                            }
+                            return 1;
+                        })
+                        .then(Commands.argument("state", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                    java.util.List.of("on", "off", "toggle"), builder))
+                            .executes(ctx -> {
+                                if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                    String state = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "state");
+                                    if ("on".equalsIgnoreCase(state)) {
+                                        com.wereworld.worldgen.LunarPortalManager.setLunarPassiveEnabled(sp, true);
+                                    } else if ("off".equalsIgnoreCase(state)) {
+                                        com.wereworld.worldgen.LunarPortalManager.setLunarPassiveEnabled(sp, false);
+                                    } else {
+                                        com.wereworld.worldgen.LunarPortalManager.toggleLunarPassive(sp);
+                                    }
+                                }
+                                return 1;
+                            })
+                        )
+                    )
+                    .then(Commands.literal("addrep")
+                        .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                        .then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1000, 1000))
+                            .executes(ctx -> {
+                                if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                    int amt = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "amount");
+                                    com.wereworld.faction.FactionManager.addReputation(sp, amt);
+                                }
+                                return 1;
+                            })
+                        )
                     )
                 )
                 .then(Commands.literal("skills")
@@ -147,7 +228,7 @@ public class ModCommands {
                                 int amount = IntegerArgumentType.getInteger(context, "amount");
                                 CommandSourceStack source = context.getSource();
                                 if (source.getEntity() instanceof ServerPlayer player) {
-                                    player.getPersistentData().putInt("wereworld_karma", amount);
+                                    com.wereworld.lycanthropy.LycanthropyManager.setKarma(player, amount);
                                     source.sendSuccess(() -> Component.translatable("message.wereworld.karma_set", amount), true);
                                     return 1;
                                 }
@@ -162,7 +243,7 @@ public class ModCommands {
                                 CommandSourceStack source = context.getSource();
                                 if (source.getEntity() instanceof ServerPlayer player) {
                                     int cur = player.getPersistentData().getIntOr("wereworld_karma", 0);
-                                    player.getPersistentData().putInt("wereworld_karma", cur + amount);
+                                    com.wereworld.lycanthropy.LycanthropyManager.setKarma(player, cur + amount);
                                     source.sendSuccess(() -> Component.translatable("message.wereworld.karma_modified", cur + amount), true);
                                     return 1;
                                 }
@@ -240,6 +321,115 @@ public class ModCommands {
                                 int y = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
                                 com.wereworld.worldgen.WereWorldStructureGenerator.generateWerewolfDungeon(sl, new net.minecraft.core.BlockPos(pos.getX(), y, pos.getZ()));
                                 context.getSource().sendSuccess(() -> Component.translatable("message.wereworld.structure_dungeon_spawned"), true);
+                                return 1;
+                            }
+                            return 0;
+                        })
+                    )
+                )
+                .then(Commands.literal("dimension")
+                    .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                    .then(Commands.literal("lunar_depths").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp
+                                && com.wereworld.worldgen.ModDimensions.teleportToLunarDepths(sp)) {
+                            sp.sendSystemMessage(Component.translatable("message.wereworld.dim_tp_lunar_depths"));
+                            return 1;
+                        }
+                        return 0;
+                    }))
+                    .then(Commands.literal("overworld").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp
+                                && com.wereworld.worldgen.ModDimensions.teleportToOverworld(sp)) {
+                            sp.sendSystemMessage(Component.translatable("message.wereworld.dim_tp_overworld"));
+                            return 1;
+                        }
+                        return 0;
+                    }))
+                )
+                .then(Commands.literal("animations")
+                    .executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            VisualAnimationManager.sendList(sp);
+                            return 1;
+                        }
+                        ctx.getSource().sendFailure(Component.translatable("message.wereworld.players_only"));
+                        return 0;
+                    })
+                    .then(Commands.literal("list").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            VisualAnimationManager.sendList(sp);
+                            return 1;
+                        }
+                        ctx.getSource().sendFailure(Component.translatable("message.wereworld.players_only"));
+                        return 0;
+                    }))
+                    .then(Commands.literal("stop").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            return VisualAnimationManager.stop(sp, true) ? 1 : 0;
+                        }
+                        ctx.getSource().sendFailure(Component.translatable("message.wereworld.players_only"));
+                        return 0;
+                    }))
+                    .then(Commands.literal("play")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                    VisualAnimationManager.getAnimationIds(), builder))
+                            .executes(ctx -> {
+                                if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                    return VisualAnimationManager.play(sp, id) ? 1 : 0;
+                                }
+                                ctx.getSource().sendFailure(Component.translatable("message.wereworld.players_only"));
+                                return 0;
+                            })
+                        )
+                    )
+                    .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                VisualAnimationManager.getAnimationIds(), builder))
+                        .executes(ctx -> {
+                            if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                return VisualAnimationManager.play(sp, id) ? 1 : 0;
+                            }
+                            ctx.getSource().sendFailure(Component.translatable("message.wereworld.players_only"));
+                            return 0;
+                        })
+                    )
+                )
+                .then(Commands.literal("corrupt_essence")
+                    .executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            com.wereworld.lycanthropy.CorruptEssenceManager.toggle(sp);
+                            return 1;
+                        }
+                        return 0;
+                    })
+                )
+                .then(Commands.literal("corruption")
+                    .then(Commands.literal("info").executes(ctx -> {
+                        if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                            double cur = com.wereworld.worldgen.CorruptionManager.getCorruption(sp);
+                            int stage = com.wereworld.worldgen.CorruptionManager.getStage(cur);
+                            sp.sendSystemMessage(Component.literal(String.format(java.util.Locale.ROOT,
+                                    "§d=== Corrupción Lunar: %.1f%% (Etapa %d/6) ===", cur, stage)));
+                            for (int s = 0; s <= 6; s++) {
+                                String mark = (s == stage) ? "§e▶ " : "§7";
+                                sp.sendSystemMessage(Component.literal(mark + "Etapa " + s + " (")
+                                        .append(Component.translatable("hud.wereworld.corruption_stage.name." + s))
+                                        .append(Component.literal("): §f"))
+                                        .append(Component.translatable("hud.wereworld.corruption_stage.desc." + s)));
+                            }
+                            return 1;
+                        }
+                        return 0;
+                    }))
+                    .then(Commands.argument("delta", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-100, 100))
+                        .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                        .executes(ctx -> {
+                            if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                int d = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "delta");
+                                com.wereworld.worldgen.CorruptionManager.addCorruption(sp, d);
                                 return 1;
                             }
                             return 0;
@@ -339,6 +529,13 @@ public class ModCommands {
                 found = com.wereworld.worldgen.WereWorldStructureGenerator.getDataPublic(ow).findNearestWolfNation(origin);
                 if (found == null) {
                     found = predictNearestGridCenter(origin, 22, 15, 15);
+                }
+            }
+            case "wild_den" -> {
+                var ow = level.getServer().overworld();
+                found = com.wereworld.worldgen.WereWorldStructureGenerator.getDataPublic(ow).findNearestWildDen(origin);
+                if (found == null) {
+                    found = predictNearestGridCenter(origin, 19, 10, 10);
                 }
             }
             case "cerberus_bastion" -> found = findNearestRegion(level, "cerberus_bastion_", origin);

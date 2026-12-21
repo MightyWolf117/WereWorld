@@ -6,8 +6,8 @@
   "mixins": [
     "EnchantmentMenuFuelSlotMixin",
     "EnchantmentMenuMixin",
-    "PlayerCanEatMixin",
-    "RangedAttributeMixin"
+    "EntityAccessor",
+    "PlayerCanEatMixin"
   ],
   "client": [
     "client.InventoryScreenMixin"

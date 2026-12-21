@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/bread_oven"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:bread_oven"
   }
 }

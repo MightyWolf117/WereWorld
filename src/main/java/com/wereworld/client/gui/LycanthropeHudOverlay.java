@@ -54,44 +54,13 @@ public class LycanthropeHudOverlay {
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
 
-        // 0. Telemetría de saturación integrada ahora en RpgPlayerHudOverlay (barra RPG de hambre)
-        // Mostrar solo si el jugador es licántropo o está transformado
         if (!ClientLycanthropyData.isLycanthrope && !ClientLycanthropyData.isTransformed) {
             return;
         }
 
-        // Posiciones configurables del HUD (evitar solapamiento con el HUD Media Luna RPG si está activo)
-        int x = Config.HUD_STATS_X.get();
-        int y = Config.HUD_STATS_Y.get();
-        if (Config.VITAL_HUD_ENABLED.get()) {
-            int[] vb = RpgPlayerHudOverlay.getVitalFrameBounds(screenWidth, screenHeight);
-            if (x < vb[0] + vb[2] && x + 186 > vb[0] && y < vb[1] + vb[3] && y + 54 > vb[1]) {
-                y = vb[1] + vb[3] + 6;
-            }
-        }
-        int width = 186;
-        int height = 54;
-
-        boolean hasModEffects = player.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)
-                || player.hasEffect(ModMobEffects.SILVER_POISON)
-                || player.hasEffect(ModMobEffects.ANTISEPTIC_PROTECTION)
-                || player.hasEffect(ModMobEffects.BURNING_PURIFICATION)
-                || player.hasEffect(ModMobEffects.CANINE_CAMOUFLAGE)
-                || player.hasEffect(ModMobEffects.CANINE_CHANNELING)
-                || player.hasEffect(ModMobEffects.LUNAR_GODDESS_CONNECTION)
-                || player.hasEffect(ModMobEffects.LYCANTHROPY_RESISTANCE);
-
-        if (hasModEffects) {
-            height += 14;
-        }
-
-        // ========================================================
-        // 1. VISIÓN FERAL / PERSPECTIVA DE BESTIA (PANTALLA COMPLETA)
-        // ========================================================
-        // Nota: La ventana flotante de estadísticas de licantropía fue trasladada a la pestaña "Bestia" en el Inventario.
+        // Visión feral + marco temático de hotbar (el banner Olfato Feral ahora corre como módulo en WereWorldHudOverlays)
         if (ClientLycanthropyData.isTransformed) {
             renderBeastVisionVignette(g, screenWidth, screenHeight);
-            renderHunterSenseBanner(g, font, mc, player, screenWidth, x, y, width, height);
             renderHotbarBeastFrame(g, player, screenWidth, screenHeight);
         }
     }

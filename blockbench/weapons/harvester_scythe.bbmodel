@@ -1,0 +1,4650 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "harvester_scythe",
+  "model_identifier": "",
+  "parent": "minecraft:item/generated",
+  "java_block_version": "26.3",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "uuid": "43cbe9cb-2d36-4cff-a19b-5e0d25be8372",
+      "name": "relief_t1_0",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.0,
+        13.0,
+        7.58
+      ],
+      "to": [
+        8.5,
+        15.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8.25,
+        14.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            1.0,
+            8.0,
+            3.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.0,
+            1.0,
+            8.5,
+            3.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.04,
+            1.0,
+            8.145,
+            3.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            8.355,
+            1.0,
+            8.46,
+            3.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            8.0,
+            1.04,
+            8.5,
+            1.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            8.0,
+            2.48,
+            8.5,
+            2.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "155b0601-4cc9-4e25-987a-2359c4831aea",
+      "name": "relief_t1_1",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        9.0,
+        14.0,
+        7.58
+      ],
+      "to": [
+        9.5,
+        15.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        9.25,
+        14.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            1.0,
+            9.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9.0,
+            1.0,
+            9.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9.04,
+            1.0,
+            9.145,
+            2.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9.355,
+            1.0,
+            9.46,
+            2.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9.0,
+            1.04,
+            9.5,
+            1.27
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9.0,
+            1.73,
+            9.5,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "0904bad3-1628-4398-a8b7-070f539722da",
+      "name": "relief_t1_2",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        10.0,
+        14.0,
+        7.58
+      ],
+      "to": [
+        10.5,
+        15.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.25,
+        14.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            1.0,
+            10.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10.0,
+            1.0,
+            10.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            10.04,
+            1.0,
+            10.145,
+            2.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            10.355,
+            1.0,
+            10.46,
+            2.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10.0,
+            1.04,
+            10.5,
+            1.27
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10.0,
+            1.73,
+            10.5,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "cfc7ac62-8b3a-455d-8f64-7555a2bcedb4",
+      "name": "relief_t1_3",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        11.0,
+        14.0,
+        7.58
+      ],
+      "to": [
+        11.5,
+        15.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        11.25,
+        14.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            1.0,
+            11.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            11.0,
+            1.0,
+            11.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            11.04,
+            1.0,
+            11.145,
+            2.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            11.355,
+            1.0,
+            11.46,
+            2.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            11.0,
+            1.04,
+            11.5,
+            1.27
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            11.0,
+            1.73,
+            11.5,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "1d76e6cb-ebab-46bd-b38d-6de302ddab0c",
+      "name": "relief_t1_4",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7.0,
+        12.5,
+        7.58
+      ],
+      "to": [
+        7.5,
+        14.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.25,
+        13.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            1.5,
+            7.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            7.0,
+            1.5,
+            7.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            7.04,
+            1.5,
+            7.145,
+            3.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            7.355,
+            1.5,
+            7.46,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            7.0,
+            1.54,
+            7.5,
+            2.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            7.0,
+            2.98,
+            7.5,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "69676e68-d328-4051-8c3b-87d92246a50a",
+      "name": "relief_t1_5",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.5,
+        14.0,
+        7.58
+      ],
+      "to": [
+        9.0,
+        14.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8.75,
+        14.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            1.5,
+            8.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.5,
+            1.5,
+            9.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.54,
+            1.5,
+            8.645,
+            2.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            8.855,
+            1.5,
+            8.96,
+            2.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            8.5,
+            1.54,
+            9.0,
+            1.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            8.5,
+            1.855,
+            9.0,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "281c8c16-d74a-43a2-9e30-d6b45e02e5bf",
+      "name": "relief_t1_6",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        9.5,
+        14.0,
+        7.58
+      ],
+      "to": [
+        10.0,
+        14.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        9.75,
+        14.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.5,
+            9.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9.5,
+            1.5,
+            10.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9.54,
+            1.5,
+            9.645,
+            2.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            9.855,
+            1.5,
+            9.96,
+            2.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            9.5,
+            1.54,
+            10.0,
+            1.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9.5,
+            1.855,
+            10.0,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "17e100d3-34d7-42a4-8c06-809d2dfc3ff0",
+      "name": "relief_t1_7",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        10.5,
+        14.0,
+        7.58
+      ],
+      "to": [
+        11.0,
+        14.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.75,
+        14.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            1.5,
+            10.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10.5,
+            1.5,
+            11.0,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            10.54,
+            1.5,
+            10.645,
+            2.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            10.855,
+            1.5,
+            10.96,
+            2.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            10.5,
+            1.54,
+            11.0,
+            1.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10.5,
+            1.855,
+            11.0,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "e2ef8cac-0936-46a4-8826-57438ce1d19a",
+      "name": "relief_t1_8",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        11.5,
+        14.0,
+        7.58
+      ],
+      "to": [
+        12.5,
+        14.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.0,
+        14.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            1.5,
+            11.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            11.5,
+            1.5,
+            12.5,
+            2.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            11.54,
+            1.5,
+            11.77,
+            2.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            12.23,
+            1.5,
+            12.46,
+            2.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            11.5,
+            1.54,
+            12.5,
+            1.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            11.5,
+            1.855,
+            12.5,
+            1.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "0055d44f-e594-4cd9-9204-8be8c81001b0",
+      "name": "relief_t1_9",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6.0,
+        12.0,
+        7.58
+      ],
+      "to": [
+        6.5,
+        14.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.25,
+        13.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            2.0,
+            6.0,
+            4.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            6.0,
+            2.0,
+            6.5,
+            4.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            6.04,
+            2.0,
+            6.145,
+            4.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            6.355,
+            2.0,
+            6.46,
+            4.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            6.0,
+            2.04,
+            6.5,
+            2.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            6.0,
+            3.48,
+            6.5,
+            3.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "2351b40d-37b4-4286-b3e8-5dd8fb08ee3e",
+      "name": "relief_t1_10",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7.5,
+        12.5,
+        7.58
+      ],
+      "to": [
+        8.0,
+        14.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.75,
+        13.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            2.0,
+            7.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            7.5,
+            2.0,
+            8.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            7.54,
+            2.0,
+            7.645,
+            3.5
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            7.855,
+            2.0,
+            7.96,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            7.5,
+            2.04,
+            8.0,
+            2.395
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            7.5,
+            3.105,
+            8.0,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "2da0b7dc-f6cd-4a93-904d-2477bc5bf827",
+      "name": "relief_t1_11",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.0,
+        13.5,
+        7.58
+      ],
+      "to": [
+        13.0,
+        14.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.5,
+        13.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            2.0,
+            12.0,
+            2.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.0,
+            2.0,
+            13.0,
+            2.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.04,
+            2.0,
+            12.27,
+            2.5
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            12.73,
+            2.0,
+            12.96,
+            2.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.0,
+            2.04,
+            13.0,
+            2.145
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            12.0,
+            2.355,
+            13.0,
+            2.46
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "67a678e3-1a89-40a1-949c-0d370c7bdaad",
+      "name": "relief_t1_12",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5.0,
+        11.5,
+        7.58
+      ],
+      "to": [
+        5.5,
+        13.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.25,
+        12.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            2.5,
+            5.0,
+            4.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.5,
+            5.5,
+            4.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5.04,
+            2.5,
+            5.145,
+            4.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5.355,
+            2.5,
+            5.46,
+            4.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            5.0,
+            2.54,
+            5.5,
+            3.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            5.0,
+            3.98,
+            5.5,
+            4.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "ab3820fd-9bae-4151-9fc5-db31e3572f81",
+      "name": "relief_t1_13",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6.5,
+        12.0,
+        7.58
+      ],
+      "to": [
+        7.0,
+        13.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.75,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            2.5,
+            6.5,
+            4.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            6.5,
+            2.5,
+            7.0,
+            4.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            6.54,
+            2.5,
+            6.645,
+            4.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            6.855,
+            2.5,
+            6.96,
+            4.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            6.5,
+            2.54,
+            7.0,
+            2.895
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            6.5,
+            3.605,
+            7.0,
+            3.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "7ec5821f-23ec-40b1-bd3a-a7ba0ec1f735",
+      "name": "relief_t1_14",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.5,
+        13.0,
+        7.58
+      ],
+      "to": [
+        12.0,
+        13.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.25,
+        13.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            2.5,
+            8.5,
+            3.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.5,
+            2.5,
+            12.0,
+            3.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.54,
+            2.5,
+            9.395,
+            3.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            11.105,
+            2.5,
+            11.96,
+            3.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            8.5,
+            2.54,
+            12.0,
+            2.645
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            8.5,
+            2.855,
+            12.0,
+            2.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "0c6d1022-2796-47dc-b88c-ca58eaa94b8f",
+      "name": "relief_t1_15",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.5,
+        13.0,
+        7.58
+      ],
+      "to": [
+        13.5,
+        13.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        13.0,
+        13.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            2.5,
+            12.5,
+            3.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.5,
+            2.5,
+            13.5,
+            3.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.54,
+            2.5,
+            12.77,
+            3.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            13.23,
+            2.5,
+            13.46,
+            3.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.5,
+            2.54,
+            13.5,
+            2.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            12.5,
+            2.855,
+            13.5,
+            2.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "ed10dca0-f1b7-412b-8628-1607102de88a",
+      "name": "relief_t1_16",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5.5,
+        11.5,
+        7.58
+      ],
+      "to": [
+        6.0,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.75,
+        12.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            3.0,
+            5.5,
+            4.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            5.5,
+            3.0,
+            6.0,
+            4.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5.54,
+            3.0,
+            5.645,
+            4.5
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            5.855,
+            3.0,
+            5.96,
+            4.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            5.5,
+            3.04,
+            6.0,
+            3.395
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            5.5,
+            4.105,
+            6.0,
+            4.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "046b5efa-f3c2-43a0-b485-8e34413526b0",
+      "name": "relief_t1_17",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.5,
+        12.5,
+        7.58
+      ],
+      "to": [
+        9.0,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8.75,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            3.0,
+            8.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.5,
+            3.0,
+            9.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.54,
+            3.0,
+            8.645,
+            3.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            8.855,
+            3.0,
+            8.96,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            8.5,
+            3.04,
+            9.0,
+            3.145
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            8.5,
+            3.355,
+            9.0,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "fbad62e3-35b0-4db6-87d4-7b6934126a71",
+      "name": "relief_t1_18",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        9.5,
+        12.5,
+        7.58
+      ],
+      "to": [
+        10.0,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        9.75,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            3.0,
+            9.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9.5,
+            3.0,
+            10.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9.54,
+            3.0,
+            9.645,
+            3.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9.855,
+            3.0,
+            9.96,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9.5,
+            3.04,
+            10.0,
+            3.145
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            9.5,
+            3.355,
+            10.0,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "ccc15d0c-6aea-4ac3-88d9-ab423fedee20",
+      "name": "relief_t1_19",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        10.5,
+        12.5,
+        7.58
+      ],
+      "to": [
+        11.0,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.75,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            3.0,
+            10.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10.5,
+            3.0,
+            11.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            10.54,
+            3.0,
+            10.645,
+            3.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            10.855,
+            3.0,
+            10.96,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10.5,
+            3.04,
+            11.0,
+            3.145
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            10.5,
+            3.355,
+            11.0,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "46252ed0-fa0e-4fd5-a97d-0deb5bb30b73",
+      "name": "relief_t1_20",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        11.5,
+        10.5,
+        7.58
+      ],
+      "to": [
+        12.0,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        11.75,
+        11.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            3.0,
+            11.5,
+            5.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            11.5,
+            3.0,
+            12.0,
+            5.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            11.54,
+            3.0,
+            11.645,
+            5.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            11.855,
+            3.0,
+            11.96,
+            5.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            11.5,
+            3.04,
+            12.0,
+            3.645
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            11.5,
+            4.855,
+            12.0,
+            5.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "9c0764e2-1ac1-4072-a8e7-2ad51aa25679",
+      "name": "relief_t1_21",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        13.0,
+        12.0,
+        7.58
+      ],
+      "to": [
+        13.5,
+        13.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        13.25,
+        12.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            3.0,
+            13.0,
+            4.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            13.0,
+            3.0,
+            13.5,
+            4.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            13.04,
+            3.0,
+            13.145,
+            4.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            13.355,
+            3.0,
+            13.46,
+            4.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            13.0,
+            3.04,
+            13.5,
+            3.27
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            13.0,
+            3.73,
+            13.5,
+            3.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "64ce6695-838c-4e77-8e4e-da75d721c14b",
+      "name": "relief_t1_22",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        4.0,
+        10.5,
+        7.58
+      ],
+      "to": [
+        4.5,
+        12.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.25,
+        11.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            3.5,
+            4.0,
+            5.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            3.5,
+            4.5,
+            5.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            4.04,
+            3.5,
+            4.145,
+            5.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            4.355,
+            3.5,
+            4.46,
+            5.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            3.54,
+            4.5,
+            4.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.98,
+            4.5,
+            5.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "773fcdb4-15b6-49fc-8b48-bb40f30c7130",
+      "name": "relief_t1_23",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.5,
+        11.5,
+        7.58
+      ],
+      "to": [
+        13.0,
+        12.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.75,
+        12.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            3.5,
+            12.5,
+            4.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.5,
+            3.5,
+            13.0,
+            4.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.54,
+            3.5,
+            12.645,
+            4.5
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            12.855,
+            3.5,
+            12.96,
+            4.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.5,
+            3.54,
+            13.0,
+            3.77
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.23,
+            13.0,
+            4.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "e70ebb47-c64a-44c7-8f58-ca6af79778e6",
+      "name": "relief_t1_24",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        4.5,
+        11.0,
+        7.58
+      ],
+      "to": [
+        5.0,
+        12.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.75,
+        11.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.0,
+            5.0,
+            5.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            4.54,
+            4.0,
+            4.645,
+            5.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            4.855,
+            4.0,
+            4.96,
+            5.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.04,
+            5.0,
+            4.27
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            4.5,
+            4.73,
+            5.0,
+            4.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "62697fe4-c811-4ef1-a208-0e6fc44e4c69",
+      "name": "relief_t1_25",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        11.0,
+        10.0,
+        7.58
+      ],
+      "to": [
+        11.5,
+        12.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        11.25,
+        11.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            4.0,
+            11.0,
+            6.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            11.0,
+            4.0,
+            11.5,
+            6.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            11.04,
+            4.0,
+            11.145,
+            6.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            11.355,
+            4.0,
+            11.46,
+            6.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            11.0,
+            4.04,
+            11.5,
+            4.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            11.0,
+            5.48,
+            11.5,
+            5.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "f06f30e8-84b1-488d-8f98-b6726d826c70",
+      "name": "relief_t1_26",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.0,
+        11.0,
+        7.58
+      ],
+      "to": [
+        12.5,
+        12.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.25,
+        11.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            4.0,
+            12.0,
+            5.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.0,
+            4.0,
+            12.5,
+            5.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.04,
+            4.0,
+            12.145,
+            5.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            12.355,
+            4.0,
+            12.46,
+            5.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.0,
+            4.04,
+            12.5,
+            4.27
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            12.0,
+            4.73,
+            12.5,
+            4.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "1d273134-c7ce-444d-a35d-f5bf9adac598",
+      "name": "relief_t1_27",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        3.5,
+        10.0,
+        7.58
+      ],
+      "to": [
+        4.0,
+        11.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        3.75,
+        10.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.5,
+            3.5,
+            6.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.5,
+            4.5,
+            4.0,
+            6.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.54,
+            4.5,
+            3.645,
+            6.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.855,
+            4.5,
+            3.96,
+            6.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.5,
+            4.54,
+            4.0,
+            4.895
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.5,
+            5.605,
+            4.0,
+            5.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "40afd785-c307-4de3-ad91-71933f77a69e",
+      "name": "relief_t1_28",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        10.5,
+        9.5,
+        7.58
+      ],
+      "to": [
+        11.0,
+        11.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.75,
+        10.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            4.5,
+            10.5,
+            6.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10.5,
+            4.5,
+            11.0,
+            6.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            10.54,
+            4.5,
+            10.645,
+            6.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            10.855,
+            4.5,
+            10.96,
+            6.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10.5,
+            4.54,
+            11.0,
+            5.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10.5,
+            5.98,
+            11.0,
+            6.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "ae5f5387-ec02-402e-9e4a-05cf67abdf24",
+      "name": "relief_t1_29",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        10.0,
+        9.0,
+        7.58
+      ],
+      "to": [
+        10.5,
+        11.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.25,
+        10.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            5.0,
+            10.0,
+            7.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10.0,
+            5.0,
+            10.5,
+            7.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            10.04,
+            5.0,
+            10.145,
+            7.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            10.355,
+            5.0,
+            10.46,
+            7.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10.0,
+            5.04,
+            10.5,
+            5.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10.0,
+            6.48,
+            10.5,
+            6.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "a7843d66-e2e1-4e18-a0d3-604af451b8e7",
+      "name": "relief_t1_30",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        3.0,
+        9.5,
+        7.58
+      ],
+      "to": [
+        3.5,
+        10.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        3.25,
+        10.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            5.5,
+            3.0,
+            6.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.0,
+            5.5,
+            3.5,
+            6.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.04,
+            5.5,
+            3.145,
+            6.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.355,
+            5.5,
+            3.46,
+            6.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.0,
+            5.54,
+            3.5,
+            5.77
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.0,
+            6.23,
+            3.5,
+            6.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "15ecec27-25e6-410d-9a6a-5fe36d217e41",
+      "name": "relief_t1_31",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        9.5,
+        8.5,
+        7.58
+      ],
+      "to": [
+        10.0,
+        10.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        9.75,
+        9.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            5.5,
+            9.5,
+            7.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9.5,
+            5.5,
+            10.0,
+            7.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9.54,
+            5.5,
+            9.645,
+            7.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9.855,
+            5.5,
+            9.96,
+            7.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9.5,
+            5.54,
+            10.0,
+            6.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9.5,
+            6.98,
+            10.0,
+            7.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "da97ca58-3d62-4d05-a2f4-18429ed9da0f",
+      "name": "relief_t1_32",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        9.0,
+        8.0,
+        7.58
+      ],
+      "to": [
+        9.5,
+        10.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        9.25,
+        9.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            6.0,
+            9.0,
+            8.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9.0,
+            6.0,
+            9.5,
+            8.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9.04,
+            6.0,
+            9.145,
+            8.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            9.355,
+            6.0,
+            9.46,
+            8.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9.0,
+            6.04,
+            9.5,
+            6.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9.0,
+            7.48,
+            9.5,
+            7.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "af230221-c959-4df5-a4f8-bafa565b9e6f",
+      "name": "relief_t1_33",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.5,
+        7.5,
+        7.58
+      ],
+      "to": [
+        9.0,
+        9.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8.75,
+        8.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            6.5,
+            8.5,
+            8.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.5,
+            6.5,
+            9.0,
+            8.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.54,
+            6.5,
+            8.645,
+            8.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            8.855,
+            6.5,
+            8.96,
+            8.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            8.5,
+            6.54,
+            9.0,
+            7.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            8.5,
+            7.98,
+            9.0,
+            8.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "59fcb44c-dd87-4958-b7b8-575ad30773d6",
+      "name": "relief_t1_34",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.0,
+        7.0,
+        7.58
+      ],
+      "to": [
+        8.5,
+        9.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        8.25,
+        8.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            7.0,
+            8.0,
+            9.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.0,
+            7.0,
+            8.5,
+            9.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.04,
+            7.0,
+            8.145,
+            9.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            8.355,
+            7.0,
+            8.46,
+            9.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            8.0,
+            7.04,
+            8.5,
+            7.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.48,
+            8.5,
+            8.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "ec090d61-f0d6-4ed6-b6af-c096e99affbd",
+      "name": "relief_t1_35",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7.5,
+        6.5,
+        7.58
+      ],
+      "to": [
+        8.0,
+        8.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.75,
+        7.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            7.5,
+            7.5,
+            9.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            7.5,
+            7.5,
+            8.0,
+            9.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            7.54,
+            7.5,
+            7.645,
+            9.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            7.855,
+            7.5,
+            7.96,
+            9.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.54,
+            8.0,
+            8.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            7.5,
+            8.98,
+            8.0,
+            9.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "2728f8e1-8a90-4da0-9262-cea7ff1a63f3",
+      "name": "relief_t1_36",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7.0,
+        6.0,
+        7.58
+      ],
+      "to": [
+        7.5,
+        8.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.25,
+        7.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            8.0,
+            7.0,
+            10.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            7.0,
+            8.0,
+            7.5,
+            10.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            7.04,
+            8.0,
+            7.145,
+            10.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            7.355,
+            8.0,
+            7.46,
+            10.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            7.0,
+            8.04,
+            7.5,
+            8.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            7.0,
+            9.48,
+            7.5,
+            9.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "79d57523-f838-4615-9487-94a9ad987b9e",
+      "name": "relief_t1_37",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6.5,
+        5.5,
+        7.58
+      ],
+      "to": [
+        7.0,
+        7.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.75,
+        6.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            8.5,
+            6.5,
+            10.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            6.5,
+            8.5,
+            7.0,
+            10.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            6.54,
+            8.5,
+            6.645,
+            10.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            6.855,
+            8.5,
+            6.96,
+            10.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            6.5,
+            8.54,
+            7.0,
+            9.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            6.5,
+            9.98,
+            7.0,
+            10.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "192ac787-c648-473c-b7df-4b4c6294bba0",
+      "name": "relief_t1_38",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6.0,
+        5.0,
+        7.58
+      ],
+      "to": [
+        6.5,
+        7.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.25,
+        6.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            9.0,
+            6.0,
+            11.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            6.0,
+            9.0,
+            6.5,
+            11.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            6.04,
+            9.0,
+            6.145,
+            11.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            6.355,
+            9.0,
+            6.46,
+            11.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            6.0,
+            9.04,
+            6.5,
+            9.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            6.0,
+            10.48,
+            6.5,
+            10.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "336b510f-c51b-4e52-877a-cac3aa66ae4e",
+      "name": "relief_t1_39",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5.5,
+        4.5,
+        7.58
+      ],
+      "to": [
+        6.0,
+        6.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.75,
+        5.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            9.5,
+            5.5,
+            11.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            5.5,
+            9.5,
+            6.0,
+            11.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5.54,
+            9.5,
+            5.645,
+            11.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5.855,
+            9.5,
+            5.96,
+            11.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            5.5,
+            9.54,
+            6.0,
+            10.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            5.5,
+            10.98,
+            6.0,
+            11.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "f2df6f2e-9707-4cef-9e1d-c260e8e533be",
+      "name": "relief_t1_40",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5.0,
+        4.0,
+        7.58
+      ],
+      "to": [
+        5.5,
+        6.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.25,
+        5.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            10.0,
+            5.0,
+            12.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            5.0,
+            10.0,
+            5.5,
+            12.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5.04,
+            10.0,
+            5.145,
+            12.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5.355,
+            10.0,
+            5.46,
+            12.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            5.0,
+            10.04,
+            5.5,
+            10.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            5.0,
+            11.48,
+            5.5,
+            11.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "5c87aa49-b5df-401b-aae6-88f0a44b65df",
+      "name": "relief_t1_41",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        4.5,
+        3.5,
+        7.58
+      ],
+      "to": [
+        5.0,
+        5.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.75,
+        4.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            10.5,
+            4.5,
+            12.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            4.5,
+            10.5,
+            5.0,
+            12.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            4.54,
+            10.5,
+            4.645,
+            12.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            4.855,
+            10.5,
+            4.96,
+            12.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            4.5,
+            10.54,
+            5.0,
+            11.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            4.5,
+            11.98,
+            5.0,
+            12.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "64636640-e1cf-4be8-9483-a881d4f28bdc",
+      "name": "relief_t1_42",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        4.0,
+        3.0,
+        7.58
+      ],
+      "to": [
+        4.5,
+        5.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.25,
+        4.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            11.0,
+            4.0,
+            13.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            11.0,
+            4.5,
+            13.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            4.04,
+            11.0,
+            4.145,
+            13.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            4.355,
+            11.0,
+            4.46,
+            13.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            11.04,
+            4.5,
+            11.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            12.48,
+            4.5,
+            12.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "c7d9f8a2-8e66-474a-bfd1-53b497ea0082",
+      "name": "relief_t1_43",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        3.5,
+        2.5,
+        7.58
+      ],
+      "to": [
+        4.0,
+        4.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        3.75,
+        3.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            11.5,
+            3.5,
+            13.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.5,
+            11.5,
+            4.0,
+            13.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.54,
+            11.5,
+            3.645,
+            13.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.855,
+            11.5,
+            3.96,
+            13.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.5,
+            11.54,
+            4.0,
+            12.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.5,
+            12.98,
+            4.0,
+            13.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "b4f627e3-7103-4ee1-85c1-85c241343665",
+      "name": "relief_t1_44",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        3.0,
+        2.0,
+        7.58
+      ],
+      "to": [
+        3.5,
+        4.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        3.25,
+        3.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            12.0,
+            3.0,
+            14.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            3.0,
+            12.0,
+            3.5,
+            14.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3.04,
+            12.0,
+            3.145,
+            14.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            3.355,
+            12.0,
+            3.46,
+            14.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3.0,
+            12.04,
+            3.5,
+            12.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            3.0,
+            13.48,
+            3.5,
+            13.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "f8caea8a-dedb-4958-af0d-40a3b73c7c1d",
+      "name": "relief_t1_45",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        2.5,
+        1.5,
+        7.58
+      ],
+      "to": [
+        3.0,
+        3.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.75,
+        2.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            12.5,
+            2.5,
+            14.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            2.5,
+            12.5,
+            3.0,
+            14.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            2.54,
+            12.5,
+            2.645,
+            14.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            2.855,
+            12.5,
+            2.96,
+            14.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            2.5,
+            12.54,
+            3.0,
+            13.02
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            2.5,
+            13.98,
+            3.0,
+            14.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "8db86a62-1de5-48ae-b7b8-c314f29935ee",
+      "name": "relief_t1_46",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        2.0,
+        1.0,
+        7.58
+      ],
+      "to": [
+        2.5,
+        3.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.25,
+        2.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            13.0,
+            2.0,
+            15.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            2.0,
+            13.0,
+            2.5,
+            15.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            2.04,
+            13.0,
+            2.145,
+            15.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            2.355,
+            13.0,
+            2.46,
+            15.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            2.0,
+            13.04,
+            2.5,
+            13.52
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            2.0,
+            14.48,
+            2.5,
+            14.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "0b114928-05d3-471a-9d67-eec5c89a15bc",
+      "name": "relief_t1_47",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        1.0,
+        2.0,
+        7.58
+      ],
+      "to": [
+        2.0,
+        2.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.5,
+        2.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            13.5,
+            1.0,
+            14.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1.0,
+            13.5,
+            2.0,
+            14.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1.04,
+            13.5,
+            1.27,
+            14.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1.73,
+            13.5,
+            1.96,
+            14.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            1.0,
+            13.54,
+            2.0,
+            13.645
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1.0,
+            13.855,
+            2.0,
+            13.96
+          ],
+          "texture": null
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "adcdaf10-f968-4f82-8ddb-1056632f48f0",
+      "name": "relief_t1_48",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        1.0,
+        1.0,
+        7.58
+      ],
+      "to": [
+        1.5,
+        2.0,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.25,
+        1.5,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            14.0,
+            1.0,
+            15.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1.0,
+            14.0,
+            1.5,
+            15.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1.04,
+            14.0,
+            1.145,
+            15.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1.355,
+            14.0,
+            1.46,
+            15.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            1.0,
+            14.04,
+            1.5,
+            14.27
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            1.0,
+            14.73,
+            1.5,
+            14.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "47e4a1b2-b2a5-4cd0-b1cd-32bb89aeea1b",
+      "name": "relief_t1_49",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        1.5,
+        1.0,
+        7.58
+      ],
+      "to": [
+        2.0,
+        1.5,
+        8.42
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.75,
+        1.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            14.5,
+            1.5,
+            15.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1.5,
+            14.5,
+            2.0,
+            15.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1.54,
+            14.5,
+            1.645,
+            15.0
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            1.855,
+            14.5,
+            1.96,
+            15.0
+          ],
+          "texture": null
+        },
+        "up": {
+          "uv": [
+            1.5,
+            14.54,
+            2.0,
+            14.645
+          ],
+          "texture": null
+        },
+        "down": {
+          "uv": [
+            1.5,
+            14.855,
+            2.0,
+            14.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "fce3a0c3-c709-46be-9736-9534965aca36",
+      "name": "relief_t2_0",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        8.5,
+        13.5,
+        7.12
+      ],
+      "to": [
+        12.0,
+        14.0,
+        8.88
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        10.25,
+        13.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            2.0,
+            8.5,
+            2.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            8.5,
+            2.0,
+            12.0,
+            2.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            8.54,
+            2.0,
+            9.395,
+            2.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            11.105,
+            2.0,
+            11.96,
+            2.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            8.5,
+            2.04,
+            12.0,
+            2.145
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            8.5,
+            2.355,
+            12.0,
+            2.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "8d742294-4358-44c5-a492-4d0aaa2d6225",
+      "name": "relief_t2_1",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.0,
+        12.0,
+        7.12
+      ],
+      "to": [
+        12.5,
+        13.5,
+        8.88
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.25,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            2.5,
+            12.0,
+            4.0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.0,
+            2.5,
+            12.5,
+            4.0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.04,
+            2.5,
+            12.145,
+            4.0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            12.355,
+            2.5,
+            12.46,
+            4.0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.0,
+            2.54,
+            12.5,
+            2.895
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            12.0,
+            3.605,
+            12.5,
+            3.96
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "c56b9180-28d0-4c6e-92de-f1e4a131bd02",
+      "name": "relief_t2_2",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        12.5,
+        12.5,
+        7.12
+      ],
+      "to": [
+        13.0,
+        13.0,
+        8.88
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        12.75,
+        12.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            3.0,
+            12.5,
+            3.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            12.5,
+            3.0,
+            13.0,
+            3.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            12.54,
+            3.0,
+            12.645,
+            3.5
+          ],
+          "texture": null
+        },
+        "east": {
+          "uv": [
+            12.855,
+            3.0,
+            12.96,
+            3.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            12.5,
+            3.04,
+            13.0,
+            3.145
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            12.5,
+            3.355,
+            13.0,
+            3.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    },
+    {
+      "uuid": "eaf75d45-e35f-4d4f-8fea-fa38d3b430f3",
+      "name": "relief_t2_3",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        1.5,
+        1.5,
+        7.12
+      ],
+      "to": [
+        2.0,
+        2.0,
+        8.88
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.75,
+        1.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            14.0,
+            1.5,
+            14.5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            1.5,
+            14.0,
+            2.0,
+            14.5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            1.54,
+            14.0,
+            1.645,
+            14.5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            1.855,
+            14.0,
+            1.96,
+            14.5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            1.5,
+            14.04,
+            2.0,
+            14.145
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            1.5,
+            14.355,
+            2.0,
+            14.46
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube"
+    }
+  ],
+  "groups": [],
+  "outliner": [
+    "43cbe9cb-2d36-4cff-a19b-5e0d25be8372",
+    "155b0601-4cc9-4e25-987a-2359c4831aea",
+    "0904bad3-1628-4398-a8b7-070f539722da",
+    "cfc7ac62-8b3a-455d-8f64-7555a2bcedb4",
+    "1d76e6cb-ebab-46bd-b38d-6de302ddab0c",
+    "69676e68-d328-4051-8c3b-87d92246a50a",
+    "281c8c16-d74a-43a2-9e30-d6b45e02e5bf",
+    "17e100d3-34d7-42a4-8c06-809d2dfc3ff0",
+    "e2ef8cac-0936-46a4-8826-57438ce1d19a",
+    "0055d44f-e594-4cd9-9204-8be8c81001b0",
+    "2351b40d-37b4-4286-b3e8-5dd8fb08ee3e",
+    "2da0b7dc-f6cd-4a93-904d-2477bc5bf827",
+    "67a678e3-1a89-40a1-949c-0d370c7bdaad",
+    "ab3820fd-9bae-4151-9fc5-db31e3572f81",
+    "7ec5821f-23ec-40b1-bd3a-a7ba0ec1f735",
+    "0c6d1022-2796-47dc-b88c-ca58eaa94b8f",
+    "ed10dca0-f1b7-412b-8628-1607102de88a",
+    "046b5efa-f3c2-43a0-b485-8e34413526b0",
+    "fbad62e3-35b0-4db6-87d4-7b6934126a71",
+    "ccc15d0c-6aea-4ac3-88d9-ab423fedee20",
+    "46252ed0-fa0e-4fd5-a97d-0deb5bb30b73",
+    "9c0764e2-1ac1-4072-a8e7-2ad51aa25679",
+    "64ce6695-838c-4e77-8e4e-da75d721c14b",
+    "773fcdb4-15b6-49fc-8b48-bb40f30c7130",
+    "e70ebb47-c64a-44c7-8f58-ca6af79778e6",
+    "62697fe4-c811-4ef1-a208-0e6fc44e4c69",
+    "f06f30e8-84b1-488d-8f98-b6726d826c70",
+    "1d273134-c7ce-444d-a35d-f5bf9adac598",
+    "40afd785-c307-4de3-ad91-71933f77a69e",
+    "ae5f5387-ec02-402e-9e4a-05cf67abdf24",
+    "a7843d66-e2e1-4e18-a0d3-604af451b8e7",
+    "15ecec27-25e6-410d-9a6a-5fe36d217e41",
+    "da97ca58-3d62-4d05-a2f4-18429ed9da0f",
+    "af230221-c959-4df5-a4f8-bafa565b9e6f",
+    "59fcb44c-dd87-4958-b7b8-575ad30773d6",
+    "ec090d61-f0d6-4ed6-b6af-c096e99affbd",
+    "2728f8e1-8a90-4da0-9262-cea7ff1a63f3",
+    "79d57523-f838-4615-9487-94a9ad987b9e",
+    "192ac787-c648-473c-b7df-4b4c6294bba0",
+    "336b510f-c51b-4e52-877a-cac3aa66ae4e",
+    "f2df6f2e-9707-4cef-9e1d-c260e8e533be",
+    "5c87aa49-b5df-401b-aae6-88f0a44b65df",
+    "64636640-e1cf-4be8-9483-a881d4f28bdc",
+    "c7d9f8a2-8e66-474a-bfd1-53b497ea0082",
+    "b4f627e3-7103-4ee1-85c1-85c241343665",
+    "f8caea8a-dedb-4958-af0d-40a3b73c7c1d",
+    "8db86a62-1de5-48ae-b7b8-c314f29935ee",
+    "0b114928-05d3-471a-9d67-eec5c89a15bc",
+    "adcdaf10-f968-4f82-8ddb-1056632f48f0",
+    "47e4a1b2-b2a5-4cd0-b1cd-32bb89aeea1b",
+    "fce3a0c3-c709-46be-9736-9534965aca36",
+    "8d742294-4358-44c5-a492-4d0aaa2d6225",
+    "c56b9180-28d0-4c6e-92de-f1e4a131bd02",
+    "eaf75d45-e35f-4d4f-8fea-fa38d3b430f3"
+  ],
+  "textures": [
+    {
+      "uuid": "db804a58-cb3b-49b1-bcaa-b3845fa6ea93",
+      "name": "harvester_scythe.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABM0lEQVR4nGNgGAUUAiELm//4aJoBIagFR/7/+A9i46Kp7hAhNItB2O/KMZw0TB0u8xhJsfjdiSOMIAP9LF3AYjZzuhjubDrA8GLTNgYJPy8MepvWOrh+ow4OBpB+sn1+BM3HWm1tcJ/hoh9sMPm/weTFfxAN0kOWxUJIhqJbTAiALIZhkD6KfK5FgsUgoCPF97/KR+c/iAZhsiwXQgpyUvRRxXKY70kNOqpZLgQN9gGxHARILUDItZyRFEvwWe5nJMew6dwjMP/Ks09Em8s0kJZT7ABKLafIAdSwnGwHUMtyshxATctJdgC1LSfJAbSwnGgH0MpyohxAS8sJOoDWluN1AD0sx+kAelmO1QH0tBwF5HgJwNtvVKnPSQ2BkjQVFAl6+ZwJXaBn1h36BTvDKGBgAADrFzNH/bZf1QAAAABJRU5ErkJggg==",
+      "path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/item/harvester_scythe.png",
+      "width": 32,
+      "height": 32,
+      "uv_width": 16,
+      "uv_height": 16,
+      "folder": "item",
+      "namespace": "wereworld",
+      "id": "layer0",
+      "particle": true,
+      "use_as_default": true,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": true,
+      "relative_path": ""
+    }
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "ai_used": true,
+  "ai_agents": "antigravity-client"
+}

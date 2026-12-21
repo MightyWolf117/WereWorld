@@ -1,5 +1,7 @@
 {
-  "parent": "block/block",
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
     "particle": "wereworld:block/large_glass_jar_glass",
@@ -8,38 +10,193 @@
   },
   "elements": [
     {
-      "from": [ 3, 0, 3 ],
-      "to": [ 13, 12, 13 ],
+      "name": "glass_body",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        12,
+        13
+      ],
       "faces": {
-        "down": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass", "cullface": "down" },
-        "up": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass" },
-        "north": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass" },
-        "south": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass" },
-        "west": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass" },
-        "east": { "uv": [ 0, 0, 16, 16 ], "texture": "#glass" }
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass",
+          "cullface": "down"
+        }
       }
     },
     {
-      "from": [ 5, 12, 5 ],
-      "to": [ 11, 14, 11 ],
+      "name": "glass_neck",
+      "from": [
+        5,
+        12,
+        5
+      ],
+      "to": [
+        11,
+        14,
+        11
+      ],
       "faces": {
-        "up": { "uv": [ 2, 2, 14, 14 ], "texture": "#glass" },
-        "north": { "uv": [ 2, 0, 14, 4 ], "texture": "#glass" },
-        "south": { "uv": [ 2, 0, 14, 4 ], "texture": "#glass" },
-        "west": { "uv": [ 2, 0, 14, 4 ], "texture": "#glass" },
-        "east": { "uv": [ 2, 0, 14, 4 ], "texture": "#glass" }
+        "north": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#glass"
+        }
       }
     },
     {
-      "from": [ 5.5, 14, 5.5 ],
-      "to": [ 10.5, 16, 10.5 ],
+      "name": "cork_stopper",
+      "from": [
+        5.5,
+        14,
+        5.5
+      ],
+      "to": [
+        10.5,
+        16,
+        10.5
+      ],
       "faces": {
-        "up": { "uv": [ 0, 0, 16, 16 ], "texture": "#cork" },
-        "down": { "uv": [ 0, 0, 16, 16 ], "texture": "#cork" },
-        "north": { "uv": [ 0, 0, 16, 4 ], "texture": "#cork" },
-        "south": { "uv": [ 0, 0, 16, 4 ], "texture": "#cork" },
-        "west": { "uv": [ 0, 0, 16, 4 ], "texture": "#cork" },
-        "east": { "uv": [ 0, 0, 16, 4 ], "texture": "#cork" }
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#cork"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#cork"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#cork"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#cork"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cork"
+        }
       }
     }
   ]

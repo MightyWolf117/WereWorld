@@ -1,5 +1,8 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
+import com.wereworld.WereWorld;
 import com.wereworld.client.ClientLycanthropyData;
 import com.wereworld.client.ClientRpgStatsData;
 import com.wereworld.menu.RpgSkillTreeMenu;
@@ -7,11 +10,11 @@ import com.wereworld.rpg.SkillTreeData;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu> {
+public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMenu> {
 
     private int currentTab = 0; // 0=Depredación, 1=Misticismo, 2=Anochecer, 3=Ōkami no kami
 
@@ -21,10 +24,18 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
     private Button unlockUltButton;
 
     public RpgSkillTreeScreen(RpgSkillTreeMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 284, 212);
-        this.titleLabelX = 10;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_skill_tree"), menu, playerInventory, title, 340, 244);
+        this.titleLabelX = 12;
         this.titleLabelY = 8;
         this.inventoryLabelY = -1000;
+    }
+
+    @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFA855F7));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_skill_tree_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFFA855F7, 7.0F));
     }
 
     @Override
@@ -39,29 +50,29 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
                 "gui.wereworld.skill.tab_dusk",
                 "gui.wereworld.skill.tab_okami"
         };
-        int tabW = 64;
+        int tabW = 78;
         for (int i = 0; i < 4; i++) {
             final int idx = i;
             this.tabButtons[i] = this.addRenderableWidget(
                     Button.builder(Component.translatable(keys[i]), b -> switchTab(idx))
-                            .bounds(x + 8 + i * (tabW + 4), y + 24, tabW, 18)
+                            .bounds(x + 10 + i * (tabW + 3), y + 24, tabW, 18)
                             .build()
             );
         }
 
         this.buy1Button = this.addRenderableWidget(
                 Button.builder(Component.translatable("gui.wereworld.skill.buy1"), b -> clickBtn(this.currentTab))
-                        .bounds(x + 12, y + 120, 126, 18)
+                        .bounds(x + 12, y + 114, 154, 18)
                         .build()
         );
         this.buy5Button = this.addRenderableWidget(
                 Button.builder(Component.translatable("gui.wereworld.skill.buy5"), b -> clickBtn(10 + this.currentTab))
-                        .bounds(x + 146, y + 120, 126, 18)
+                        .bounds(x + 174, y + 114, 154, 18)
                         .build()
         );
         this.unlockUltButton = this.addRenderableWidget(
                 Button.builder(Component.translatable("gui.wereworld.skill.unlock_ult"), b -> clickBtn(20 + this.currentTab))
-                        .bounds(x + 42, y + 184, 200, 18)
+                        .bounds(x + 60, y + 216, 220, 18)
                         .build()
         );
         refreshButtons();
@@ -107,30 +118,26 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Fondo oscuro RPG Gótico Plateado
-        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFA855F7);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
         int xp = (this.minecraft != null && this.minecraft.player != null) ? this.minecraft.player.experienceLevel : 0;
-        g.text(this.font, Component.translatable("gui.wereworld.skill.xp", xp), x + 172, y + 8, 0xFF80FF80, true);
+        g.text(this.font, Component.translatable("gui.wereworld.skill.xp", xp), x + 236, y + 8, 0xFF80FF80, true);
 
         // Panel superior de progreso de rama
-        g.fill(x + 8, y + 46, x + 276, y + 114, 0xFF171B26);
+        g.fill(x + 10, y + 46, x + 330, y + 108, 0xFF14101A);
         int steps = getSteps(this.currentTab);
-        g.text(this.font, Component.translatable("gui.wereworld.skill.steps", steps, 50), x + 14, y + 52, 0xFFFFD54F, true);
+        g.text(this.font, Component.translatable("gui.wereworld.skill.steps", steps, 50), x + 16, y + 51, 0xFFFFD54F, true);
 
         // Barra de progreso 50 pasos
-        int barW = 252;
-        g.fill(x + 14, y + 64, x + 14 + barW, y + 70, 0xFF282E3D);
-        int fillW = (steps * barW) / 50;
-        if (fillW > 0) {
-            int col = switch (this.currentTab) {
-                case 0 -> 0xFFE53935;
-                case 1 -> 0xFF29B6F6;
-                case 2 -> 0xFF78909C;
-                default -> 0xFFFFCA28;
-            };
-            g.fill(x + 14, y + 64, x + 14 + fillW, y + 70, col);
-        }
+        int barW = 306;
+        int col = switch (this.currentTab) {
+            case 0 -> 0xFFE53935;
+            case 1 -> 0xFF29B6F6;
+            case 2 -> 0xFF94A3B8;
+            default -> 0xFFFFCA28;
+        };
+        GothicUiHelper.drawSlantedMeter(g, x + 16, y + 63, barW, 6, 2.0F, Math.clamp(steps / 50.0F, 0.0F, 1.0F),
+                0.0F, col, 0xFF221D28, 0xFF475569);
 
         // Totales actuales de la rama
         String summary1 = "";
@@ -168,30 +175,70 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
                             + "  " + (isAlpha ? "§a✔Alfa" : "§c✗Alfa")
                             + "  " + (all150 ? "§a✔3x50" : "§c✗3x50")
                             + "  " + (oneUlt ? "§a✔Pasiva" : "§c✗Pasiva");
-                    g.text(this.font, req, x + 14, y + 105, 0xFFFF8A80, false);
+                    g.text(this.font, req, x + 16, y + 96, 0xFFFF8A80, false);
                 }
             }
         }
-        g.text(this.font, summary1, x + 14, y + 78, 0xFFE0E6ED, false);
-        g.text(this.font, summary2, x + 14, y + 92, 0xFFAAB4C0, false);
+        g.text(this.font, summary1, x + 16, y + 74, 0xFFE0E6ED, false);
+        g.text(this.font, summary2, x + 16, y + 85, 0xFFAAB4C0, false);
 
-        // Panel inferior de Pasiva Definitiva (con ajuste de línea para evitar desbordes)
-        g.fill(x + 8, y + 142, x + 276, y + 205, 0xFF1D1528);
+        // Panel inferior moderno de Pasiva Definitiva con lista COMPLETA de requisitos y conteo actual
+        g.fill(x + 10, y + 137, x + 330, y + 212, 0xFF1A1324);
         String ultTitleKey = "gui.wereworld.skill.ult_title_" + this.currentTab;
-        String ultCostKey = "gui.wereworld.skill.ult_cost_" + this.currentTab;
         boolean hasUlt = hasUlt(this.currentTab);
-        int textY = y + 147;
-        for (var line : this.font.split(Component.translatable(ultTitleKey), 256)) {
-            g.text(this.font, line, x + 14, textY, hasUlt ? 0xFF66FF66 : 0xFFE1BEE7, true);
-            textY += 10;
+        g.text(this.font, Component.translatable(ultTitleKey), x + 16, y + 142, hasUlt ? 0xFF4ADE80 : 0xFFE9D5FF, true);
+        if (hasUlt) {
+            g.text(this.font, Component.translatable("gui.wereworld.skill.ult_owned"), x + 232, y + 142, 0xFF4ADE80, true);
         }
-        for (var line : this.font.split(Component.translatable(ultCostKey), 256)) {
-            g.text(this.font, line, x + 14, textY, 0xFFFFCA28, false);
-            textY += 10;
+
+        int ry = y + 155;
+        var player = this.minecraft != null ? this.minecraft.player : null;
+        switch (this.currentTab) {
+            case 0 -> {
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Wolfita Verdadera", countInvItem(player, com.wereworld.registry.ModBlocks.TRUE_WOLFITE_BLOCK.get().asItem()), 1);
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Netherita", countInvItem(player, net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK.asItem()), 1);
+                ry = drawReqLine(g, x + 16, ry, "Fragmento de Energía Arcana", countInvItem(player, com.wereworld.registry.ModItems.ARCANE_ENERGY_FRAGMENT.get()), 64);
+                drawReqLine(g, x + 16, ry, "Niveles de XP Vanilla", xp, 100);
+            }
+            case 1 -> {
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Esmeralda (2 stacks)", countInvItem(player, net.minecraft.world.level.block.Blocks.EMERALD_BLOCK.asItem()), 128);
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Wolfita", countInvItem(player, com.wereworld.registry.ModBlocks.WOLFITE_BLOCK.get().asItem()), 10);
+                drawReqLine(g, x + 16, ry, "Niveles de XP Vanilla", xp, 100);
+            }
+            case 2 -> {
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Acero (10 stacks)", countInvItem(player, com.wereworld.registry.ModBlocks.STEEL_BLOCK.get().asItem()), 640);
+                ry = drawReqLine(g, x + 16, ry, "Acero Encantado", countInvItem(player, com.wereworld.registry.ModItems.ENCHANTED_MINERALS.get("steel").get()), 64);
+                drawReqLine(g, x + 16, ry, "Bloque de Netherita", countInvItem(player, net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK.asItem()), 5);
+            }
+            case 3 -> {
+                boolean prevUlts = ClientRpgStatsData.hasApexPassive && ClientRpgStatsData.hasSpiritMagic && ClientRpgStatsData.hasImmovableWall;
+                g.text(this.font, (prevUlts ? "§a✔" : "§c✗") + " Las 3 pasivas previas (APEX, Magia, Muro)", x + 16, ry, 0xFFE2E8F0, false);
+                ry += 11;
+                boolean hpOk = ClientRpgStatsData.finalMaxHealth >= 100.0;
+                g.text(this.font, (hpOk ? "§a✔" : "§c✗") + " Vida Máxima ≥ 100 (actual: " + String.format("%.0f", ClientRpgStatsData.finalMaxHealth) + ")", x + 16, ry, 0xFFE2E8F0, false);
+                ry += 11;
+                ry = drawReqLine(g, x + 16, ry, "Bloque de Wolfita Verdadera", countInvItem(player, com.wereworld.registry.ModBlocks.TRUE_WOLFITE_BLOCK.get().asItem()), 64);
+                drawReqLine(g, x + 16, ry, "Niveles de XP Vanilla", xp, 100);
+            }
         }
-        if (hasUlt && textY <= y + 195) {
-            g.text(this.font, Component.translatable("gui.wereworld.skill.ult_owned"), x + 14, textY, 0xFF55FF55, true);
+    }
+
+    private int drawReqLine(GuiGraphicsExtractor g, int x, int y, String name, int have, int need) {
+        boolean ok = have >= need;
+        String line = (ok ? "§a✔ " : "§c✗ ") + name + ": §f" + have + " §7/ " + need;
+        g.text(this.font, line, x, y, 0xFFE2E8F0, false);
+        return y + 12;
+    }
+
+    private static int countInvItem(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.Item item) {
+        if (player == null) return 0;
+        int total = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var st = inv.getItem(i);
+            if (!st.isEmpty() && st.is(item)) total += st.getCount();
         }
+        return total;
     }
 
     private int getSteps(int tab) {
@@ -212,5 +259,12 @@ public class RpgSkillTreeScreen extends AbstractContainerScreen<RpgSkillTreeMenu
             case 3 -> ClientRpgStatsData.hasOkamiGod;
             default -> false;
         };
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, 158,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 }

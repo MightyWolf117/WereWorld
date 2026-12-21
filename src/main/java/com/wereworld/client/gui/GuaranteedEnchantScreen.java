@@ -1,5 +1,7 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.network.ApplyGuaranteedEnchantPayload;
 import com.wereworld.network.OpenGuaranteedEnchantPayload.EnchantEntry;
 import net.minecraft.client.Minecraft;
@@ -8,28 +10,37 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
 /**
- * Selector de Encantamiento Garantizado: permite elegir cualquier encantamiento
- * obtenible en mesa (vanilla o mods) para aplicarlo directamente al objeto.
+ * Selector de Encantamiento Garantizado sobre UnlimitedScreen.
  */
-public class GuaranteedEnchantScreen extends Screen {
+public class GuaranteedEnchantScreen extends WereWorldScreen {
 
-    private final Screen parent;
     private final List<EnchantEntry> entries;
     private int page = 0;
     private static final int PER_PAGE = 7;
 
     public GuaranteedEnchantScreen(Screen parent, List<EnchantEntry> entries) {
-        super(Component.translatable("gui.wereworld.guaranteed_enchant.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "guaranteed_enchant"),
+                Component.translatable("gui.wereworld.guaranteed_enchant.title"), parent);
         this.entries = entries;
     }
 
     @Override
+    public void onWindowInit() {
+        int px = (this.width - 260) / 2;
+        int py = (this.height - 222) / 2;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "guaranteed_enchant_panel"),
+                UiRect.of(px, py, 260, 222), null, 0xFFA855F7, 7.0F));
+    }
+
+    @Override
     protected void init() {
+        super.init();
         this.clearWidgets();
         int panelW = 260;
         int panelH = 222;
@@ -90,12 +101,11 @@ public class GuaranteedEnchantScreen extends Screen {
         int px = (this.width - panelW) / 2;
         int py = (this.height - panelH) / 2;
 
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFA855F7);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, this.width / 2, py + 10, 0xFFE9D5FF);
 
         int totalPages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
         g.centeredText(this.font, Component.literal((page + 1) + "/" + totalPages), px + 115, py + panelH - 24, 0xFFCBD5E1);
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.client.ClientExplorationJournalData;
 import com.wereworld.rpg.RpgStatsManager;
 
@@ -25,11 +27,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Diario de Exploración:
- * Muestra los mobs eliminados por el jugador, su vista previa 3D,
- * sus estadísticas escaladas a la dificultad actual y sus atributos RPG.
+ * Diario de Exploración sobre UnlimitedScreen.
  */
-public class ExplorationJournalScreen extends Screen {
+public class ExplorationJournalScreen extends WereWorldScreen {
 
     private static final int ROWS_PER_PAGE = 9;
 
@@ -44,7 +44,23 @@ public class ExplorationJournalScreen extends Screen {
     private final Map<String, LivingEntity> previewCache = new HashMap<>();
 
     public ExplorationJournalScreen() {
-        super(Component.translatable("gui.wereworld.journal_title"));
+        this(null);
+    }
+
+    public ExplorationJournalScreen(Screen parent) {
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "exploration_journal"),
+                Component.translatable("gui.wereworld.journal_title"), parent);
+    }
+
+    @Override
+    public void onWindowInit() {
+        int w = getWinW();
+        int h = getWinH();
+        int left = (this.width - w) / 2;
+        int top = (this.height - h) / 2;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "journal_main"),
+                UiRect.of(left, top, w, h), null, 0xFF22C55E, 7.0F));
     }
 
     private int getWinW() {
@@ -168,12 +184,16 @@ public class ExplorationJournalScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(g, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int w = getWinW();
         int h = getWinH();
         int left = (this.width - w) / 2;
         int top = (this.height - h) / 2;
-
-        GothicUiHelper.drawGothicWindow(g, left, top, w, h, 0xFF22C55E);
 
         g.text(this.font, this.title, left + 12, top + 8, 0xFF80E27E, true);
 
@@ -250,28 +270,8 @@ public class ExplorationJournalScreen extends Screen {
                 infoY += 11;
             }
         }
-    }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
-        if (this.entries.isEmpty()) {
-            return;
-        }
-        int w = getWinW();
-        int h = getWinH();
-        int left = (this.width - w) / 2;
-        int top = (this.height - h) / 2;
-        int detailX = left + 152;
-        int detailY = top + 28;
-        int previewW = 74;
-        int previewH = 88;
-
-        int idx = Math.clamp(this.selectedIdx, 0, this.entries.size() - 1);
-        String entityId = this.entries.get(idx).getKey();
-        LivingEntity preview = getOrCreatePreview(entityId);
         if (preview != null) {
-            Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 preview.tickCount = mc.player.tickCount;
             }

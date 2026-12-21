@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["wereworld:enchanted_wolfite_block"],
+  "result": { "id": "wereworld:enchanted_wolfite", "count": 9 }
+}

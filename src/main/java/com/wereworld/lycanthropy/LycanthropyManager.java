@@ -105,10 +105,32 @@ public class LycanthropyManager {
 
         boolean current = player.getPersistentData().getBooleanOr("wereworld_transformed", false);
         boolean newState = !current;
-        if (newState && player instanceof ServerPlayer sp && FangStormManager.isTransformLocked(sp)) {
-            sp.sendSystemMessage(Component.translatable("message.wereworld.fang_storm_locked",
-                    FangStormManager.getRemainingLockoutSeconds(sp)), true);
-            return;
+        if (player instanceof ServerPlayer sp) {
+            if (newState && FangStormManager.isTransformLocked(sp)) {
+                sp.sendSystemMessage(Component.translatable("message.wereworld.fang_storm_locked",
+                        FangStormManager.getRemainingLockoutSeconds(sp)), true);
+                return;
+            }
+            // Pacto de Cazadores en la dimensión: prohíbe transformarse
+            if (newState && com.wereworld.worldgen.LunarPortalManager.isHunterPactActive(sp)
+                    && sp.level().dimension().equals(com.wereworld.worldgen.ModDimensions.LUNAR_DEPTHS_LEVEL)) {
+                sp.sendSystemMessage(Component.translatable("message.wereworld.hunters_pact_no_transform"), true);
+                return;
+            }
+            // Etapa 6 / Bestia Arcano: bloqueado permanentemente en forma licántropa
+            if (!newState && com.wereworld.worldgen.CorruptionManager.isArcaneBeast(sp)) {
+                sp.sendSystemMessage(Component.translatable("message.wereworld.corruption_locked_human"), true);
+                return;
+            }
+            // Etapa 5 QTE: presionar botón de transformar avanza el QTE antes de permitir volver a humano
+            if (com.wereworld.worldgen.CorruptionManager.handleTransformPressForQte(sp)) {
+                return;
+            }
+            // Control Mágico (Licántropos Verdaderos): cada cambio de forma acumula +20% corrupción
+            if (com.wereworld.worldgen.LunarPortalManager.isMagicControlActive(sp)
+                    && sp.level().dimension().equals(com.wereworld.worldgen.ModDimensions.LUNAR_DEPTHS_LEVEL)) {
+                com.wereworld.worldgen.CorruptionManager.addCorruption(sp, 20.0);
+            }
         }
         player.getPersistentData().putBoolean("wereworld_transformed", newState);
 
@@ -139,9 +161,12 @@ public class LycanthropyManager {
         boolean isTransformed = data.getBooleanOr("wereworld_transformed", false);
         boolean isAlpha = data.getBooleanOr("wereworld_is_alpha", false);
 
+        int karma = data.getIntOr("wereworld_karma", 0);
+        int ctrlMult = (karma > 0) ? 2 : ((karma == 0) ? 1 : 0);
+        int wildMult = (karma < 0) ? 2 : ((karma == 0) ? 1 : 0);
         int controlLevel = data.getIntOr("wereworld_control_level", 0);
         int wildLevel = data.getIntOr("wereworld_wild_level", 0);
-        boolean isBrutalSprint = isLycan && isTransformed && wildLevel >= 100
+        boolean isBrutalSprint = isLycan && isTransformed && wildLevel >= 100 && wildMult > 0
                 && data.getBooleanOr("wereworld_brutal_sprint", false);
         if (!isBrutalSprint && data.getBooleanOr("wereworld_brutal_sprint", false)) {
             data.putBoolean("wereworld_brutal_sprint", false);
@@ -189,13 +214,13 @@ public class LycanthropyManager {
         if (healthAttr != null) {
             healthAttr.removeModifier(HEALTH_MODIFIER_ID);
             double hpBonus = 0.0;
-            // Control Nivel 5: +10% de vida máxima en forma humana
-            if (isLycan && !isTransformed && controlLevel >= 5) {
-                hpBonus += 2.0; // 10% de 20 PV base = 2 PV
+            // Control Nivel 5: +10% de vida máxima en forma humana (x2 con Karma positivo)
+            if (isLycan && !isTransformed && controlLevel >= 5 && ctrlMult > 0) {
+                hpBonus += 2.0 * ctrlMult;
             }
-            // Control Niveles 51 a 100: +0.5 PV por nivel
-            if (controlLevel > 50) {
-                hpBonus += (controlLevel - 50) * 0.5;
+            // Control Niveles 51 a 100: +0.5 PV por nivel (x2 con Karma positivo)
+            if (controlLevel > 50 && ctrlMult > 0) {
+                hpBonus += (controlLevel - 50) * 0.5 * ctrlMult;
             }
             // Stats de Alfa: Vida
             hpBonus += alphaHp * 1.0;
@@ -223,8 +248,8 @@ public class LycanthropyManager {
         if (attackAttr != null) {
             attackAttr.removeModifier(ATTACK_MODIFIER_ID);
             double atkBonus = 0.0;
-            if (wildLevel >= 10) {
-                atkBonus += 2.0; // Salvaje nivel 10 (+2 ataque)
+            if (wildLevel >= 10 && wildMult > 0) {
+                atkBonus += 2.0 * wildMult; // Salvaje nivel 10 (+2 ataque, x2 con Karma negativo)
             }
             if (isLycan && isTransformed) {
                 atkBonus += alphaAtk * 1.0;
@@ -234,12 +259,12 @@ public class LycanthropyManager {
             }
         }
 
-        // 6. SUERTE (Control Nivel 50)
+        // 6. SUERTE (Control Nivel 50; x2 con Karma positivo)
         AttributeInstance luckAttr = player.getAttribute(Attributes.LUCK);
         if (luckAttr != null) {
             luckAttr.removeModifier(LUCK_MODIFIER_ID);
-            if (controlLevel >= 50) {
-                luckAttr.addPermanentModifier(new AttributeModifier(LUCK_MODIFIER_ID, 2.0, AttributeModifier.Operation.ADD_VALUE));
+            if (controlLevel >= 50 && ctrlMult > 0) {
+                luckAttr.addPermanentModifier(new AttributeModifier(LUCK_MODIFIER_ID, 2.0 * ctrlMult, AttributeModifier.Operation.ADD_VALUE));
             }
         }
 
@@ -273,6 +298,18 @@ public class LycanthropyManager {
         }
 
         if (player instanceof ServerPlayer sp) {
+            syncToClient(sp);
+            com.wereworld.rpg.RpgStatsManager.recalculateAndApply(sp);
+        }
+    }
+
+    public static void setKarma(ServerPlayer sp, int newKarma) {
+        var data = sp.getPersistentData();
+        int oldKarma = data.getIntOr("wereworld_karma", 0);
+        data.putInt("wereworld_karma", newKarma);
+        if (Integer.signum(oldKarma) != Integer.signum(newKarma)) {
+            applyAttributes(sp);
+        } else {
             syncToClient(sp);
         }
     }
@@ -364,8 +401,11 @@ public class LycanthropyManager {
         // Forma Licántropa: Visión Nocturna pasiva + Instinto de Cazador (Glowing a mobs cercanos)
         if (isLycanthrope(player) && isTransformed(player)) {
             if (player.tickCount % 20 == 0) {
-                // Visión nocturna continua sin parpadeo (400 ticks renovados cada segundo)
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, true));
+                // Visión nocturna continua sin parpadeo (renovar antes de bajar de 260 ticks para evitar el fade-out vanilla)
+                MobEffectInstance curNv = player.getEffect(MobEffects.NIGHT_VISION);
+                if (curNv == null || curNv.getDuration() < 260) {
+                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 440, 0, true, false, true));
+                }
 
                 if (com.wereworld.Config.HUNTER_SENSE_ENABLED.get()) {
                     double radius = com.wereworld.Config.HUNTER_SENSE_RADIUS.get();

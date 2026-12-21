@@ -2,14 +2,22 @@ All Rights Reserved
 
 Copyright (c) 2026 MightyWolf (MightyWolf117)
 
-This project ("WereWorld") and all original source code, assets, textures,
-models, sounds, and documentation contained in this repository are the
-intellectual property of MightyWolf.
+This project ("WereWorld", version 3.0.0 and onward) and all original source
+code, assets, textures, 3D models, animations, sounds, localization files, and
+documentation contained in this repository are the intellectual property of
+MightyWolf (MightyWolf117).
 
-No permission is granted to redistribute, modify, re-upload, or publish
-derivatives of this software or its assets without explicit prior written
-permission from the copyright holder, except for personal gameplay use and
-official modpack inclusion linking back to the original repository.
+No permission is granted to redistribute, modify, decompile, re-upload, or
+publish derivatives of this software or its assets without explicit prior
+written permission from the copyright holder, except for:
+- Personal gameplay use.
+- Inclusion in CurseForge or Modrinth modpacks that link back to the official
+  WereWorld project page and do not re-host the JAR outside official platforms.
 
-Note: Portions of the build template files supplied by the NeoForged MDK
-remain under their original MIT License (see TEMPLATE_LICENSE.txt).
+Third-Party Dependencies & Notices:
+- Unlimited API (All Rights Reserved, Copyright (c) 2026 MightyWolf / MightyWolf117).
+- GeckoLib, Just Enough Items (JEI), and Farmer's Delight remain under their
+  respective owners and licenses; they are referenced via official APIs and
+  are not bundled in this repository.
+- Portions of the build template files supplied by the NeoForged MDK remain
+  under their original MIT License (see TEMPLATE_LICENSE.txt).

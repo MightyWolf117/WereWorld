@@ -181,6 +181,9 @@ public class FoundryBlock extends Block implements EntityBlock {
             BlockEntity be = level.getBlockEntity(masterPos);
             if (be instanceof FoundryBlockEntity foundry && !player.isCreative()) {
                 Containers.dropContents(level, masterPos, foundry);
+                if (level instanceof ServerLevel serverLevel) {
+                    foundry.dropStoredExperience(serverLevel, masterPos);
+                }
                 foundry.clearContent();
             }
 

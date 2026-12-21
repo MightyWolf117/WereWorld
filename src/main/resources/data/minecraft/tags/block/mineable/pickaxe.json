@@ -23,6 +23,18 @@
     "wereworld:galena_block",
     "wereworld:wolfite_block",
     "wereworld:true_wolfite_block",
-    "wereworld:food_processing_table"
+    "wereworld:food_processing_table",
+    "wereworld:bread_oven",
+    "wereworld:cooking_pot",
+    "wereworld:enchanted_silver_block",
+    "wereworld:enchanted_iron_block",
+    "wereworld:enchanted_gold_block",
+    "wereworld:enchanted_steel_block",
+    "wereworld:enchanted_diamond_block",
+    "wereworld:enchanted_emerald_block",
+    "wereworld:enchanted_wolfite_block",
+    "wereworld:enchanted_true_wolfite_block",
+    "wereworld:enchanted_lead_block",
+    "wereworld:enchanted_netherite_block"
   ]
 }

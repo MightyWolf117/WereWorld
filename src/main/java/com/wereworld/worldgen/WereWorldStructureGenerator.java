@@ -54,8 +54,9 @@ public class WereWorldStructureGenerator {
     private static final int DUNGEON_GRID = 34; // 1 calabozo potencial cada 34x34 chunks
     private static final int HUNTER_VILLAGE_GRID = 20; // Pueblo de Cazadores
     private static final int WOLF_NATION_GRID = 22;    // La Nación de los Lobos
+    private static final int WILD_DEN_GRID = 19;       // Guarida de Licántropos Salvajes
 
-    private enum StructureKind { CABIN, DUNGEON, HUNTER_VILLAGE, WOLF_NATION }
+    private enum StructureKind { CABIN, DUNGEON, HUNTER_VILLAGE, WOLF_NATION, WILD_DEN }
     private record PendingStructure(BlockPos ground, StructureKind kind) {}
     private static final Deque<PendingStructure> PENDING_STRUCTURES = new ArrayDeque<>();
 
@@ -65,7 +66,8 @@ public class WereWorldStructureGenerator {
                 Codec.LONG.listOf().optionalFieldOf("cabin_positions", List.of()).forGetter(d -> new ArrayList<>(d.cabinPositions)),
                 Codec.LONG.listOf().optionalFieldOf("dungeon_positions", List.of()).forGetter(d -> new ArrayList<>(d.dungeonPositions)),
                 Codec.LONG.listOf().optionalFieldOf("hunter_village_positions", List.of()).forGetter(d -> new ArrayList<>(d.hunterVillagePositions)),
-                Codec.LONG.listOf().optionalFieldOf("wolf_nation_positions", List.of()).forGetter(d -> new ArrayList<>(d.wolfNationPositions))
+                Codec.LONG.listOf().optionalFieldOf("wolf_nation_positions", List.of()).forGetter(d -> new ArrayList<>(d.wolfNationPositions)),
+                Codec.LONG.listOf().optionalFieldOf("wild_den_positions", List.of()).forGetter(d -> new ArrayList<>(d.wildDenPositions))
         ).apply(inst, StructureSavedData::new));
 
         public static final SavedDataType<StructureSavedData> TYPE = new SavedDataType<>(
@@ -79,16 +81,18 @@ public class WereWorldStructureGenerator {
         private final List<Long> dungeonPositions = new ArrayList<>();
         private final List<Long> hunterVillagePositions = new ArrayList<>();
         private final List<Long> wolfNationPositions = new ArrayList<>();
+        private final List<Long> wildDenPositions = new ArrayList<>();
 
         public StructureSavedData() {}
 
         public StructureSavedData(List<Long> regions, List<Long> cabins, List<Long> dungeons,
-                                  List<Long> hunterVillages, List<Long> wolfNations) {
+                                  List<Long> hunterVillages, List<Long> wolfNations, List<Long> wildDens) {
             this.generatedRegions.addAll(regions);
             this.cabinPositions.addAll(cabins);
             this.dungeonPositions.addAll(dungeons);
             this.hunterVillagePositions.addAll(hunterVillages);
             this.wolfNationPositions.addAll(wolfNations);
+            this.wildDenPositions.addAll(wildDens);
         }
 
         public boolean markIfAbsent(long key) {
@@ -119,6 +123,11 @@ public class WereWorldStructureGenerator {
             setDirty();
         }
 
+        public void recordWildDen(BlockPos pos) {
+            wildDenPositions.add(pos.asLong());
+            setDirty();
+        }
+
         public BlockPos findNearestCabin(BlockPos from) {
             return findNearest(cabinPositions, from);
         }
@@ -133,6 +142,10 @@ public class WereWorldStructureGenerator {
 
         public BlockPos findNearestWolfNation(BlockPos from) {
             return findNearest(wolfNationPositions, from);
+        }
+
+        public BlockPos findNearestWildDen(BlockPos from) {
+            return findNearest(wildDenPositions, from);
         }
 
         private static BlockPos findNearest(List<Long> packed, BlockPos from) {
@@ -234,6 +247,21 @@ public class WereWorldStructureGenerator {
                 }
             }
         }
+
+        // 5. Guarida de Licántropos Salvajes (estilo templo de jungla, piedra musgosa, camas de paja y fogatas)
+        if (Math.floorMod(pos.x(), WILD_DEN_GRID) == 10 && Math.floorMod(pos.z(), WILD_DEN_GRID) == 10) {
+            long regionKey = (((long) pos.x()) << 32) ^ (pos.z() & 0xFFFFFFFFL) ^ 0x57494C4444L;
+            if (data.markIfAbsent(regionKey)) {
+                int bx = pos.getMinBlockX() + 8;
+                int bz = pos.getMinBlockZ() + 8;
+                int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                BlockPos ground = new BlockPos(bx, by, bz);
+                BlockState below = level.getBlockState(ground.below());
+                if (by >= 62 && below.isSolidRender() && !below.is(Blocks.WATER) && !below.is(Blocks.ICE)) {
+                    PENDING_STRUCTURES.addLast(new PendingStructure(ground, StructureKind.WILD_DEN));
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -268,6 +296,10 @@ public class WereWorldStructureGenerator {
             case WOLF_NATION -> {
                 generateWolfNationVillage(level, next.ground());
                 data.recordWolfNation(next.ground());
+            }
+            case WILD_DEN -> {
+                generateWildWerewolfDen(level, next.ground());
+                data.recordWildDen(next.ground());
             }
         }
     }
@@ -999,6 +1031,97 @@ public class WereWorldStructureGenerator {
                 guard.snapTo(center.getX() + gx + 0.5, center.getY(), center.getZ() + gz + 0.5, 0.0F, 0.0F);
                 level.addFreshEntity(guard);
             }
+        }
+    }
+
+    /**
+     * Guarida de Licántropos Salvajes:
+     * Estética tipo templo de jungla con piedra musgosa, lianas, camas de paja y fogatas.
+     */
+    public static void generateWildWerewolfDen(ServerLevel level, BlockPos origin) {
+        RandomSource rand = level.getRandom();
+        BlockState mossyCobble = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        BlockState mossyBrick = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+        BlockState stoneBrick = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState chiseled = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+        BlockState hay = Blocks.HAY_BLOCK.defaultBlockState();
+        BlockState campfire = Blocks.CAMPFIRE.defaultBlockState();
+        BlockState air = Blocks.AIR.defaultBlockState();
+
+        // Plataforma base y despeje aéreo (17x17)
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -8; dz <= 8; dz++) {
+                BlockPos floor = origin.offset(dx, -1, dz);
+                level.setBlock(floor, rand.nextFloat() < 0.65F ? mossyCobble : mossyBrick, 2);
+                for (int dy = 0; dy <= 7; dy++) {
+                    level.setBlock(origin.offset(dx, dy, dz), air, 2);
+                }
+            }
+        }
+
+        // Ruinas y muros estilo templo de la jungla
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -7; dz <= 7; dz++) {
+                boolean border = Math.abs(dx) == 7 || Math.abs(dz) == 7;
+                boolean entrance = (dz == 7 && Math.abs(dx) <= 2) || (dx == 0 && Math.abs(dz) <= 1);
+                if (border && !entrance) {
+                    int h = (Math.abs(dx) == 7 && Math.abs(dz) == 7) ? 5 : (2 + rand.nextInt(3));
+                    for (int dy = 0; dy < h; dy++) {
+                        BlockState wall = (dy == h - 1 && h >= 4) ? chiseled : (rand.nextBoolean() ? mossyBrick : mossyCobble);
+                        level.setBlock(origin.offset(dx, dy, dz), wall, 2);
+                    }
+                }
+            }
+        }
+
+        // Pilares interiores musgosos y techo parcial de ruina
+        int[][] pillars = {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
+        for (int[] p : pillars) {
+            for (int dy = 0; dy <= 4; dy++) {
+                level.setBlock(origin.offset(p[0], dy, p[1]), dy == 4 ? chiseled : stoneBrick, 2);
+            }
+        }
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= -2; dz++) {
+                level.setBlock(origin.offset(dx, 5, dz), rand.nextFloat() < 0.7F ? mossyBrick : mossyCobble, 2);
+            }
+        }
+
+        // Fogatas encendidas
+        level.setBlock(origin.offset(0, 0, 0), campfire, 2);
+        level.setBlock(origin.offset(-5, 0, 5), campfire, 2);
+        level.setBlock(origin.offset(5, 0, 5), campfire, 2);
+
+        // Camas de paja (bloques de heno con capa de heno/musgo)
+        for (int bx : new int[]{-5, 4}) {
+            level.setBlock(origin.offset(bx, 0, -5), hay, 2);
+            level.setBlock(origin.offset(bx + 1, 0, -5), hay, 2);
+            level.setBlock(origin.offset(bx, 1, -5), Blocks.MOSS_CARPET.defaultBlockState(), 2);
+            level.setBlock(origin.offset(bx + 1, 1, -5), Blocks.MOSS_CARPET.defaultBlockState(), 2);
+        }
+
+        // Cofre salvaje en el santuario norte
+        BlockPos chestPos = origin.offset(0, 0, -5);
+        level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
+        if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(Items.BONE, 12));
+            chest.setItem(1, new ItemStack(Items.COOKED_BEEF, 8));
+            chest.setItem(2, new ItemStack(ModBlocks.WOLFSBANE.get().asItem(), 4));
+            chest.setItem(3, new ItemStack(ModItems.WOLFITE_INGOT.get(), 1));
+        }
+
+        // Manada salvaje (4 Licántropos Salvajes + 1 Alfa Salvaje)
+        for (int i = 0; i < 4; i++) {
+            WerewolfEntity ww = ModEntities.WEREWOLF.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (ww != null) {
+                ww.snapTo(origin.getX() - 3 + i * 2 + 0.5, origin.getY(), origin.getZ() + 2.5, 0.0F, 0.0F);
+                level.addFreshEntity(ww);
+            }
+        }
+        AlphaWerewolfEntity alpha = ModEntities.ALPHA_WEREWOLF.get().create(level, EntitySpawnReason.STRUCTURE);
+        if (alpha != null) {
+            alpha.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() - 2.5, 0.0F, 0.0F);
+            level.addFreshEntity(alpha);
         }
     }
 }

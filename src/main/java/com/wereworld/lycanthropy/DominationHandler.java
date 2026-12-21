@@ -28,31 +28,27 @@ public class DominationHandler {
         if (event.getSource().getEntity() instanceof Player player && !player.level().isClientSide()) {
             var data = player.getPersistentData();
             if (data.getBooleanOr("wereworld_lycanthrope", false)) {
-                int wildLevel = data.getIntOr("wereworld_wild_level", 0);
+                int karma = data.getIntOr("wereworld_karma", 0);
+                // Karma negativo: solo Rama Salvaje (x2); Karma positivo: Rama Salvaje desactivada
+                if (karma <= 0) {
+                    int wildMult = (karma < 0) ? 2 : 1;
+                    int wildLevel = data.getIntOr("wereworld_wild_level", 0);
 
-                // Salvaje Nivel >= 5: +8% de daño a todas las entidades
-                if (wildLevel >= 5) {
-                    event.setAmount(event.getAmount() * 1.08F);
-                }
-
-                // Salvaje Niveles 25 a 45: +1% de daño por cada punto de vida faltante
-                if (wildLevel >= 25) {
-                    float missingHp = player.getMaxHealth() - player.getHealth();
-                    if (missingHp > 0) {
-                        float bonus = Math.min(0.45F, missingHp * 0.01F);
-                        event.setAmount(event.getAmount() * (1.0F + bonus));
+                    // Salvaje Nivel >= 5: +8% (x2 = +16%) de daño a todas las entidades
+                    if (wildLevel >= 5) {
+                        event.setAmount(event.getAmount() * (1.0F + 0.08F * wildMult));
                     }
-                }
 
-                // Salvaje Niveles 51 a 99: +1% de daño infligido por nivel en forma de licántropo
-                if (wildLevel >= 51 && data.getBooleanOr("wereworld_transformed", false)) {
-                    int extraPct = Math.min(99, wildLevel) - 50;
-                    event.setAmount(event.getAmount() * (1.0F + extraPct * 0.01F));
-                }
-
-                // Salvaje Nivel >= 15: 5% de robo de vida
-                if (wildLevel >= 15) {
-                    player.heal(event.getAmount() * 0.05F);
+                    // Salvaje Niveles 25 a 45: +1% (x2 = +2%) de daño por cada punto de vida faltante
+                    if (wildLevel >= 25) {
+                        float missingHp = player.getMaxHealth() - player.getHealth();
+                        if (missingHp > 0) {
+                            float bonus = Math.min(0.45F * wildMult, missingHp * 0.01F * wildMult);
+                            event.setAmount(event.getAmount() * (1.0F + bonus));
+                        }
+                    }
+                    // Nota: Salvaje Nv.15 (Robo de Vida) y Nv.51-99 (+Daño Licántropo) ahora se aplican
+                    // una única vez vía UnlimitedBridge (STAT_LIFESTEAL y STAT_DAMAGE_DEALT_MULTIPLIER).
                 }
             }
         }
@@ -61,28 +57,33 @@ public class DominationHandler {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
             var data = player.getPersistentData();
             if (data.getBooleanOr("wereworld_lycanthrope", false)) {
-                int controlLevel = data.getIntOr("wereworld_control_level", 0);
+                int karma = data.getIntOr("wereworld_karma", 0);
+                // Karma positivo: solo Rama Control (x2); Karma negativo: Rama Control desactivada
+                if (karma >= 0) {
+                    int ctrlMult = (karma > 0) ? 2 : 1;
+                    int controlLevel = data.getIntOr("wereworld_control_level", 0);
 
-                // Control Nivel >= 10: Reduce daño recibido por mobs hostiles 2% por cada uno en radio a 20 bloques (máx 60%)
-                if (controlLevel >= 10 && event.getSource().getEntity() instanceof Enemy) {
-                    AABB box = player.getBoundingBox().inflate(20.0);
-                    var enemies = player.level().getEntitiesOfClass(LivingEntity.class, box,
-                            e -> e instanceof Enemy && e.isAlive());
-                    int count = enemies.size();
-                    if (count > 0) {
-                        float reduction = Math.min(0.60F, count * 0.02F);
+                    // Control Nivel >= 10: Reduce daño recibido por mobs hostiles 2% (x2 = 4%) por cada uno en radio 20 bloques
+                    if (controlLevel >= 10 && event.getSource().getEntity() instanceof Enemy) {
+                        AABB box = player.getBoundingBox().inflate(20.0);
+                        var enemies = player.level().getEntitiesOfClass(LivingEntity.class, box,
+                                e -> e instanceof Enemy && e.isAlive());
+                        int count = enemies.size();
+                        if (count > 0) {
+                            float reduction = Math.min(0.75F, count * 0.02F * ctrlMult);
+                            event.setAmount(event.getAmount() * (1.0F - reduction));
+                        }
+                    }
+
+                    // Control Niveles 20 a 45: Reducción de daño según hora del día (x2 con Karma positivo)
+                    if (controlLevel >= 20) {
+                        long dayTime = player.level().getOverworldClockTime() % 24000L;
+                        long distToEquinox = Math.min(Math.abs(dayTime - 0),
+                                Math.min(Math.abs(dayTime - 12000), Math.abs(dayTime - 24000)));
+                        float factor = Math.max(0.0F, 1.0F - ((float) distToEquinox / 6000.0F));
+                        float reduction = Math.min(0.60F, (0.01F + (0.11F * factor)) * ctrlMult);
                         event.setAmount(event.getAmount() * (1.0F - reduction));
                     }
-                }
-
-                // Control Niveles 20 a 45: Reducción de daño según hora del día (mín 1% mediodía/medianoche, máx 12% amanecer/atardecer)
-                if (controlLevel >= 20) {
-                    long dayTime = player.level().getOverworldClockTime() % 24000L;
-                    long distToEquinox = Math.min(Math.abs(dayTime - 0),
-                            Math.min(Math.abs(dayTime - 12000), Math.abs(dayTime - 24000)));
-                    float factor = Math.max(0.0F, 1.0F - ((float) distToEquinox / 6000.0F));
-                    float reduction = 0.01F + (0.11F * factor);
-                    event.setAmount(event.getAmount() * (1.0F - reduction));
                 }
             }
         }
@@ -100,18 +101,21 @@ public class DominationHandler {
             return;
         }
 
+        int karma = data.getIntOr("wereworld_karma", 0);
+        int ctrlMult = (karma > 0) ? 2 : ((karma == 0) ? 1 : 0);
+        int wildMult = (karma < 0) ? 2 : ((karma == 0) ? 1 : 0);
         int controlLevel = data.getIntOr("wereworld_control_level", 0);
         int wildLevel = data.getIntOr("wereworld_wild_level", 0);
 
-        // Control Nivel >= 15: Regeneración I cuando la vida es inferior al 10%
-        if (controlLevel >= 15 && player.getHealth() < player.getMaxHealth() * 0.10F) {
+        // Control Nivel >= 15: Regeneración I (II con Karma+) cuando la vida es inferior al 10%
+        if (ctrlMult > 0 && controlLevel >= 15 && player.getHealth() < player.getMaxHealth() * 0.10F) {
             if (!player.hasEffect(MobEffects.REGENERATION)) {
-                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, ctrlMult - 1));
             }
         }
 
-        // Salvaje Nivel >= 20: Regeneración según enemigos en 10 metros (máx 1 PV cada 2 ticks)
-        if (wildLevel >= 20 && player.getHealth() < player.getMaxHealth()) {
+        // Salvaje Nivel >= 20: Regeneración según enemigos en 10 metros (x2 con Karma-)
+        if (wildMult > 0 && wildLevel >= 20 && player.getHealth() < player.getMaxHealth()) {
             AABB box = player.getBoundingBox().inflate(10.0);
             var enemies = player.level().getEntitiesOfClass(LivingEntity.class, box,
                     e -> e instanceof Enemy && e.isAlive());
@@ -119,19 +123,20 @@ public class DominationHandler {
             if (count > 0) {
                 int interval = Math.max(2, 20 - count * 2);
                 if (player.tickCount % interval == 0) {
-                    player.heal(1.0F);
+                    player.heal(1.0F * wildMult);
                 }
             }
         }
 
-        // Carrera Brutal (Nivel 100 Salvaje): -30% consumo de saturación y hambre al moverse
+        // Carrera Brutal (Nivel 100 Salvaje): -30% (-60% con Karma-) consumo de saturación y hambre al moverse
         boolean isTransformed = data.getBooleanOr("wereworld_transformed", false);
-        if (wildLevel >= 100 && isTransformed && data.getBooleanOr("wereworld_brutal_sprint", false)) {
+        if (wildMult > 0 && wildLevel >= 100 && isTransformed && data.getBooleanOr("wereworld_brutal_sprint", false)) {
+            float saveRatio = Math.min(0.60F, 0.30F * wildMult);
             var food = player.getFoodData();
             float curSat = food.getSaturationLevel();
             float prevSat = data.getFloatOr("wereworld_brutal_prev_sat", curSat);
             if (curSat < prevSat) {
-                float restored = curSat + (prevSat - curSat) * 0.30F;
+                float restored = curSat + (prevSat - curSat) * saveRatio;
                 food.setSaturation(restored);
                 curSat = restored;
             }
@@ -140,7 +145,7 @@ public class DominationHandler {
             int curFood = food.getFoodLevel();
             int prevFood = data.getIntOr("wereworld_brutal_prev_food", curFood);
             if (curFood < prevFood) {
-                float credit = data.getFloatOr("wereworld_brutal_food_credit", 0.0F) + (prevFood - curFood) * 0.30F;
+                float credit = data.getFloatOr("wereworld_brutal_food_credit", 0.0F) + (prevFood - curFood) * saveRatio;
                 int refund = (int) credit;
                 if (refund > 0) {
                     curFood = Math.min(20, curFood + refund);
@@ -161,7 +166,8 @@ public class DominationHandler {
         boolean isLycan = data.getBooleanOr("wereworld_lycanthrope", false);
         boolean isTransformed = data.getBooleanOr("wereworld_transformed", false);
         int wildLevel = data.getIntOr("wereworld_wild_level", 0);
-        if (!isLycan || !isTransformed || wildLevel < 100) {
+        int karma = data.getIntOr("wereworld_karma", 0);
+        if (!isLycan || !isTransformed || wildLevel < 100 || karma > 0) {
             sp.sendSystemMessage(Component.translatable("message.wereworld.brutal_sprint_locked"), true);
             return;
         }
@@ -182,13 +188,16 @@ public class DominationHandler {
         return d.getBooleanOr("wereworld_lycanthrope", false)
                 && d.getBooleanOr("wereworld_transformed", false)
                 && d.getIntOr("wereworld_wild_level", 0) >= 100
+                && d.getIntOr("wereworld_karma", 0) <= 0
                 && d.getBooleanOr("wereworld_brutal_sprint", false);
     }
 
     @SubscribeEvent
     public static void onLivingFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide() && isBrutalSprintActive(player)) {
-            event.setDamageMultiplier(event.getDamageMultiplier() * 0.85F);
+            int karma = player.getPersistentData().getIntOr("wereworld_karma", 0);
+            float mult = (karma < 0) ? 0.70F : 0.85F;
+            event.setDamageMultiplier(event.getDamageMultiplier() * mult);
         }
     }
 
@@ -232,6 +241,10 @@ public class DominationHandler {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
             var data = player.getPersistentData();
             if (data.getBooleanOr("wereworld_lycanthrope", false)) {
+                int karma = data.getIntOr("wereworld_karma", 0);
+                boolean ctrlActive = karma >= 0;
+                boolean wildActive = karma <= 0;
+                int wildMult = (karma < 0) ? 2 : 1;
                 int controlLevel = data.getIntOr("wereworld_control_level", 0);
                 int wildLevel = data.getIntOr("wereworld_wild_level", 0);
                 ItemStack food = event.getItem();
@@ -240,7 +253,7 @@ public class DominationHandler {
                 if (props != null) {
                     // Control Nivel >= 25: Consumir cualquier alimento sin penalización,
                     // aportando la mitad a la barra de hambre y conservando la saturación igual.
-                    if (controlLevel >= 25) {
+                    if (ctrlActive && controlLevel >= 25) {
                         int nutrition = props.nutrition();
                         int halfReduction = nutrition - (nutrition / 2);
                         if (halfReduction > 0) {
@@ -253,15 +266,15 @@ public class DominationHandler {
                     }
 
                     // Salvaje Niveles 50 a 100: Dieta de Carnívoro Estricto (acepta carnes y recetas con productos animales)
-                    if (wildLevel >= 50) {
+                    if (wildActive && wildLevel >= 50) {
                         boolean isMeat = player.level() instanceof ServerLevel serverLevel
                                 && AnimalFoodValidator.isAnimalDerivedFood(serverLevel, food);
 
                         int mod = wildLevel - 49;
                         if (isMeat) {
-                            player.getFoodData().setSaturation(player.getFoodData().getSaturationLevel() + mod);
-                        } else if (controlLevel < 25) {
-                            // Solo penalizar comida no-carne si NO posee el bono de Control Nivel 25
+                            player.getFoodData().setSaturation(player.getFoodData().getSaturationLevel() + mod * wildMult);
+                        } else if (!(ctrlActive && controlLevel >= 25)) {
+                            // Solo penalizar comida no-carne si NO posee el bono activo de Control Nivel 25
                             player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - mod));
                             player.getFoodData().setSaturation(Math.max(0, player.getFoodData().getSaturationLevel() - mod));
                             player.sendSystemMessage(

@@ -21,8 +21,11 @@ public record SyncRpgStatsPayload(
         double finalPiercing,
         double finalCritChance,
         double finalCritDamage,
+        double finalCritResistance,
         double finalLuck,
         double finalLifesteal,
+        double finalDeepWounds,
+        double finalDamageDealt,
         double flatHealth, double pctHealth,
         double flatDefense, double pctDefense,
         double flatAttack, double pctAttack,
@@ -36,7 +39,15 @@ public record SyncRpgStatsPayload(
         int okamiSteps,
         int ultimateFlags,
         int fortressCooldownTicks,
-        int okamiCooldownTicks
+        int okamiCooldownTicks,
+        int ironSetPieces,
+        int goldSetPieces,
+        int diamondSetPieces,
+        int netheriteSetPieces,
+        int wolfiteSetPieces,
+        int trueWolfiteSetPieces,
+        double luckySevenDropBonusPct,
+        double diamondBonusRange
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<SyncRpgStatsPayload> TYPE =
@@ -50,6 +61,7 @@ public record SyncRpgStatsPayload(
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf),
@@ -60,7 +72,11 @@ public record SyncRpgStatsPayload(
                     ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf)
+                    ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.DOUBLE.decode(buf)
             );
         }
 
@@ -76,8 +92,11 @@ public record SyncRpgStatsPayload(
             ByteBufCodecs.DOUBLE.encode(buf, p.finalPiercing);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalCritChance);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalCritDamage);
+            ByteBufCodecs.DOUBLE.encode(buf, p.finalCritResistance);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalLuck);
             ByteBufCodecs.DOUBLE.encode(buf, p.finalLifesteal);
+            ByteBufCodecs.DOUBLE.encode(buf, p.finalDeepWounds);
+            ByteBufCodecs.DOUBLE.encode(buf, p.finalDamageDealt);
             ByteBufCodecs.DOUBLE.encode(buf, p.flatHealth);
             ByteBufCodecs.DOUBLE.encode(buf, p.pctHealth);
             ByteBufCodecs.DOUBLE.encode(buf, p.flatDefense);
@@ -99,6 +118,14 @@ public record SyncRpgStatsPayload(
             ByteBufCodecs.VAR_INT.encode(buf, p.ultimateFlags);
             ByteBufCodecs.VAR_INT.encode(buf, p.fortressCooldownTicks);
             ByteBufCodecs.VAR_INT.encode(buf, p.okamiCooldownTicks);
+            ByteBufCodecs.VAR_INT.encode(buf, p.ironSetPieces);
+            ByteBufCodecs.VAR_INT.encode(buf, p.goldSetPieces);
+            ByteBufCodecs.VAR_INT.encode(buf, p.diamondSetPieces);
+            ByteBufCodecs.VAR_INT.encode(buf, p.netheriteSetPieces);
+            ByteBufCodecs.VAR_INT.encode(buf, p.wolfiteSetPieces);
+            ByteBufCodecs.VAR_INT.encode(buf, p.trueWolfiteSetPieces);
+            ByteBufCodecs.DOUBLE.encode(buf, p.luckySevenDropBonusPct);
+            ByteBufCodecs.DOUBLE.encode(buf, p.diamondBonusRange);
         }
     };
 
@@ -119,8 +146,11 @@ public record SyncRpgStatsPayload(
             ClientRpgStatsData.finalPiercing = payload.finalPiercing();
             ClientRpgStatsData.finalCritChance = payload.finalCritChance();
             ClientRpgStatsData.finalCritDamage = payload.finalCritDamage();
+            ClientRpgStatsData.finalCritResistance = payload.finalCritResistance();
             ClientRpgStatsData.finalLuck = payload.finalLuck();
             ClientRpgStatsData.finalLifesteal = payload.finalLifesteal();
+            ClientRpgStatsData.finalDeepWounds = payload.finalDeepWounds();
+            ClientRpgStatsData.finalDamageDealt = payload.finalDamageDealt();
             ClientRpgStatsData.flatHealth = payload.flatHealth();
             ClientRpgStatsData.pctHealth = payload.pctHealth();
             ClientRpgStatsData.flatDefense = payload.flatDefense();
@@ -146,6 +176,14 @@ public record SyncRpgStatsPayload(
             ClientRpgStatsData.hasOkamiGod = (f & 8) != 0;
             ClientRpgStatsData.fortressCooldownTicks = payload.fortressCooldownTicks();
             ClientRpgStatsData.okamiCooldownTicks = payload.okamiCooldownTicks();
+            ClientRpgStatsData.ironSetPieces = payload.ironSetPieces();
+            ClientRpgStatsData.goldSetPieces = payload.goldSetPieces();
+            ClientRpgStatsData.diamondSetPieces = payload.diamondSetPieces();
+            ClientRpgStatsData.netheriteSetPieces = payload.netheriteSetPieces();
+            ClientRpgStatsData.wolfiteSetPieces = payload.wolfiteSetPieces();
+            ClientRpgStatsData.trueWolfiteSetPieces = payload.trueWolfiteSetPieces();
+            ClientRpgStatsData.luckySevenDropBonusPct = payload.luckySevenDropBonusPct();
+            ClientRpgStatsData.diamondBonusRange = payload.diamondBonusRange();
         });
     }
 }

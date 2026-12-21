@@ -61,13 +61,23 @@ public class EnchantmentEffectsHandler {
         ServerLevel sl = (ServerLevel) sp.level();
         long now = sl.getGameTime();
 
-        // 1. Aguante I-III: escalar MAX_DAMAGE en inventario/equipo (+30%/+60%/+90%)
+        // 1. Aguante I-III: escalar MAX_DAMAGE en inventario, equipo y accesorios RPG (+30%/+60%/+90%)
         if (sp.tickCount % 20 == 0) {
             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
                 applyEndurance(sl, sp.getInventory().getItem(i));
             }
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 applyEndurance(sl, sp.getItemBySlot(slot));
+            }
+            var gearData = com.wereworld.rpg.RpgGearManager.getData(sl);
+            boolean gearChanged = false;
+            for (ItemStack accStack : gearData.getSlots(sp.getUUID())) {
+                if (applyEndurance(sl, accStack)) {
+                    gearChanged = true;
+                }
+            }
+            if (gearChanged) {
+                gearData.setDirty();
             }
         }
 
@@ -127,18 +137,44 @@ public class EnchantmentEffectsHandler {
         }
     }
 
-    private static void applyEndurance(ServerLevel sl, ItemStack stack) {
-        if (stack.isEmpty() || !stack.isDamageableItem()) return;
+    private static boolean applyEndurance(ServerLevel sl, ItemStack stack) {
+        if (stack.isEmpty() || !stack.isDamageableItem()) return false;
         int lvl = ModEnchantments.getLevel(sl, stack, ModEnchantments.ENDURANCE);
-        if (lvl <= 0) return;
+        if (lvl <= 0) return false;
 
         int baseMax = stack.getItem().getDefaultInstance().getMaxDamage();
-        if (baseMax <= 0) return;
+        if (baseMax <= 0) return false;
         int targetMax = (int) Math.round(baseMax * (1.0 + 0.30 * lvl));
         int currentMax = stack.getOrDefault(DataComponents.MAX_DAMAGE, baseMax);
         if (currentMax != targetMax) {
             stack.set(DataComponents.MAX_DAMAGE, targetMax);
+            return true;
         }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onAccessoryAnvilUpdate(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
+        if (!(event.getLeft().getItem() instanceof com.wereworld.item.RpgAccessoryItem)) return;
+        ItemStack right = event.getRight();
+        if (right.isEmpty()) return;
+
+        var stored = right.get(DataComponents.STORED_ENCHANTMENTS);
+        var direct = right.get(DataComponents.ENCHANTMENTS);
+        if (hasForbiddenVanillaEnchant(stored) || hasForbiddenVanillaEnchant(direct)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean hasForbiddenVanillaEnchant(net.minecraft.world.item.enchantment.ItemEnchantments enchantments) {
+        if (enchantments == null || enchantments.isEmpty()) return false;
+        for (var entry : enchantments.entrySet()) {
+            var holder = entry.getKey();
+            if (holder.is(Enchantments.UNBREAKING) || holder.is(Enchantments.MENDING)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // =========================================================================
@@ -156,33 +192,52 @@ public class EnchantmentEffectsHandler {
             profile.gearFlatDefense += snatch.arm();
         }
 
-        // 2. Mano Benévola: +2 Suerte por pieza; +20% Suerte final por pieza si set completo del mismo material
-        int bhPieces = 0;
-        String firstAsset = null;
-        boolean sameMaterial = true;
+        // 2. Mano Benévola: +2 Suerte por pieza (armadura o accesorio); +80% Suerte final si set completo del mismo material
+        int armorBhPieces = 0;
+        String firstArmorAsset = null;
+        boolean sameArmorMaterial = true;
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             ItemStack armor = sp.getItemBySlot(slot);
             if (armor.isEmpty()) {
-                sameMaterial = false;
+                sameArmorMaterial = false;
                 continue;
             }
             int lvl = ModEnchantments.getLevel(sl, armor, ModEnchantments.BENEVOLENT_HAND);
             if (lvl > 0) {
-                bhPieces++;
+                armorBhPieces++;
                 var eq = armor.get(DataComponents.EQUIPPABLE);
                 String assetKey = (eq != null && eq.assetId().isPresent())
                         ? eq.assetId().get().identifier().toString()
                         : armor.getItem().toString();
-                if (firstAsset == null) firstAsset = assetKey;
-                else if (!firstAsset.equals(assetKey)) sameMaterial = false;
+                if (firstArmorAsset == null) firstArmorAsset = assetKey;
+                else if (!firstArmorAsset.equals(assetKey)) sameArmorMaterial = false;
             } else {
-                sameMaterial = false;
+                sameArmorMaterial = false;
             }
         }
-        if (bhPieces > 0) {
-            double flatLuck = bhPieces * 2.0;
+
+        int accBhPieces = 0;
+        com.wereworld.item.RpgAccessoryItem.Tier firstAccTier = null;
+        boolean sameAccTier = true;
+        for (ItemStack accStack : com.wereworld.rpg.RpgGearManager.getData(sl).getSlots(sp.getUUID())) {
+            if (accStack.isEmpty() || !(accStack.getItem() instanceof com.wereworld.item.RpgAccessoryItem acc)) {
+                sameAccTier = false;
+                continue;
+            }
+            if (ModEnchantments.getLevel(sl, accStack, ModEnchantments.BENEVOLENT_HAND) > 0) {
+                accBhPieces++;
+                if (firstAccTier == null) firstAccTier = acc.getTier();
+                else if (firstAccTier != acc.getTier()) sameAccTier = false;
+            } else {
+                sameAccTier = false;
+            }
+        }
+
+        int totalBhPieces = armorBhPieces + accBhPieces;
+        if (totalBhPieces > 0) {
+            double flatLuck = totalBhPieces * 2.0;
             double totalLuck = (luckAttr != null ? luckAttr.getValue() : 0.0) + flatLuck;
-            if (sameMaterial && bhPieces == 4) {
+            if ((sameArmorMaterial && armorBhPieces == 4) || (sameAccTier && accBhPieces == 6)) {
                 totalLuck *= (1.0 + 0.20 * 4); // +80% Suerte final
             }
             profile.finalLuck = totalLuck;
@@ -273,6 +328,9 @@ public class EnchantmentEffectsHandler {
             int maxLvl = 0;
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 maxLvl = Math.max(maxLvl, ModEnchantments.getLevel(sl, spVictim.getItemBySlot(slot), ModEnchantments.VENGEANCE));
+            }
+            for (ItemStack accStack : com.wereworld.rpg.RpgGearManager.getData(sl).getSlots(spVictim.getUUID())) {
+                maxLvl = Math.max(maxLvl, ModEnchantments.getLevel(sl, accStack, ModEnchantments.VENGEANCE));
             }
             if (maxLvl > 0) {
                 double pct = switch (maxLvl) {
@@ -431,8 +489,9 @@ public class EnchantmentEffectsHandler {
     // =========================================================================
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
         if (!(event.getEntity().level() instanceof ServerLevel sl)) return;
-        if (event.getSource().getEntity() instanceof ServerPlayer sp) {
+        if (event.getSource() != null && event.getSource().getEntity() instanceof ServerPlayer sp) {
             if (!hasBenevolentHand(sl, sp)) return;
             double luck = RpgStatsManager.getProfile(sp).finalLuck;
             int looting = ModEnchantments.getLevel(sl, sp.getMainHandItem(), Enchantments.LOOTING);
@@ -441,11 +500,15 @@ public class EnchantmentEffectsHandler {
 
             List<ItemEntity> extra = new ArrayList<>();
             for (ItemEntity drop : event.getDrops()) {
+                ItemStack baseStack = drop.getItem();
+                if (baseStack.isEmpty()) continue;
                 int guaranteed = (int) Math.floor(bonusChance);
                 double frac = bonusChance - guaranteed;
                 int copies = guaranteed + (sl.getRandom().nextDouble() < frac ? 1 : 0);
                 for (int i = 0; i < copies; i++) {
-                    extra.add(new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), drop.getItem().copy()));
+                    ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), baseStack.copy());
+                    clone.setDefaultPickUpDelay();
+                    extra.add(clone);
                 }
             }
             event.getDrops().addAll(extra);
@@ -455,26 +518,26 @@ public class EnchantmentEffectsHandler {
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
-        if (event.getBreaker() instanceof ServerPlayer sp) {
-            if (!hasBenevolentHand(sl, sp)) return;
-            double luck = RpgStatsManager.getProfile(sp).finalLuck;
-            int fortune = ModEnchantments.getLevel(sl, event.getTool(), Enchantments.FORTUNE);
-            double bonusChance = (luck / 10.0) * 0.15 * (1.0 + fortune * 0.25);
-            if (bonusChance <= 0.05) return;
+        if (!(event.getBreaker() instanceof ServerPlayer sp)) return;
+        if (!com.wereworld.difficulty.DifficultyScalingHandler.isEligibleOreBlock(event.getState(), sl, event.getTool())) return;
+        if (!hasBenevolentHand(sl, sp)) return;
 
-            List<ItemEntity> extra = new ArrayList<>();
-            for (ItemEntity drop : event.getDrops()) {
-                if (sl.getRandom().nextDouble() < Math.min(0.95, bonusChance)) {
-                    extra.add(new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), drop.getItem().copy()));
-                }
-            }
-            event.getDrops().addAll(extra);
-        }
+        double luck = RpgStatsManager.getProfile(sp).finalLuck;
+        int fortune = ModEnchantments.getLevel(sl, event.getTool(), Enchantments.FORTUNE);
+        double bonusChance = (luck / 10.0) * 0.15 * (1.0 + fortune * 0.25);
+        if (bonusChance <= 0.05) return;
+
+        com.wereworld.difficulty.DifficultyScalingHandler.appendBonusOreDrops(sl, event, Math.min(0.95, bonusChance));
     }
 
     private static boolean hasBenevolentHand(ServerLevel sl, ServerPlayer sp) {
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             if (ModEnchantments.getLevel(sl, sp.getItemBySlot(slot), ModEnchantments.BENEVOLENT_HAND) > 0) {
+                return true;
+            }
+        }
+        for (ItemStack accStack : com.wereworld.rpg.RpgGearManager.getData(sl).getSlots(sp.getUUID())) {
+            if (ModEnchantments.getLevel(sl, accStack, ModEnchantments.BENEVOLENT_HAND) > 0) {
                 return true;
             }
         }

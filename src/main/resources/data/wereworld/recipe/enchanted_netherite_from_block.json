@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["wereworld:enchanted_netherite_block"],
+  "result": { "id": "wereworld:enchanted_netherite", "count": 9 }
+}

@@ -204,6 +204,8 @@ public class EnchantRerollManager {
         if (holderOpt.isEmpty()) return;
 
         Holder<Enchantment> holder = holderOpt.get();
+        boolean isBook = target.is(Items.BOOK) || target.is(Items.ENCHANTED_BOOK);
+        if (!isBook && !target.supportsEnchantment(holder)) return;
         int clampedLevel = Math.clamp(level, 1, holder.value().getMaxLevel());
         ItemStack enchanted = target.getItem().applyEnchantments(target, List.of(new EnchantmentInstance(holder, clampedLevel)));
         slots.setItem(0, enchanted);

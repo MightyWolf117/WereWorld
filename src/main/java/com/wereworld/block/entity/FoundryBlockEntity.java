@@ -21,14 +21,17 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -48,6 +51,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class FoundryBlockEntity extends BlockEntity implements Container, MenuProvider {
     public static final int SOLID_FUEL_SLOT = 0;
@@ -68,6 +72,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
     private int cookingTotalTime = 200;
     private int fluidAmount;
     private final int fluidCapacity = 4000;
+    private float storedExperience;
 
     private final Map<UUID, Integer> standingPlayers = new HashMap<>();
     private int heatTickCounter = 0;
@@ -146,11 +151,13 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
             }
             // Si está apagado, intentar encender con combustible líquido o sólido
             if (!entity.isLit()) {
-                if (entity.fluidAmount >= 25) {
-                    // Consume 25 mB de combustible líquido para 50 ticks de calor intenso
-                    entity.fluidAmount -= 25;
-                    entity.litTime = 50;
-                    entity.litDuration = 50;
+                if (entity.fluidAmount > 0) {
+                    // Equivalencia vanilla de lava: 1,000 mB (1 cubeta) = 20,000 ticks (20 ticks por cada 1 mB)
+                    int consumedMb = Math.min(10, entity.fluidAmount);
+                    int burnTicks = consumedMb * 20;
+                    entity.fluidAmount -= consumedMb;
+                    entity.litTime = burnTicks;
+                    entity.litDuration = burnTicks;
                     changed = true;
                 } else {
                     ItemStack solidFuel = entity.items.get(SOLID_FUEL_SLOT);
@@ -356,33 +363,78 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
 
         // Añadir resultado a las ranuras de salida (con bono de 1-3 para minerales brutos)
         ItemStack res = match.result.copy();
+        int baseCount = Math.max(1, res.getCount());
         if (match.isRawOreBonus) {
             int bonusCount = 1 + level.getRandom().nextInt(3); // 1, 2 o 3 unidades por mineral bruto
             res.setCount(Math.min(res.getMaxStackSize(), bonusCount));
         }
 
+        int producedCount = res.getCount();
+        int remaining = producedCount;
         for (int i = OUTPUT_1_SLOT; i <= OUTPUT_2_SLOT; i++) {
             ItemStack out = this.items.get(i);
             if (out.isEmpty()) {
                 this.items.set(i, res);
+                remaining = 0;
                 break;
             } else if (ItemStack.isSameItemSameComponents(out, res)) {
                 int add = Math.min(res.getCount(), out.getMaxStackSize() - out.getCount());
                 out.grow(add);
                 res.shrink(add);
-                if (res.isEmpty())
+                remaining = res.getCount();
+                if (res.isEmpty()) {
+                    remaining = 0;
                     break;
+                }
             }
         }
+
+        int insertedCount = Math.max(0, producedCount - remaining);
+        if (insertedCount > 0 && match.experience > 0.0F) {
+            float xpGain = match.isRawOreBonus
+                    ? match.experience * ((float) insertedCount / (float) baseCount)
+                    : match.experience;
+            this.storedExperience += xpGain;
+        }
+    }
+
+    public void awardStoredExperience(ServerPlayer player) {
+        if (this.storedExperience <= 0.0F) {
+            return;
+        }
+        if (player.level() instanceof ServerLevel serverLevel) {
+            dropExperienceAt(serverLevel, player.position());
+        }
+    }
+
+    public void dropStoredExperience(ServerLevel serverLevel, BlockPos pos) {
+        if (this.storedExperience <= 0.0F) {
+            return;
+        }
+        dropExperienceAt(serverLevel, Vec3.atCenterOf(pos));
+    }
+
+    private void dropExperienceAt(ServerLevel serverLevel, Vec3 pos) {
+        int xpToAward = Mth.floor(this.storedExperience);
+        float frac = Mth.frac(this.storedExperience);
+        if (frac > 0.0F && serverLevel.getRandom().nextFloat() < frac) {
+            xpToAward++;
+        }
+        if (xpToAward > 0) {
+            ExperienceOrb.award(serverLevel, pos, xpToAward);
+        }
+        this.storedExperience = 0.0F;
+        this.setChanged();
     }
 
     private record FoundryRecipeMatch(
             ItemStack result,
             int cookTime,
             boolean isRawOreBonus,
+            float experience,
             java.util.function.Consumer<NonNullList<ItemStack>> consumer) {
-        FoundryRecipeMatch(ItemStack result, java.util.function.Consumer<NonNullList<ItemStack>> consumer) {
-            this(result, 200, false, consumer);
+        FoundryRecipeMatch(ItemStack result, float experience, java.util.function.Consumer<NonNullList<ItemStack>> consumer) {
+            this(result, 200, false, experience, consumer);
         }
 
         void consume(NonNullList<ItemStack> list) {
@@ -398,14 +450,14 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         // -> 1 Lingote de Acero
         if (containsItem(in1, Items.IRON_INGOT, 8) && (containsItem(in2, Blocks.COAL_BLOCK.asItem(), 1)
                 || containsItem(in2, ModBlocks.CHARCOAL_BLOCK.get().asItem(), 1))) {
-            return new FoundryRecipeMatch(new ItemStack(ModItems.STEEL_INGOT.get(), 1), list -> {
+            return new FoundryRecipeMatch(new ItemStack(ModItems.STEEL_INGOT.get(), 1), 2.0F, list -> {
                 list.get(INPUT_1_SLOT).shrink(8);
                 list.get(INPUT_2_SLOT).shrink(1);
             });
         }
         if (containsItem(in2, Items.IRON_INGOT, 8) && (containsItem(in1, Blocks.COAL_BLOCK.asItem(), 1)
                 || containsItem(in1, ModBlocks.CHARCOAL_BLOCK.get().asItem(), 1))) {
-            return new FoundryRecipeMatch(new ItemStack(ModItems.STEEL_INGOT.get(), 1), list -> {
+            return new FoundryRecipeMatch(new ItemStack(ModItems.STEEL_INGOT.get(), 1), 2.0F, list -> {
                 list.get(INPUT_2_SLOT).shrink(8);
                 list.get(INPUT_1_SLOT).shrink(1);
             });
@@ -419,7 +471,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
                     if (j != i && containsItem(this.items.get(j), ModItems.LEAD_INGOT.get(), 1)) {
                         for (int k : inputSlots) {
                             if (k != i && k != j && containsItem(this.items.get(k), ModItems.SULFUR_DUST.get(), 5)) {
-                                return new FoundryRecipeMatch(new ItemStack(ModItems.GALENA_INGOT.get(), 1), list -> {
+                                return new FoundryRecipeMatch(new ItemStack(ModItems.GALENA_INGOT.get(), 1), 3.5F, list -> {
                                     list.get(i).shrink(2);
                                     list.get(j).shrink(1);
                                     list.get(k).shrink(5);
@@ -435,7 +487,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         for (int slot : inputSlots) {
             ItemStack s = this.items.get(slot);
             if (!s.isEmpty() && s.is(ModBlocks.SULFUR_ORE.get().asItem())) {
-                return new FoundryRecipeMatch(new ItemStack(ModItems.SULFUR_DUST.get(), 2), 80, false,
+                return new FoundryRecipeMatch(new ItemStack(ModItems.SULFUR_DUST.get(), 2), 80, false, 0.5F,
                         list -> list.get(slot).shrink(1));
             }
         }
@@ -446,7 +498,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
             if (s.isEmpty()) continue;
             ItemStack blockResult = getRawStorageBlockResult(s);
             if (!blockResult.isEmpty()) {
-                return new FoundryRecipeMatch(blockResult, 80, false, list -> list.get(slot).shrink(1));
+                return new FoundryRecipeMatch(blockResult, 80, false, 6.3F, list -> list.get(slot).shrink(1));
             }
         }
 
@@ -455,11 +507,11 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
             ItemStack s = this.items.get(slot);
             if (!s.isEmpty()) {
                 if (s.is(ModItems.RAW_SILVER.get())) {
-                    return new FoundryRecipeMatch(new ItemStack(ModItems.SILVER_INGOT.get(), 1), 80, true,
+                    return new FoundryRecipeMatch(new ItemStack(ModItems.SILVER_INGOT.get(), 1), 80, true, 0.8F,
                             list -> list.get(slot).shrink(1));
                 }
                 if (s.is(ModItems.RAW_LEAD.get())) {
-                    return new FoundryRecipeMatch(new ItemStack(ModItems.LEAD_INGOT.get(), 1), 80, true,
+                    return new FoundryRecipeMatch(new ItemStack(ModItems.LEAD_INGOT.get(), 1), 80, true, 0.8F,
                             list -> list.get(slot).shrink(1));
                 }
             }
@@ -486,7 +538,8 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
 
                     int fastTime = Math.max(1, Math.round(recipe.cookingTime() / 2.5F));
                     boolean isRawOre = isRawOreItem(s);
-                    return new FoundryRecipeMatch(baseResult, fastTime, isRawOre,
+                    float exp = Math.max(0.0F, recipe.experience());
+                    return new FoundryRecipeMatch(baseResult, fastTime, isRawOre, exp,
                             list -> list.get(slot).shrink(1));
                 }
             }
@@ -528,6 +581,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         output.putInt("CookingProgress", this.cookingProgress);
         output.putInt("CookingTotalTime", this.cookingTotalTime);
         output.putInt("FluidAmount", this.fluidAmount);
+        output.putFloat("StoredExperience", this.storedExperience);
     }
 
     @Override
@@ -539,6 +593,7 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         this.cookingProgress = input.getIntOr("CookingProgress", 0);
         this.cookingTotalTime = input.getIntOr("CookingTotalTime", 200);
         this.fluidAmount = input.getIntOr("FluidAmount", 0);
+        this.storedExperience = input.getFloatOr("StoredExperience", 0.0F);
     }
 
     @Override

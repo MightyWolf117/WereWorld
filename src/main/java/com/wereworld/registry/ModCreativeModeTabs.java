@@ -46,6 +46,10 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.SILVER_CHESTPLATE.get());
                         output.accept(ModItems.SILVER_LEGGINGS.get());
                         output.accept(ModItems.SILVER_BOOTS.get());
+                        output.accept(ModItems.BLESSED_SILVER_HELMET.get());
+                        output.accept(ModItems.BLESSED_SILVER_CHESTPLATE.get());
+                        output.accept(ModItems.BLESSED_SILVER_LEGGINGS.get());
+                        output.accept(ModItems.BLESSED_SILVER_BOOTS.get());
 
                         // Familia del Plomo
                         output.accept(ModBlocks.LEAD_ORE.get());
@@ -221,6 +225,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.CERBERUS_HEART.get());
                         output.accept(ModItems.WOLFITE_UPGRADE_TEMPLATE.get());
                         output.accept(ModBlocks.ENCHANTED_SILVER_BLOCK.get());
+                        ModBlocks.ENCHANTED_MINERAL_BLOCKS.values().forEach(holder -> output.accept(holder.get()));
                         output.accept(ModItems.PRIMORDIAL_WOLF_FANG.get());
                         output.accept(ModItems.LUPINE_GREATSWORD.get());
                         output.accept(ModItems.INFERNAL_PREDATOR_BLADE.get());

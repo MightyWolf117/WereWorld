@@ -81,6 +81,13 @@ config="${mod_id}.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="unlimited"
+    type="required"
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="geckolib"
     type="required"
     versionRange="[5.5.0,)"
@@ -91,6 +98,13 @@ config="${mod_id}.mixins.json"
     modId="farmersdelight"
     type="optional"
     versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[31.0.0,)"
     ordering="AFTER"
     side="BOTH"
 

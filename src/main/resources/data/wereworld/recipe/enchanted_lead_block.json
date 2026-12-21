@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["MMM", "MMM", "MMM"],
+  "key": { "M": "wereworld:enchanted_lead" },
+  "result": { "id": "wereworld:enchanted_lead_block", "count": 1 }
+}

@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/druid_staff"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:druid_staff"
   }
 }

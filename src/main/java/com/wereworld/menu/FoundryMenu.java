@@ -1,8 +1,10 @@
 package com.wereworld.menu;
 
+import com.wereworld.block.entity.FoundryBlockEntity;
 import com.wereworld.registry.ModMenus;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -69,11 +71,29 @@ public class FoundryMenu extends AbstractContainerMenu {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                super.onTake(player, stack);
+                if (player instanceof ServerPlayer serverPlayer
+                        && FoundryMenu.this.container instanceof FoundryBlockEntity foundry) {
+                    foundry.awardStoredExperience(serverPlayer);
+                }
+            }
         });
         this.addSlot(new Slot(container, OUTPUT_2_SLOT, 181, 39) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
+            }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                super.onTake(player, stack);
+                if (player instanceof ServerPlayer serverPlayer
+                        && FoundryMenu.this.container instanceof FoundryBlockEntity foundry) {
+                    foundry.awardStoredExperience(serverPlayer);
+                }
             }
         });
 

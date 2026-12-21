@@ -1,5 +1,7 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.client.ClientRpgStatsData;
 import com.wereworld.network.UpdateCreativeStatsPayload;
 
@@ -9,17 +11,16 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.Locale;
 
 /**
- * Interfaz exclusiva de Modo Creativo para fijar stats RPG personalizadas
- * sin depender del sistema de progresión RPG.
+ * Interfaz exclusiva de Modo Creativo sobre UnlimitedScreen.
  */
-public class CreativeStatsScreen extends Screen {
+public class CreativeStatsScreen extends WereWorldScreen {
 
-    private final Screen parent;
     private boolean creativeOverride;
 
     private EditBox hpBox, lsBox, luckBox;
@@ -27,9 +28,18 @@ public class CreativeStatsScreen extends Screen {
     private EditBox defBox, resBox;
 
     public CreativeStatsScreen(Screen parent) {
-        super(Component.translatable("gui.wereworld.creative_stats.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "creative_stats"),
+                Component.translatable("gui.wereworld.creative_stats.title"), parent);
         this.creativeOverride = ClientRpgStatsData.creativeStatsActive;
+    }
+
+    @Override
+    public void onWindowInit() {
+        int left = (this.width / 2) - 148;
+        int top = (this.height / 2) - 102;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "creative_stats_main"),
+                UiRect.of(left, top, 296, 216), null, 0xFFFACC15, 7.0F));
     }
 
     @Override
@@ -141,14 +151,14 @@ public class CreativeStatsScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int cx = this.width / 2;
         int cy = this.height / 2;
-        int left = cx - 148;
         int top = cy - 102;
-        int right = cx + 148;
-        int bottom = cy + 114;
-
-        GothicUiHelper.drawGothicWindow(g, left, top, right - left, bottom - top, 0xFFFACC15);
 
         g.centeredText(this.font, this.title, cx, top + 8, 0xFFFDE047);
         g.centeredText(this.font, Component.translatable("gui.wereworld.creative_stats.hint"), cx, top + 20, 0xFF94A3B8);

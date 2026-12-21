@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/food_processing_table"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:food_processing_table"
   }
 }

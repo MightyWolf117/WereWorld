@@ -158,13 +158,40 @@ public class DifficultyScalingHandler {
         if (victim instanceof Player || !(victim.level() instanceof ServerLevel sl)) return;
 
         WorldDifficultyData data = WorldDifficultyData.get(sl);
-        if (!data.isCustomEnabled()) return;
+        double dropMult = data.isCustomEnabled() ? data.getDropMultiplier() : 1.0;
 
-        double dropMult = data.getDropMultiplier();
+        // 7 de la Suerte (Oro 2/4/6): aumenta drops de todos los mobs (incluidos jefes)
+        if (event.getSource() != null && event.getSource().getEntity() instanceof ServerPlayer killer) {
+            double luckBonus = com.wereworld.rpg.RpgStatsManager.getProfile(killer).luckySevenDropBonusPct;
+            if (luckBonus > 0.0) {
+                dropMult *= (1.0 + luckBonus / 100.0);
+            }
+        }
+
+        // Penalización de misión de Lobos (-75% drops en mobs neutrales y pacíficos, y anula Saqueo)
+        if (com.wereworld.faction.FactionQuestManager.isNeutralOrPassiveMob(victim)) {
+            Player nearest = sl.getNearestPlayer(victim, 48.0);
+            if (nearest != null && com.wereworld.faction.FactionQuestManager.hasDropPenalty(nearest)) {
+                int lootingLvl = 0;
+                var enchReg = sl.registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).orElse(null);
+                if (enchReg != null) {
+                    var lootingHolder = enchReg.get(net.minecraft.world.item.enchantment.Enchantments.LOOTING).orElse(null);
+                    if (lootingHolder != null) {
+                        lootingLvl = nearest.getMainHandItem().getEnchantmentLevel(lootingHolder);
+                    }
+                }
+                if (lootingLvl > 0) {
+                    dropMult /= (1.0 + lootingLvl * 0.5);
+                }
+                dropMult *= 0.25;
+            }
+        }
+
         if (Math.abs(dropMult - 1.0) < 0.01) return;
 
         if (dropMult < 1.0) {
-            event.getDrops().removeIf(itemEntity -> sl.getRandom().nextDouble() > dropMult);
+            final double fMult = dropMult;
+            event.getDrops().removeIf(itemEntity -> sl.getRandom().nextDouble() > fMult);
             return;
         }
 
@@ -181,6 +208,63 @@ public class DifficultyScalingHandler {
                 ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), baseStack.copy());
                 clone.setDefaultPickUpDelay();
                 event.getDrops().add(clone);
+            }
+        }
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> C_ORES_TAG =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "ores"));
+
+    /**
+     * Valida que el bloque minado sea estrictamente un mineral (nunca bloques de construcción/almacenamiento)
+     * y que no se haya extraído con Toque de Seda para evitar duplicación infinita de bloques de mena.
+     */
+    public static boolean isEligibleOreBlock(net.minecraft.world.level.block.state.BlockState state, ServerLevel sl, ItemStack tool) {
+        if (state == null || state.isAir()) return false;
+        if (tool != null && !tool.isEmpty()
+                && com.wereworld.enchantment.ModEnchantments.getLevel(sl, tool, net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH) > 0) {
+            return false;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock())
+                .getPath().toLowerCase(java.util.Locale.ROOT);
+        return state.is(C_ORES_TAG) || path.endsWith("_ore") || path.startsWith("ore_") || path.contains("_ore_");
+    }
+
+    /**
+     * Añade copias extra de los drops de minerales eligibles sin duplicar nunca ítems que correspondan
+     * al propio bloque minado (protección adicional contra duplicación infinita de bloques colocables).
+     */
+    public static void appendBonusOreDrops(ServerLevel sl, net.neoforged.neoforge.event.level.BlockDropsEvent event, double expectedExtraMultiplier) {
+        if (expectedExtraMultiplier <= 0.0) return;
+        if (!isEligibleOreBlock(event.getState(), sl, event.getTool())) return;
+
+        var selfBlockItem = event.getState().getBlock().asItem();
+        int extraCopies = (int) Math.floor(expectedExtraMultiplier);
+        double frac = expectedExtraMultiplier - extraCopies;
+
+        List<ItemEntity> original = new ArrayList<>(event.getDrops());
+        for (ItemEntity drop : original) {
+            ItemStack baseStack = drop.getItem();
+            if (baseStack.isEmpty() || baseStack.is(selfBlockItem)) continue;
+            int copies = extraCopies + (sl.getRandom().nextDouble() < frac ? 1 : 0);
+            for (int i = 0; i < copies; i++) {
+                ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), baseStack.copy());
+                clone.setDefaultPickUpDelay();
+                event.getDrops().add(clone);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockDrops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
+        if (!(event.getBreaker() instanceof ServerPlayer sp) || !(event.getLevel() instanceof ServerLevel sl)) return;
+        double bonusPct = com.wereworld.rpg.RpgStatsManager.getProfile(sp).luckySevenDropBonusPct;
+        if (bonusPct <= 0.0) return;
+        if (isEligibleOreBlock(event.getState(), sl, event.getTool())) {
+            appendBonusOreDrops(sl, event, bonusPct / 100.0);
+            if (sl.getRandom().nextDouble() < 0.25) {
+                com.wereworld.rpg.RpgGearManager.damageEquippedAccessories(sp, 1, com.wereworld.item.RpgAccessoryItem.Tier.GOLD);
             }
         }
     }

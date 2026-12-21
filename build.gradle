@@ -28,12 +28,21 @@ sourceSets.main.resources {
 
 repositories {
     maven {
+        name = 'UnlimitedLocalRepo'
+        url = uri("${project.projectDir}/../Unlimited/repo")
+    }
+    mavenLocal()
+    maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
             includeGroupByRegex("software\\.bernie.*")
             includeGroup("com.geckolib")
         }
+    }
+    maven {
+        name = 'BlameJared Maven'
+        url = 'https://maven.blamejared.com/'
     }
 }
 
@@ -118,7 +127,11 @@ configurations {
 }
 
 dependencies {
+    implementation "com.unlimited:unlimited:1.0.0"
     implementation "com.geckolib:geckolib-neoforge-26.3:5.5.7"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

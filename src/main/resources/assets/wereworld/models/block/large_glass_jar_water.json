@@ -1,5 +1,7 @@
 {
-  "parent": "block/block",
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
     "particle": "wereworld:block/large_glass_jar_glass",
@@ -9,6 +11,7 @@
   },
   "elements": [
     {
+      "name": "content_volume",
       "from": [
         3.5,
         0.5,
@@ -16,7 +19,7 @@
       ],
       "to": [
         12.5,
-        11,
+        10.5,
         12.5
       ],
       "faces": {
@@ -77,6 +80,7 @@
       }
     },
     {
+      "name": "glass_body",
       "from": [
         3,
         0,
@@ -88,17 +92,7 @@
         13
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#glass",
-          "cullface": "down"
-        },
-        "up": {
+        "north": {
           "uv": [
             0,
             0,
@@ -107,7 +101,7 @@
           ],
           "texture": "#glass"
         },
-        "north": {
+        "east": {
           "uv": [
             0,
             0,
@@ -134,7 +128,7 @@
           ],
           "texture": "#glass"
         },
-        "east": {
+        "up": {
           "uv": [
             0,
             0,
@@ -142,10 +136,21 @@
             16
           ],
           "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glass",
+          "cullface": "down"
         }
       }
     },
     {
+      "name": "glass_neck",
       "from": [
         5,
         12,
@@ -157,16 +162,16 @@
         11
       ],
       "faces": {
-        "up": {
+        "north": {
           "uv": [
             2,
-            2,
+            0,
             14,
-            14
+            4
           ],
           "texture": "#glass"
         },
-        "north": {
+        "east": {
           "uv": [
             2,
             0,
@@ -193,18 +198,19 @@
           ],
           "texture": "#glass"
         },
-        "east": {
+        "up": {
           "uv": [
             2,
-            0,
+            2,
             14,
-            4
+            14
           ],
           "texture": "#glass"
         }
       }
     },
     {
+      "name": "cork_stopper",
       "from": [
         5.5,
         14,
@@ -216,25 +222,16 @@
         10.5
       ],
       "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cork"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#cork"
-        },
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#cork"
+        },
+        "east": {
           "uv": [
             0,
             0,
@@ -261,12 +258,12 @@
           ],
           "texture": "#cork"
         },
-        "east": {
+        "up": {
           "uv": [
             0,
             0,
             16,
-            4
+            16
           ],
           "texture": "#cork"
         }

@@ -135,6 +135,7 @@ public class RpgGearManager {
         profile.gearFlatPiercing = 0.0;
         profile.gearFlatCritChance = 0.0;
         profile.gearFlatCritDamage = 0.0;
+        profile.gearFlatCritResistance = 0.0;
 
         profile.gearPctMaxHealth = 0.0;
         profile.gearPctDefense = 0.0;
@@ -143,21 +144,43 @@ public class RpgGearManager {
         profile.gearPctPiercing = 0.0;
         profile.gearPctCritChance = 0.0;
         profile.gearPctCritDamage = 0.0;
+        profile.gearPctCritResistance = 0.0;
+
+        profile.ironSetPieces = 0;
+        profile.goldSetPieces = 0;
+        profile.diamondSetPieces = 0;
+        profile.netheriteSetPieces = 0;
+        profile.wolfiteSetPieces = 0;
+        profile.trueWolfiteSetPieces = 0;
+        profile.gearFlatLuck = 0.0;
+        profile.armoredStrikeActive = false;
+        profile.luckySevenActive = false;
+        profile.luckySevenDropBonusPct = 0.0;
+        profile.diamondHardnessActive = false;
+        profile.diamondBonusRange = 0.0;
+        profile.inexhaustibleVitalityActive = false;
+        profile.unleashedLycanthropyActive = false;
+        profile.perfectUnityBonusPct = 0.0;
 
         int lightPieces = com.wereworld.event.SpecialGearHandler.countWerewolfLightArmorPieces(player);
         if (lightPieces > 0) {
             profile.gearFlatResistance += lightPieces * 10.0; // +10% resistencia por pieza (+40% set completo)
         }
 
+        int[] tierCounts = new int[RpgAccessoryItem.Tier.values().length];
         NonNullList<ItemStack> slots = getData((ServerLevel) player.level()).getSlots(player.getUUID());
         for (ItemStack stack : slots) {
             if (stack.isEmpty() || !(stack.getItem() instanceof RpgAccessoryItem acc)) {
                 continue;
             }
-            // 1. Stats base del accesorio (+2 extra si fue forjado/infundido con Wolfita Pura)
+            tierCounts[acc.getTier().ordinal()]++;
+
+            // 1. Stats por unidad según tier del accesorio
             profile.gearFlatMaxHealth += acc.getEffectiveHp(stack);
             profile.gearFlatAttack += acc.getEffectiveAtk(stack);
             profile.gearFlatDefense += acc.getEffectiveDef(stack);
+            profile.gearFlatLuck += acc.getEffectiveLuck(stack);
+            profile.gearFlatCritDamage += acc.getEffectiveCritDamage(stack);
 
             // 2. Stats de los hasta 5 minerales encantados engarzados
             AccessoryData data = stack.getOrDefault(ModDataComponents.ACCESSORY_DATA.get(), AccessoryData.EMPTY);
@@ -175,6 +198,93 @@ public class RpgGearManager {
                     case "netherite" -> profile.gearFlatPiercing += 15.0;    // +15% perforación
                 }
             }
+        }
+
+        // 3. Efectos de Set (2 / 4 / 6 piezas)
+        int ironCount = tierCounts[RpgAccessoryItem.Tier.IRON.ordinal()];
+        profile.ironSetPieces = ironCount;
+        if (ironCount >= 2) {
+            profile.armoredStrikeActive = true;
+            profile.gearPctDefense += (ironCount >= 6 ? 70.0 : (ironCount >= 4 ? 45.0 : 20.0));
+        }
+
+        int goldCount = tierCounts[RpgAccessoryItem.Tier.GOLD.ordinal()];
+        profile.goldSetPieces = goldCount;
+        if (goldCount >= 2) {
+            profile.luckySevenActive = true;
+            profile.luckySevenDropBonusPct = (goldCount >= 6 ? 60.0 : (goldCount >= 4 ? 38.0 : 15.0));
+        }
+
+        int diamondCount = tierCounts[RpgAccessoryItem.Tier.DIAMOND.ordinal()];
+        profile.diamondSetPieces = diamondCount;
+        if (diamondCount >= 2) {
+            profile.diamondHardnessActive = true;
+            profile.gearFlatPiercing += 50.0;
+        }
+
+        int netheriteCount = tierCounts[RpgAccessoryItem.Tier.NETHERITE.ordinal()];
+        profile.netheriteSetPieces = netheriteCount;
+        if (netheriteCount >= 2) {
+            profile.inexhaustibleVitalityActive = true;
+        }
+
+        int wolfiteCount = tierCounts[RpgAccessoryItem.Tier.WOLFITE.ordinal()];
+        profile.wolfiteSetPieces = wolfiteCount;
+        if (wolfiteCount >= 2) {
+            profile.unleashedLycanthropyActive = true;
+            int pairs = wolfiteCount / 2; // 1, 2 o 3 pares -> +20%, +40%, +60%
+            profile.gearPctCritDamage += pairs * 20.0;
+        }
+
+        int trueWolfiteCount = tierCounts[RpgAccessoryItem.Tier.TRUE_WOLFITE.ordinal()];
+        profile.trueWolfiteSetPieces = trueWolfiteCount;
+        if (trueWolfiteCount >= 2) {
+            profile.perfectUnityBonusPct = (trueWolfiteCount >= 6 ? 25.0 : (trueWolfiteCount >= 4 ? 14.0 : 8.0));
+        }
+    }
+
+    /**
+     * Aplica desgaste de durabilidad a los equipamientos especiales equipados.
+     * Si onlyTier != null, desgasta únicamente los accesorios de ese tier (ej. Oro al minar minerales).
+     */
+    public static void damageEquippedAccessories(ServerPlayer player, int amount, RpgAccessoryItem.Tier onlyTier) {
+        if (player == null || amount <= 0 || player.isCreative() || player.isSpectator()) return;
+        if (!(player.level() instanceof ServerLevel sl)) return;
+
+        RpgGearSavedData data = getData(sl);
+        NonNullList<ItemStack> slots = data.getSlots(player.getUUID());
+        boolean changed = false;
+        boolean brokenAny = false;
+
+        for (int i = 0; i < slots.size(); i++) {
+            ItemStack stack = slots.get(i);
+            if (stack.isEmpty() || !(stack.getItem() instanceof RpgAccessoryItem acc) || !stack.isDamageableItem()) {
+                continue;
+            }
+            if (onlyTier != null && acc.getTier() != onlyTier) {
+                continue;
+            }
+
+            int nextDamage = stack.getDamageValue() + amount;
+            if (nextDamage >= stack.getMaxDamage()) {
+                net.minecraft.network.chat.Component brokenName = stack.getHoverName().copy();
+                slots.set(i, ItemStack.EMPTY);
+                changed = true;
+                brokenAny = true;
+                sl.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ITEM_BREAK.value(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.9F);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.wereworld.accessory_broke", brokenName));
+            } else {
+                stack.setDamageValue(nextDamage);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            data.setDirty();
+        }
+        if (brokenAny) {
+            RpgStatsManager.recalculateAndApply(player);
         }
     }
 }

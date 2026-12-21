@@ -15,12 +15,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Player.class)
 public abstract class PlayerCanEatMixin {
 
+    @Inject(method = "canEat", at = @At("HEAD"), cancellable = true)
+    private void wereworld$blockEatingDuringCorruptEssence(boolean canAlwaysEat, CallbackInfoReturnable<Boolean> cir) {
+        Player self = (Player) (Object) this;
+        if (com.wereworld.lycanthropy.CorruptEssenceManager.isActive(self)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "canEat", at = @At("RETURN"), cancellable = true)
     private void wereworld$allowEatingForSaturation(boolean canAlwaysEat, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) {
             return;
         }
         Player self = (Player) (Object) this;
+        if (com.wereworld.lycanthropy.CorruptEssenceManager.isActive(self)) {
+            return;
+        }
         double sat = (self instanceof ServerPlayer sp)
                 ? NutritionManager.getSaturation(sp)
                 : NutritionManager.clientSaturation;

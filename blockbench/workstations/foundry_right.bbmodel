@@ -1,0 +1,444 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "java_block",
+		"box_uv": false
+	},
+	"name": "foundry_right",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"name": "main_chassis",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				8,
+				8,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 2
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 5
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 3
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 4
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 0
+				}
+			},
+			"type": "cube",
+			"uuid": "23ac90de-a4ea-479f-af08-11a4bb2e0aaa"
+		},
+		{
+			"name": "valve_stem",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				7,
+				16,
+				7
+			],
+			"to": [
+				9,
+				17.2,
+				9
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				8,
+				16.6,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						0,
+						9,
+						1.2
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						7,
+						0,
+						9,
+						1.2
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						7,
+						0,
+						9,
+						1.2
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						7,
+						0,
+						9,
+						1.2
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": null
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						1,
+						1
+					],
+					"texture": null
+				}
+			},
+			"type": "cube",
+			"uuid": "769199db-b35f-4cd3-8735-e94d9b8b524e"
+		},
+		{
+			"name": "valve_wheel",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				5.5,
+				17.2,
+				5.5
+			],
+			"to": [
+				10.5,
+				18,
+				10.5
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				8,
+				17.6,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.5,
+						0,
+						10.5,
+						0.8
+					],
+					"texture": 1
+				},
+				"east": {
+					"uv": [
+						5.5,
+						0,
+						10.5,
+						0.8
+					],
+					"texture": 1
+				},
+				"south": {
+					"uv": [
+						5.5,
+						0,
+						10.5,
+						0.8
+					],
+					"texture": 1
+				},
+				"west": {
+					"uv": [
+						5.5,
+						0,
+						10.5,
+						0.8
+					],
+					"texture": 1
+				},
+				"up": {
+					"uv": [
+						5.5,
+						5.5,
+						10.5,
+						10.5
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						5.5,
+						5.5,
+						10.5,
+						10.5
+					],
+					"texture": 1
+				}
+			},
+			"type": "cube",
+			"uuid": "c8cc99b5-c339-4acd-b7fb-770c4fd73220"
+		}
+	],
+	"groups": [],
+	"outliner": [
+		"23ac90de-a4ea-479f-af08-11a4bb2e0aaa",
+		"769199db-b35f-4cd3-8735-e94d9b8b524e",
+		"c8cc99b5-c339-4acd-b7fb-770c4fd73220"
+	],
+	"textures": [
+		{
+			"uuid": "18383aed-6ad9-48b5-ab12-eabd13a6b674",
+			"name": "foundry_bottom.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABdklEQVR4nO2bQUoDURBEqwsX6gkUhiwk4MYjufIEHtaNIC7EM2TcRX6I68Yphvya/r0IReCTekzX7yYw8fzyekThIooXUbyI4kUUr7i73x33j0/4mQ+nL65vbv+lv78+Me0eFp1t+uP97XR+ydmm2+8r/tk+lh5u+q+WAqha9U93ANV/tAigcF1l+VEz1vsdwd5bVNWZf7oDqP7pDqBqugOMCGBEAEqnRPk9AMCm53ymufVLLtN0B1D90x1A1XQHUP3THUD1T3cAVUf5PWBKZrj7nM/8s/cWXTtidAdQNd0BVP90B1D90x1gRGDWHkCU3wMAbHrOZ5prZ6z3O4LuAKqmO4Dqn+4Aqn+6A6ia7gCq/yi/B0zJDHef85l/9t6ia0eM7gCqf7oDqP7pDjAiMI8IQOmgKL8H4Px/wFbnfKa59Usu03QHUP3THUD1T3cAVdMdQPVPdwDVf5TfA/bjfYFD1y26dsRivDpbvIjiRRQvXtrApesXBOtM77zK2/8AAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_bottom.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "down",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "576d3b7f-3055-4a97-85db-47b81900db22",
+			"name": "foundry_right_top.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABdklEQVR4nO2bQUoDURBEqwsX6gkUhiwk4MYjufIEHtaNIC7EM2TcRX6I68Yphvya/r0IReCTekzX7yYw8fzyekThIooXUbyI4kUUr7i73x33j0/4mQ+nL65vbv+lv78+Me0eFp1t+uP97XR+ydmm2+8r/tk+lh5u+q+WAqha9U93ANV/tAigcF1l+VEz1vsdwd5bVNWZf7oDqP7pDqBqugOMCGBEAEqnRPk9AMCm53ymufVLLtN0B1D90x1A1XQHUP3THUD1T3cAVUf5PWBKZrj7nM/8s/cWXTtidAdQNd0BVP90B1D90x1gRGDWHkCU3wMAbHrOZ5prZ6z3O4LuAKqmO4Dqn+4Aqn+6A6ia7gCq/yi/B0zJDHef85l/9t6ia0eM7gCqf7oDqP7pDjAiMI8IQOmgKL8H4Px/wFbnfKa59Usu03QHUP3THUD1T3cAVdMdQPVPdwDVf5TfA/bjfYFD1y26dsRivDpbvIjiRRQvXtrApesXBOtM77zK2/8AAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_right_top.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "up",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "6c93b1a5-d229-40f5-b6c4-abd439ff685e",
+			"name": "foundry_right_front.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACD0lEQVR4nO2bsUoEMRCG536mOH0GsZCDa3wMCwsR7CysfACxsrSwtPQp7Gx8EAsFBbEQn8G9TsnBwhU3SbhcMtnNfM0GJmFn/81kMll2cnF5/UcNA2ocUOOAGgfUOCwZ3t9eltfpzi4tut+17c+PV9rbP/D28bV/vr9oNj/caKzDjXf332Rs7z8kAVwHhxsgtXt8fXK2Y/30+Q9JgFIOaAvIkgBuesXgplEKsffJNZ4lg4vNMcR4yH9IAtQyRXOHGCQBSjmgLSByPPiQFklIAgzlDVoIkIUApcw0DuX31Dxb+z6BJUNM/h3DPgGSALWs0r52rJ8+/yEJUMsqnVtASAIM5Q2m+gDp4YfyBlMFZEmAvrO7Su3eAV8fX3v1Xidn56QB+4yhB4npEyug4+H+lkrDqflXe5+QCksGl19L1OOroaABQh1KrdJaQDJorNIaQDKUTnNaINTBQqCzEKAxhwCH8rv2uX1uWDLE1Onb3CdoAclQuprTAj5jyWpOC9RUDmsAyWAhQBYCFBJhDCHAqXX6tvYJR8enVOV5wKzgub0GkAxWDndWDi+xcrizcpjGXA6j9RDgUH7W/r6vug+YFvy+rwV8RiuHqeFaYFH467Dj6uaOmv06/Pz0mL3WWHcmiZpOhFKO1DZN0wi9/dwOaAvIkgD2v8Dc/hegGqZo7hCb2K+zjQNqHFDjQNsBbf4BCPvITGcLJ0wAAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_right_front.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "north",
+			"particle": true,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "3373815a-ad2b-4c5f-b345-d49813bb9f38",
+			"name": "foundry_right_back.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABdklEQVR4nO2bQUoDURBEqwsX6gkUhiwk4MYjufIEHtaNIC7EM2TcRX6I68Yphvya/r0IReCTekzX7yYw8fzyekThIooXUbyI4kUUr7i73x33j0/4mQ+nL65vbv+lv78+Me0eFp1t+uP97XR+ydmm2+8r/tk+lh5u+q+WAqha9U93ANV/tAigcF1l+VEz1vsdwd5bVNWZf7oDqP7pDqBqugOMCGBEAEqnRPk9AMCm53ymufVLLtN0B1D90x1A1XQHUP3THUD1T3cAVUf5PWBKZrj7nM/8s/cWXTtidAdQNd0BVP90B1D90x1gRGDWHkCU3wMAbHrOZ5prZ6z3O4LuAKqmO4Dqn+4Aqn+6A6ia7gCq/yi/B0zJDHef85l/9t6ia0eM7gCqf7oDqP7pDjAiMI8IQOmgKL8H4Px/wFbnfKa59Usu03QHUP3THUD1T3cAVdMdQPVPdwDVf5TfA/bjfYFD1y26dsRivDpbvIjiRRQvXtrApesXBOtM77zK2/8AAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_right_back.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "south",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "b34086fb-d4dd-4d80-b703-283a21308a4c",
+			"name": "foundry_inner.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABdklEQVR4nO2bQUoDURBEqwsX6gkUhiwk4MYjufIEHtaNIC7EM2TcRX6I68Yphvya/r0IReCTekzX7yYw8fzyekThIooXUbyI4kUUr7i73x33j0/4mQ+nL65vbv+lv78+Me0eFp1t+uP97XR+ydmm2+8r/tk+lh5u+q+WAqha9U93ANV/tAigcF1l+VEz1vsdwd5bVNWZf7oDqP7pDqBqugOMCGBEAEqnRPk9AMCm53ymufVLLtN0B1D90x1A1XQHUP3THUD1T3cAVUf5PWBKZrj7nM/8s/cWXTtidAdQNd0BVP90B1D90x1gRGDWHkCU3wMAbHrOZ5prZ6z3O4LuAKqmO4Dqn+4Aqn+6A6ia7gCq/yi/B0zJDHef85l/9t6ia0eM7gCqf7oDqP7pDjAiMI8IQOmgKL8H4Px/wFbnfKa59Usu03QHUP3THUD1T3cAVdMdQPVPdwDVf5TfA/bjfYFD1y26dsRivDpbvIjiRRQvXtrApesXBOtM77zK2/8AAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_inner.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "west",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "74c3f4fd-c5df-40dd-bf7a-2ca9f4d38136",
+			"name": "foundry_right_side.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABdklEQVR4nO2bQUoDURBEqwsX6gkUhiwk4MYjufIEHtaNIC7EM2TcRX6I68Yphvya/r0IReCTekzX7yYw8fzyekThIooXUbyI4kUUr7i73x33j0/4mQ+nL65vbv+lv78+Me0eFp1t+uP97XR+ydmm2+8r/tk+lh5u+q+WAqha9U93ANV/tAigcF1l+VEz1vsdwd5bVNWZf7oDqP7pDqBqugOMCGBEAEqnRPk9AMCm53ymufVLLtN0B1D90x1A1XQHUP3THUD1T3cAVUf5PWBKZrj7nM/8s/cWXTtidAdQNd0BVP90B1D90x1gRGDWHkCU3wMAbHrOZ5prZ6z3O4LuAKqmO4Dqn+4Aqn+6A6ia7gCq/yi/B0zJDHef85l/9t6ia0eM7gCqf7oDqP7pDjAiMI8IQOmgKL8H4Px/wFbnfKa59Usu03QHUP3THUD1T3cAVdMdQPVPdwDVf5TfA/bjfYFD1y26dsRivDpbvIjiRRQvXtrApesXBOtM77zK2/8AAAAASUVORK5CYII=",
+			"path": "E:/Mods neoforge/WereWorld/src/main/resources/assets/wereworld/textures/block/foundry_right_side.png",
+			"width": 64,
+			"height": 64,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "wereworld",
+			"id": "east",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		}
+	],
+	"parent": "minecraft:block/cube",
+	"java_block_version": "26.3",
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "antigravity-client"
+}

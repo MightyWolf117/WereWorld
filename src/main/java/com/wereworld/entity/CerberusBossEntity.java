@@ -102,7 +102,9 @@ public class CerberusBossEntity extends Monster implements GeoEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
+        if (!this.getPersistentData().getBooleanOr("wereworld_visual_preview", false)) {
+            this.bossEvent.addPlayer(player);
+        }
     }
 
     @Override
@@ -138,7 +140,8 @@ public class CerberusBossEntity extends Monster implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level().isClientSide() || !this.isAlive()) {
+        if (this.level().isClientSide() || !this.isAlive()
+                || this.getPersistentData().getBooleanOr("wereworld_visual_preview", false)) {
             return;
         }
         ServerLevel sl = (ServerLevel) this.level();

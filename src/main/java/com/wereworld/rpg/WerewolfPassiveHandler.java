@@ -143,7 +143,8 @@ public class WerewolfPassiveHandler {
             living.getPersistentData().remove(TAG_BB_RENEWALS);
         }
 
-        if (!(living instanceof WerewolfEntity ww) || !ww.isAlive() || !(ww.level() instanceof ServerLevel sl)) {
+        if (!(living instanceof WerewolfEntity ww) || !ww.isAlive() || !(ww.level() instanceof ServerLevel sl)
+                || com.wereworld.performance.MobPerformanceManager.isHibernated(ww)) {
             return;
         }
 

@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/infernal_predator_blade"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:infernal_predator_blade"
   }
 }

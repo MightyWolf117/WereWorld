@@ -1,47 +1,42 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
+import com.wereworld.WereWorld;
 import com.wereworld.menu.HuntingBagMenu;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class HuntingBagScreen extends AbstractContainerScreen<HuntingBagMenu> {
+public class HuntingBagScreen extends UnlimitedContainerScreen<HuntingBagMenu> {
 
     public HuntingBagScreen(HuntingBagMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 176, 166);
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "hunting_bag"), menu, playerInventory, title, 176, 166);
+    }
+
+    @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFF59E0B));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "hunting_bag_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFFF59E0B, 7.0F));
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
-        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFF59E0B);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
-        // Dibujar slots de la Bolsa (3x5)
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 5; c++) {
-                int sx = x + 43 + c * 18;
-                int sy = y + 17 + r * 18;
-                g.fill(sx, sy, sx + 18, sy + 18, 0xFF2B3140);
-                g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF12151C);
-            }
-        }
-        // Dibujar slots del inventario del jugador
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 9; c++) {
-                int sx = x + 7 + c * 18;
-                int sy = y + 83 + r * 18;
-                g.fill(sx, sy, sx + 18, sy + 18, 0xFF2B3140);
-                g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF12151C);
-            }
-        }
-        for (int c = 0; c < 9; c++) {
-            int sx = x + 7 + c * 18;
-            int sy = y + 141;
-            g.fill(sx, sy, sx + 18, sy + 18, 0xFF2B3140);
-            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF12151C);
-        }
+        GothicUiHelper.drawMenuSlots(g, this.menu, x, y, 0xFFF59E0B, i -> i < 15);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 }

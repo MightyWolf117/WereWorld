@@ -1,12 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    "wereworld:lupine_greatsword",
+  "type": "minecraft:smithing_transform",
+  "template": [
     "wereworld:wolfite_upgrade_template",
-    "wereworld:cerberus_heart"
+    "wereworld:wolfite_upgrade_smithing_template"
   ],
+  "base": "wereworld:lupine_greatsword",
+  "addition": "wereworld:cerberus_heart",
   "result": {
-    "id": "wereworld:infernal_predator_blade",
-    "count": 1
+    "count": 1,
+    "id": "wereworld:infernal_predator_blade"
   }
 }

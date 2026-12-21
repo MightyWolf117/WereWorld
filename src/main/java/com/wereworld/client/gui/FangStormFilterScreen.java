@@ -1,21 +1,23 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.network.CancelFangStormPayload;
 import com.wereworld.network.OpenFangStormFilterPayload.TargetEntry;
 import com.wereworld.network.StartFangStormPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class FangStormFilterScreen extends Screen {
+public class FangStormFilterScreen extends WereWorldScreen {
 
     private final List<TargetEntry> entries;
     private final Set<String> selectedIds = new HashSet<>();
@@ -23,7 +25,8 @@ public class FangStormFilterScreen extends Screen {
     private boolean confirmed = false;
 
     public FangStormFilterScreen(List<TargetEntry> entries) {
-        super(Component.translatable("gui.wereworld.fang_storm.title"));
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "fang_storm_filter"),
+                Component.translatable("gui.wereworld.fang_storm.title"), null);
         this.entries = entries;
         for (TargetEntry e : entries) {
             if ("HOSTILE".equals(e.categoryTag())) {
@@ -33,7 +36,19 @@ public class FangStormFilterScreen extends Screen {
     }
 
     @Override
+    public void onWindowInit() {
+        int panelW = 280;
+        int panelH = Math.min(240, 96 + entries.size() * 22);
+        int left = (this.width - panelW) / 2;
+        int top = (this.height - panelH) / 2;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "fang_storm_panel"),
+                UiRect.of(left, top, panelW, panelH), null, 0xFFE11D48, 7.0F));
+    }
+
+    @Override
     protected void init() {
+        super.init();
         toggleButtons.clear();
         int panelW = 280;
         int panelH = Math.min(240, 96 + entries.size() * 22);
@@ -104,14 +119,11 @@ public class FangStormFilterScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        int panelW = 280;
         int panelH = Math.min(240, 96 + entries.size() * 22);
-        int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
-        GothicUiHelper.drawGothicWindow(graphics, left, top, panelW, panelH, 0xFFE11D48);
-        graphics.centeredText(this.font, this.title, this.width / 2, top + 10, 0xFFFCA5A5);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(this.font, this.title, this.width / 2, top + 10, 0xFFFCA5A5);
     }
 
     @Override

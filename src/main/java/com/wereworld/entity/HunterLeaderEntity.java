@@ -61,6 +61,24 @@ public class HunterLeaderEntity extends HunterEntity {
         }
 
         var pd = sp.getPersistentData();
+        var curFaction = com.wereworld.faction.FactionManager.getFaction(sp);
+        if (curFaction == com.wereworld.faction.FactionType.WILD_WEREWOLVES
+                || curFaction == com.wereworld.faction.FactionType.TRUE_WEREWOLVES) {
+            sp.sendSystemMessage(Component.literal("§c[Líder Cazador] ¡Sirves a las bestias! ¡Eres enemigo de la Orden!"));
+            this.setTarget(sp);
+            return InteractionResult.SUCCESS;
+        }
+        if (curFaction == com.wereworld.faction.FactionType.NONE) {
+            com.wereworld.faction.FactionManager.joinFaction(sp, com.wereworld.faction.FactionType.HUNTERS);
+        }
+
+        // Misión secundaria de facción (Asalto / No Muertos & Wither / Armamento & Pociones)
+        if (!com.wereworld.faction.FactionType.HUNTERS.id.equals(pd.getStringOr(com.wereworld.faction.FactionQuestManager.KEY_QUEST_FACTION, ""))) {
+            com.wereworld.faction.FactionQuestManager.assignHunterSideQuest(sp, 0);
+        } else {
+            com.wereworld.faction.FactionQuestManager.tryCompleteHunterSideQuest(sp);
+        }
+
         int mType = pd.getIntOr("wereworld_hunter_mission_type", -1);
         int prog = pd.getIntOr("wereworld_hunter_mission_prog", 0);
         int goal = pd.getIntOr("wereworld_hunter_mission_goal", 1);
@@ -77,6 +95,7 @@ public class HunterLeaderEntity extends HunterEntity {
                 sp.getInventory().add(new ItemStack(ModItems.WOLFITE_INGOT.get(), 2));
             }
             ProgressionManager.grantProgressionXp(sp, 250 + mType * 150);
+            com.wereworld.faction.FactionManager.addReputation(sp, 40 + mType * 20);
             sp.playSound(SoundEvents.PLAYER_LEVELUP, 1.0F, 1.2F);
             sp.sendSystemMessage(Component.literal("§a[Líder Cazador] ¡Excelente cacería! Toma tu recompensa y XP de progresión."));
             int next = (mType + 1) % 3;

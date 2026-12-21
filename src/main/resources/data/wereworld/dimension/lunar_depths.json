@@ -1,0 +1,11 @@
+{
+  "type": "wereworld:lunar_depths",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "wereworld:lunar_depths_wastes"
+    },
+    "settings": "minecraft:overworld"
+  }
+}

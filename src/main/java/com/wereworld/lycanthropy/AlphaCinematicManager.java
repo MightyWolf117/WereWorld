@@ -89,6 +89,7 @@ public class AlphaCinematicManager {
             if (ww != null) {
                 ww.setPos(sx, sp.getY(), sz);
                 ww.setNoAi(true);
+                ww.triggerDance(PHASE1_TICKS);
                 ww.getPersistentData().putBoolean("wereworld_cinematic_minion", true);
                 ww.setYRot((float) Math.toDegrees(Math.atan2(sp.getZ() - sz, sp.getX() - sx)) - 90.0F);
                 ww.setYHeadRot(ww.getYRot());
@@ -165,6 +166,7 @@ public class AlphaCinematicManager {
 
                 for (WerewolfEntity ww : cin.minions) {
                     if (ww.isAlive()) {
+                        ww.stopDancing();
                         var stopPkt = new SyncDancePayload(ww.getId(), 0);
                         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, stopPkt);
                         net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(ww, stopPkt);

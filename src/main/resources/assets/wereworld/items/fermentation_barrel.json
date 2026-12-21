@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/fermentation_barrel"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:fermentation_barrel"
   }
 }

@@ -76,9 +76,21 @@ public class OkchanEntity extends PathfinderMob implements GeoEntity {
         }
         var pd = sp.getPersistentData();
         int karma = pd.getIntOr("wereworld_karma", 0);
-        if (karma < 0) {
-            sp.sendSystemMessage(Component.literal("§c[Okchan, el Alfa Verdadero] §7Tu karma es oscuro. Si intentas saquear nuestra Nación, mis guardias te destruirán."));
+        var curFaction = com.wereworld.faction.FactionManager.getFaction(sp);
+        if (karma < 0 || curFaction == com.wereworld.faction.FactionType.HUNTERS
+                || curFaction == com.wereworld.faction.FactionType.WILD_WEREWOLVES) {
+            sp.sendSystemMessage(Component.literal("§c[Okchan, el Alfa Verdadero] §7Tu senda actual es enemiga de nuestra Nación. Mis guardias vigilan cada paso tuyo."));
             return InteractionResult.SUCCESS;
+        }
+        if (curFaction == com.wereworld.faction.FactionType.NONE) {
+            com.wereworld.faction.FactionManager.joinFaction(sp, com.wereworld.faction.FactionType.TRUE_WEREWOLVES);
+        }
+
+        // Misión secundaria de facción (Entrega de Recursos con Emboscada de Cazadores)
+        if (!com.wereworld.faction.FactionType.TRUE_WEREWOLVES.id.equals(pd.getStringOr(com.wereworld.faction.FactionQuestManager.KEY_QUEST_FACTION, ""))) {
+            com.wereworld.faction.FactionQuestManager.assignTrueWerewolfDeliveryQuest(sp);
+        } else {
+            com.wereworld.faction.FactionQuestManager.tryCompleteWolfDeliveryQuest(sp);
         }
 
         // Diálogo inicial de Lore
@@ -113,7 +125,8 @@ public class OkchanEntity extends PathfinderMob implements GeoEntity {
         if (prog >= goal) {
             sp.getInventory().add(new ItemStack(ModItems.WOLFITE_INGOT.get(), 2));
             ProgressionManager.grantProgressionXp(sp, 450);
-            pd.putInt("wereworld_karma", karma + 5);
+            com.wereworld.faction.FactionManager.addReputation(sp, 50);
+            com.wereworld.lycanthropy.LycanthropyManager.setKarma(sp, karma + 5);
             sp.playSound(SoundEvents.PLAYER_LEVELUP, 1.0F, 0.9F);
             sp.sendSystemMessage(Component.literal("§a[Okchan, el Alfa Verdadero] §f\"Bien hecho. Tu control crece y tu verdadero potencial despierta.\" §b(+450 XP, +5 Karma, 2 Wolfita)"));
             assignMission(sp, (mType + 1) % 3);

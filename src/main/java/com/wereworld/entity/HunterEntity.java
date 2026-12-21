@@ -101,6 +101,7 @@ public class HunterEntity extends PathfinderMob implements GeoEntity {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2D, false));
+        this.goalSelector.addGoal(3, new FollowSummonedOwnerGoal(this, 1.25D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -108,7 +109,23 @@ public class HunterEntity extends PathfinderMob implements GeoEntity {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, WerewolfEntity.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                (target, lvl) -> target instanceof Player p && (isTransformedPlayer(p) || isNegativeKarmaPlayer(p))));
+                (target, lvl) -> {
+                    if (!(target instanceof Player p) || p.isCreative() || p.isSpectator()) return false;
+                    if (!this.getPersistentData().getStringOr(com.wereworld.faction.FactionManager.TAG_SUMMONED_HUNTER_OWNER, "").isEmpty()) {
+                        return false;
+                    }
+                    String mercyTarget = this.getPersistentData().getStringOr("wereworld_mercy_target", "");
+                    if (!mercyTarget.isEmpty()) {
+                        if (this.getPersistentData().getBooleanOr("wereworld_mercy_retreat", false)) return false;
+                        return p.getStringUUID().equals(mercyTarget) && p.getHealth() > p.getMaxHealth() * 0.25F;
+                    }
+                    if (isTransformedPlayer(p)) return true;
+                    var faction = com.wereworld.faction.FactionManager.getFaction(p);
+                    if (faction == com.wereworld.faction.FactionType.HUNTERS) return false;
+                    if (faction == com.wereworld.faction.FactionType.WILD_WEREWOLVES
+                            || faction == com.wereworld.faction.FactionType.TRUE_WEREWOLVES) return true;
+                    return isNegativeKarmaPlayer(p);
+                }));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, true));
     }
 
@@ -143,8 +160,95 @@ public class HunterEntity extends PathfinderMob implements GeoEntity {
                 this.potionCooldown = 400;
             }
             // Si el objetivo es un jugador cuyo karma volvió a neutral o positivo, deja de atacarlo
-            if (this.getTarget() instanceof Player p && !isNegativeKarmaPlayer(p) && this.getLastHurtByMob() != p) {
+            if (this.getTarget() instanceof Player p && !isNegativeKarmaPlayer(p) && this.getLastHurtByMob() != p
+                    && this.getPersistentData().getStringOr("wereworld_mercy_target", "").isEmpty()) {
                 this.setTarget(null);
+            }
+
+            // Cazadores de advertencia (misión de Lobos): poción de veneno de plata máx, parar al 25% HP, despawn <= 500 ticks
+            String mercyTarget = this.getPersistentData().getStringOr("wereworld_mercy_target", "");
+            if (!mercyTarget.isEmpty() && this.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                long despawnAt = this.getPersistentData().getLongOr("wereworld_mercy_despawn_at", 0L);
+                if (despawnAt > 0L && sl.getGameTime() >= despawnAt) {
+                    this.discard();
+                    return;
+                }
+                try {
+                    Player tp = sl.getPlayerByUUID(java.util.UUID.fromString(mercyTarget));
+                    if (tp != null && tp.isAlive()) {
+                        boolean retreating = this.getPersistentData().getBooleanOr("wereworld_mercy_retreat", false);
+                        if (!retreating && tp.getHealth() <= tp.getMaxHealth() * 0.25F) {
+                            this.getPersistentData().putBoolean("wereworld_mercy_retreat", true);
+                            this.setTarget(null);
+                            this.setLastHurtByMob(null);
+                            retreating = true;
+                        }
+                        if (retreating) {
+                            this.setTarget(null);
+                            if (this.tickCount % 20 == 0) {
+                                double dx = this.getX() - tp.getX();
+                                double dz = this.getZ() - tp.getZ();
+                                double len = Math.max(1.0, Math.hypot(dx, dz));
+                                this.getNavigation().moveTo(this.getX() + (dx / len) * 16.0, this.getY(), this.getZ() + (dz / len) * 16.0, 1.25D);
+                            }
+                        } else if (this.tickCount % 70 == 15 && this.distanceToSqr(tp) < 256.0) {
+                            // Arrojar poción de Veneno de Plata (nivel máximo IV/V, duración máxima 600 ticks)
+                            ItemStack splash = PotionContents.createItemStack(Items.SPLASH_POTION, ModPotions.SILVER_POISON);
+                            var pot = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion(sl, this, splash);
+                            double dx = tp.getX() - this.getX();
+                            double dy = tp.getEyeY() - pot.getY();
+                            double dz = tp.getZ() - this.getZ();
+                            pot.shoot(dx, dy + Math.hypot(dx, dz) * 0.2, dz, 0.75F, 4.0F);
+                            sl.addFreshEntity(pot);
+                            tp.addEffect(new MobEffectInstance(ModMobEffects.SILVER_POISON, 600, 4));
+                            this.playSound(SoundEvents.SPLASH_POTION_THROW, 1.0F, 1.0F);
+                        }
+                    }
+                } catch (IllegalArgumentException ignored) {}
+            }
+        }
+    }
+
+    private static class FollowSummonedOwnerGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final HunterEntity hunter;
+        private final double speed;
+        private Player owner;
+
+        public FollowSummonedOwnerGoal(HunterEntity hunter, double speed) {
+            this.hunter = hunter;
+            this.speed = speed;
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            String ownerStr = hunter.getPersistentData().getStringOr(com.wereworld.faction.FactionManager.TAG_SUMMONED_HUNTER_OWNER, "");
+            if (ownerStr.isEmpty() || hunter.tickCount % 10 != 0) return false;
+            try {
+                Player p = hunter.level().getPlayerByUUID(java.util.UUID.fromString(ownerStr));
+                if (p == null || !p.isAlive()) return false;
+                if (hunter.getTarget() == p) hunter.setTarget(null);
+                if (hunter.distanceToSqr(p) < 25.0) return false;
+                this.owner = p;
+                return true;
+            } catch (IllegalArgumentException ignored) {
+                return false;
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return owner != null && owner.isAlive() && hunter.distanceToSqr(owner) > 12.0 && !hunter.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            if (owner != null) {
+                if (hunter.distanceToSqr(owner) > 900.0) {
+                    hunter.setPos(owner.getX() + 1.5, owner.getY(), owner.getZ() + 1.5);
+                } else {
+                    hunter.getNavigation().moveTo(owner, speed);
+                }
             }
         }
     }

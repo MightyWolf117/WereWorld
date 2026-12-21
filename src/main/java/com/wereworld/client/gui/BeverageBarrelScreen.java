@@ -1,17 +1,20 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
+import com.wereworld.WereWorld;
 import com.wereworld.block.entity.BeverageBarrelBlockEntity;
 import com.wereworld.menu.BeverageBarrelMenu;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class BeverageBarrelScreen extends AbstractContainerScreen<BeverageBarrelMenu> {
+public class BeverageBarrelScreen extends UnlimitedContainerScreen<BeverageBarrelMenu> {
 
     public BeverageBarrelScreen(BeverageBarrelMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 220, 176);
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "beverage_barrel"), menu, playerInventory, title, 220, 176);
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 30;
@@ -19,11 +22,19 @@ public class BeverageBarrelScreen extends AbstractContainerScreen<BeverageBarrel
     }
 
     @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFF59E0B));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "beverage_barrel_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFFF59E0B, 7.0F));
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
 
-        CookingPotScreen.drawPanel(g, x, y, this.imageWidth, this.imageHeight);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
         // Panel superior estilo bodega/madera envejecida
         g.fill(x + 7, y + 17, x + 213, y + 79, 0xFF2E2219);
@@ -59,14 +70,12 @@ public class BeverageBarrelScreen extends AbstractContainerScreen<BeverageBarrel
         int barX = x + 14;
         int barY = y + 66;
         int barW = 192;
-        g.fill(barX, barY, barX + barW, barY + 8, 0xFF1A130E);
         int progress = this.menu.getProgress();
-        if (this.menu.getPortionsReady() > 0) {
-            g.fill(barX, barY, barX + barW, barY + 8, 0xFF4CAF50);
-        } else if (progress > 0) {
-            int fillW = (progress * barW) / BeverageBarrelBlockEntity.FERMENTATION_TIME;
-            g.fill(barX, barY, barX + fillW, barY + 8, 0xFFFFB300);
-        }
+        float ratio = this.menu.getPortionsReady() > 0
+                ? 1.0F
+                : (progress > 0 ? Math.clamp(progress / (float) BeverageBarrelBlockEntity.FERMENTATION_TIME, 0.0F, 1.0F) : 0.0F);
+        int fillCol = this.menu.getPortionsReady() > 0 ? 0xFF4CAF50 : 0xFFFFB300;
+        GothicUiHelper.drawSlantedMeter(g, barX, barY, barW, 8, 2.5F, ratio, 0.0F, fillCol, 0xFF1A130E, 0xFF664C3A);
 
         Component statusText;
         if (this.menu.getPortionsReady() > 0) {
@@ -81,7 +90,14 @@ public class BeverageBarrelScreen extends AbstractContainerScreen<BeverageBarrel
         int tw = this.font.width(statusText);
         g.text(this.font, statusText, barX + (barW - tw) / 2, barY, 0xFFFFFFFF, true);
 
-        // Inventario del jugador
-        CookingPotScreen.drawPlayerInventorySlots(g, x + 29, y + 93);
+        // Ranuras exactamente alineadas
+        GothicUiHelper.drawMenuSlots(g, this.menu, x, y, 0xFFF59E0B, i -> i == 4);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 }

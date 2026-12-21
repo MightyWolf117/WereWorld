@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["MMM", "MMM", "MMM"],
+  "key": { "M": "wereworld:enchanted_emerald" },
+  "result": { "id": "wereworld:enchanted_emerald_block", "count": 1 }
+}

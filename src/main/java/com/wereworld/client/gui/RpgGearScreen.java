@@ -1,24 +1,35 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
+import com.wereworld.WereWorld;
 import com.wereworld.menu.RpgGearMenu;
 import com.wereworld.registry.ModDataComponents;
 import com.wereworld.registry.ModDataComponents.AccessoryData;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-public class RpgGearScreen extends AbstractContainerScreen<RpgGearMenu> {
+public class RpgGearScreen extends UnlimitedContainerScreen<RpgGearMenu> {
 
     public RpgGearScreen(RpgGearMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 256, 186);
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_gear"), menu, playerInventory, title, 256, 186);
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 48;
         this.inventoryLabelY = 92;
+    }
+
+    @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFA855F7));
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_gear_panel"),
+                UiRect.of(this.leftPos, this.topPos, this.imageWidth, this.imageHeight), null, 0xFFA855F7, 7.0F));
     }
 
     @Override
@@ -38,7 +49,7 @@ public class RpgGearScreen extends AbstractContainerScreen<RpgGearMenu> {
         int x = this.leftPos;
         int y = this.topPos;
 
-        GothicUiHelper.drawGothicWindow(g, x, y, this.imageWidth, this.imageHeight, 0xFFA855F7);
+        this.renderPanels(g, this.font, mouseX, mouseY, partialTick);
 
         // Panel izquierdo amplio (142px): 6 slots de equipamiento especial
         g.fill(x + 7, y + 17, x + 150, y + 90, 0xFF1A1E29);
@@ -83,7 +94,14 @@ public class RpgGearScreen extends AbstractContainerScreen<RpgGearMenu> {
             CookingPotScreen.drawBorder(g, ix, iy, 10, 10, 0xFF0A080C, data.pureWolfite() ? 0xFFFFD54F : 0xFF7B5EA7);
         }
 
-        // Inventario del jugador centrado
-        CookingPotScreen.drawPlayerInventorySlots(g, x + 47, y + 103);
+        // Ranuras exactamente alineadas
+        GothicUiHelper.drawMenuSlots(g, this.menu, x, y, 0xFFA855F7, i -> i < 8);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        GothicUiHelper.drawRpgContainerLabels(
+                g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 16,
+                this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY);
     }
 }

@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/foundry"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:foundry"
   }
 }

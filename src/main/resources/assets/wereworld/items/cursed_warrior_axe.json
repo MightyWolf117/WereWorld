@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/cursed_warrior_axe"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:cursed_warrior_axe"
   }
 }

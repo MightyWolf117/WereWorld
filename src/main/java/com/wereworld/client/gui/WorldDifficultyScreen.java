@@ -1,5 +1,7 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.difficulty.WorldDifficultyData;
 import com.wereworld.network.UpdateWorldDifficultyPayload;
 
@@ -9,19 +11,16 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Difficulty;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.Locale;
 
 /**
- * Menú de Dificultad Modular por mundo:
- * Ajusta independientemente Vida (hasta 9999 HP), Ataque, Perforación de Mobs,
- * Multiplicador de Drops y Frecuencia de Spawns.
+ * Menú de Dificultad Modular por mundo sobre UnlimitedScreen.
  */
-public class WorldDifficultyScreen extends Screen {
-
-    private final Screen parent;
+public class WorldDifficultyScreen extends WereWorldScreen {
 
     private boolean customEnabled;
     private double hpMultiplier;
@@ -31,14 +30,23 @@ public class WorldDifficultyScreen extends Screen {
     private double spawnMultiplier;
 
     public WorldDifficultyScreen(Screen parent) {
-        super(Component.translatable("gui.wereworld.difficulty.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "world_difficulty"),
+                Component.translatable("gui.wereworld.difficulty.title"), parent);
         this.customEnabled = WorldDifficultyData.clientCustomEnabled;
         this.hpMultiplier = WorldDifficultyData.clientHpMultiplier;
         this.attackMultiplier = WorldDifficultyData.clientAttackMultiplier;
         this.mobPiercingPercent = WorldDifficultyData.clientMobPiercingPercent;
         this.dropMultiplier = WorldDifficultyData.clientDropMultiplier;
         this.spawnMultiplier = WorldDifficultyData.clientSpawnMultiplier;
+    }
+
+    @Override
+    public void onWindowInit() {
+        int px = (this.width / 2) - 132;
+        int py = (this.height / 2) - 104;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "world_difficulty_panel"),
+                UiRect.of(px, py, 264, 198), null, 0xFFA855F7, 7.0F));
     }
 
     @Override
@@ -222,16 +230,7 @@ public class WorldDifficultyScreen extends Screen {
         int px = cx - panelW / 2;
         int py = cy - 104;
 
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFA855F7);
-
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 8, 0xFFFFD54F);
-    }
-
-    @Override
-    public void onClose() {
-        if (this.minecraft != null && this.minecraft.gui != null) {
-            this.minecraft.gui.setScreen(this.parent);
-        }
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 
 public class ModArmorMaterials {
     public static final ResourceKey<EquipmentAsset> SILVER_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "silver"));
+    public static final ResourceKey<EquipmentAsset> BLESSED_SILVER_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "blessed_silver"));
     public static final ResourceKey<EquipmentAsset> STEEL_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "steel"));
     public static final ResourceKey<EquipmentAsset> WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "wolfite"));
     public static final ResourceKey<EquipmentAsset> TRUE_WOLFITE_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(WereWorld.MODID, "true_wolfite"));
@@ -50,6 +51,17 @@ public class ModArmorMaterials {
             0.0F,
             SILVER_REPAIR,
             SILVER_ASSET
+    );
+
+    public static final ArmorMaterial BLESSED_SILVER = new ArmorMaterial(
+            24,
+            makeDefense(3, 6, 7, 3, 12),
+            28,
+            SoundEvents.ARMOR_EQUIP_GOLD,
+            2.0F,
+            0.05F,
+            SILVER_REPAIR,
+            BLESSED_SILVER_ASSET
     );
 
     public static final ArmorMaterial STEEL = new ArmorMaterial(

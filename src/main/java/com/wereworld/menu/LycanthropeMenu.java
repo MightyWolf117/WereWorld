@@ -199,11 +199,34 @@ public class LycanthropeMenu extends AbstractContainerMenu {
             return;
         }
         int cur = d.getIntOr(tag, 0);
-        if (cur < 20) {
-            d.putInt(tag, cur + 1);
-            LycanthropyManager.applyAttributes(player);
-            player.sendSystemMessage(Component.translatable("message.wereworld.alpha_stat_upgraded", name, cur + 1));
+        if (cur >= 20) {
+            return;
         }
+        if (!player.isCreative()) {
+            int evoPts = d.getIntOr("wereworld_evolution_points", 0);
+            if (evoPts >= 1) {
+                d.putInt("wereworld_evolution_points", evoPts - 1);
+            } else if (!consumeCerberusHeart(player)) {
+                player.sendSystemMessage(Component.literal("§cNecesitas 1 Punto de Evolución o 1 Corazón de Cerbero para mejorar " + name + "."));
+                return;
+            }
+        }
+        d.putInt(tag, cur + 1);
+        LycanthropyManager.applyAttributes(player);
+        player.sendSystemMessage(Component.translatable("message.wereworld.alpha_stat_upgraded", name, cur + 1));
+    }
+
+    private static boolean consumeCerberusHeart(Player player) {
+        var heartItem = com.wereworld.registry.ModItems.CERBERUS_HEART.get();
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (!st.isEmpty() && st.is(heartItem)) {
+                st.shrink(1);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

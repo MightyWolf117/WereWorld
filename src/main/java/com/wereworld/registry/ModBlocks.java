@@ -271,7 +271,6 @@ public class ModBlocks {
             com.wereworld.block.FoodProcessingTableBlock::new,
             props -> props
                     .mapColor(MapColor.METAL)
-                    .requiresCorrectToolForDrops()
                     .strength(4.0F, 8.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion());
@@ -333,7 +332,6 @@ public class ModBlocks {
             com.wereworld.block.BeverageBarrelBlock::new,
             props -> props
                     .mapColor(MapColor.WOOD)
-                    .requiresCorrectToolForDrops()
                     .strength(2.5F, 3.0F)
                     .sound(SoundType.WOOD)
                     .noOcclusion());
@@ -486,6 +484,19 @@ public class ModBlocks {
     public static final DeferredBlock<Block> ENCHANTED_SILVER_BLOCK = registerBlockWithItem("enchanted_silver_block",
             Block::new, props -> props.strength(5.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(s -> 7));
 
+    public static final java.util.Map<String, DeferredBlock<Block>> ENCHANTED_MINERAL_BLOCKS = new java.util.LinkedHashMap<>();
+
+    static {
+        String[] extraBlockIds = {
+                "iron", "gold", "steel", "diamond", "emerald",
+                "wolfite", "true_wolfite", "lead", "netherite"
+        };
+        for (String id : extraBlockIds) {
+            ENCHANTED_MINERAL_BLOCKS.put(id, registerBlockWithItem("enchanted_" + id + "_block",
+                    Block::new, props -> props.strength(5.0F, 6.0F).requiresCorrectToolForDrops().lightLevel(s -> 7)));
+        }
+    }
+
     public static final DeferredBlock<com.wereworld.block.LodgedGreatswordBlock> LODGED_GREATSWORD = BLOCKS.registerBlock("lodged_greatsword",
             com.wereworld.block.LodgedGreatswordBlock::new,
             props -> props.strength(-1.0F, 3600000.0F).noOcclusion());
@@ -493,6 +504,10 @@ public class ModBlocks {
     public static final DeferredBlock<com.wereworld.block.LodgedCursedAxeBlock> LODGED_CURSED_AXE = BLOCKS.registerBlock("lodged_cursed_axe",
             com.wereworld.block.LodgedCursedAxeBlock::new,
             props -> props.strength(-1.0F, 3600000.0F).noOcclusion());
+
+    public static final DeferredBlock<com.wereworld.block.LunarPortalBlock> LUNAR_PORTAL = BLOCKS.registerBlock("lunar_portal",
+            com.wereworld.block.LunarPortalBlock::new,
+            props -> props.strength(-1.0F, 3600000.0F).noCollision().noOcclusion().lightLevel(s -> 13));
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);

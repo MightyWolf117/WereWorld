@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/cooking_pot"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:cooking_pot"
   }
 }

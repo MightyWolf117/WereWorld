@@ -85,6 +85,7 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
     public NyxarBossEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 250;
+        this.setPersistenceRequired();
         this.bossEvent.setDarkenScreen(true);
         this.bossEvent.setCreateWorldFog(true);
     }
@@ -140,7 +141,9 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
+        if (!this.getPersistentData().getBooleanOr("wereworld_visual_preview", false)) {
+            this.bossEvent.addPlayer(player);
+        }
     }
 
     @Override
@@ -152,7 +155,7 @@ public class NyxarBossEntity extends AlphaWerewolfEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level().isClientSide()) {
+        if (this.level().isClientSide() || this.getPersistentData().getBooleanOr("wereworld_visual_preview", false)) {
             return;
         }
         ServerLevel sl = (ServerLevel) this.level();

@@ -1,6 +1,6 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wereworld:item/wolfite_armored_claws"
+    "type": "unlimited:modern_item",
+    "model": "wereworld:wolfite_armored_claws"
   }
 }

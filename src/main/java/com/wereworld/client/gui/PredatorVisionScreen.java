@@ -1,22 +1,21 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
 import com.wereworld.Config;
+import com.wereworld.WereWorld;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 /**
- * Menú de ajustes de Visión de Depredador en forma licántropa:
- * - Distancia de detección (10 - 300 bloques)
- * - Filtro de tipo de mobs (Todos, Hostiles, Pasivos, Neutrales)
- * - Cantidad máxima simultánea (1 - 500 o Sin Límites)
+ * Menú de ajustes de Visión de Depredador en forma licántropa sobre UnlimitedScreen.
  */
-public class PredatorVisionScreen extends Screen {
+public class PredatorVisionScreen extends WereWorldScreen {
 
-    private final Screen parent;
     private double radius;
     private Config.PredatorFilterMode filterMode;
     private int maxCount; // 0 = sin límites, 1..500 = límite numérico
@@ -24,11 +23,20 @@ public class PredatorVisionScreen extends Screen {
     private Button filterButton;
 
     public PredatorVisionScreen(Screen parent) {
-        super(Component.translatable("gui.wereworld.predator_vision.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "predator_vision"),
+                Component.translatable("gui.wereworld.predator_vision.title"), parent);
         this.radius = Config.HUNTER_SENSE_RADIUS.get();
         this.filterMode = Config.HUNTER_SENSE_FILTER.get();
         this.maxCount = Config.HUNTER_SENSE_MAX_COUNT.get();
+    }
+
+    @Override
+    public void onWindowInit() {
+        int px = (this.width / 2) - 125;
+        int py = (this.height / 2) - 76;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "predator_vision_panel"),
+                UiRect.of(px, py, 250, 156), null, 0xFFE11D48, 7.0F));
     }
 
     @Override
@@ -129,16 +137,7 @@ public class PredatorVisionScreen extends Screen {
         int px = cx - panelW / 2;
         int py = cy - 76;
 
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFE11D48);
-
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 10, 0xFFFFD54F);
-    }
-
-    @Override
-    public void onClose() {
-        if (this.minecraft != null && this.minecraft.gui != null) {
-            this.minecraft.gui.setScreen(this.parent);
-        }
     }
 }

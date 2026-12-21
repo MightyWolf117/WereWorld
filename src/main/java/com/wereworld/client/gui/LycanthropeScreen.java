@@ -1,6 +1,7 @@
 package com.wereworld.client.gui;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.unlimited.client.ui.UnlimitedContainerScreen;
 import com.wereworld.WereWorld;
 import com.wereworld.client.ClientProgressionData;
 import com.wereworld.menu.LycanthropeMenu;
@@ -10,14 +11,13 @@ import com.wereworld.network.ResetBuildPayload;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> {
+public class LycanthropeScreen extends UnlimitedContainerScreen<LycanthropeMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/lycanthrope_screen.png");
 
     private int currentTab = 0; // 0 = Karma, 1 = Dominación, 2 = Evolución Alfa, 3 = Progresión & Agilidad
@@ -28,10 +28,15 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
     private Button tabEvolutionButton;
     private Button tabProgressionButton;
 
+    // Tab 0/1/2: Accesos a ventanas dedicadas
+    private Button openKarmaScreenButton;
+    private Button openDominationScreenButton;
+    private Button openAlphaStatsScreenButton;
+
     // Tab 3: Progresión & Agilidad
-    private Button investAtkButton;
-    private Button investDefButton;
-    private Button investLifeButton;
+    private final java.util.List<Button> investButtons = new java.util.ArrayList<>();
+    private Button openProgressionScreenButton;
+    private Button openAbilitiesScreenButton;
     private Button resetBuildButton;
     private Button creativeLvl1Button;
     private Button creativeLvl10Button;
@@ -50,10 +55,15 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
     private Button statAtkButton;
 
     public LycanthropeScreen(LycanthropeMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 240, 220);
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "lycanthrope_menu"), menu, playerInventory, title, 240, 220);
         this.titleLabelX = 12;
         this.titleLabelY = 8;
         this.inventoryLabelY = -1000; // Ocultar etiqueta estándar de inventario
+    }
+
+    @Override
+    public void onWindowInit() {
+        this.setWindowTheme(GothicUiHelper.createTheme(0xFFE11D48));
     }
 
     @Override
@@ -93,6 +103,29 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
             Button.builder(Component.literal("Progreso"), b -> switchTab(3))
                 .bounds(x + 177, y + 26, 57, 17)
                 .build()
+        );
+
+        // 2.5. Accesos a ventanas divididas (Karma / Dominación / Habilidades Alfa)
+        this.openKarmaScreenButton = this.addRenderableWidget(
+            Button.builder(Component.literal("§eAbrir Ventana Karma"), b -> {
+                if (this.minecraft != null && this.minecraft.gui != null) {
+                    this.minecraft.gui.setScreen(new KarmaScreen(this.menu, this));
+                }
+            }).bounds(x + 44, y + 190, 152, 18).build()
+        );
+        this.openDominationScreenButton = this.addRenderableWidget(
+            Button.builder(Component.literal("§bVer Dominación Amplia"), b -> {
+                if (this.minecraft != null && this.minecraft.gui != null) {
+                    this.minecraft.gui.setScreen(new DominationScreen(this.menu, this));
+                }
+            }).bounds(x + 44, y + 168, 152, 18).build()
+        );
+        this.openAlphaStatsScreenButton = this.addRenderableWidget(
+            Button.builder(Component.literal("§6Habilidades Alfa"), b -> {
+                if (this.minecraft != null && this.minecraft.gui != null) {
+                    this.minecraft.gui.setScreen(new AlphaStatsScreen(this.menu, this));
+                }
+            }).bounds(x + 45, y + 194, 150, 18).build()
         );
 
         // 3. Botones de Dominación (Tab 1)
@@ -146,21 +179,22 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         );
 
         // 5. Botones de Progresión & Agilidad (Tab 3)
-        this.investAtkButton = this.addRenderableWidget(
-            Button.builder(Component.literal("+1% Atq"), b -> sendInvest("attack", isCreativeMode() ? 5 : 1))
-                .bounds(x + 12, y + 106, 68, 18)
-                .build()
-        );
-        this.investDefButton = this.addRenderableWidget(
-            Button.builder(Component.literal("+1% Def"), b -> sendInvest("defense", isCreativeMode() ? 5 : 1))
-                .bounds(x + 86, y + 106, 68, 18)
-                .build()
-        );
-        this.investLifeButton = this.addRenderableWidget(
-            Button.builder(Component.literal("+1% Vida"), b -> sendInvest("life", isCreativeMode() ? 5 : 1))
-                .bounds(x + 160, y + 106, 68, 18)
-                .build()
-        );
+        this.investButtons.clear();
+        String[] cats = {"attack", "defense", "life"};
+        int[] rowYs = {y + 104, y + 121, y + 138};
+        for (int i = 0; i < 3; i++) {
+            final String cat = cats[i];
+            int ry = rowYs[i];
+            this.investButtons.add(this.addRenderableWidget(
+                    Button.builder(Component.literal("+1"), b -> sendInvest(cat, 1))
+                            .bounds(x + 76, ry, 46, 15).build()));
+            this.investButtons.add(this.addRenderableWidget(
+                    Button.builder(Component.literal("+5"), b -> sendInvest(cat, 5))
+                            .bounds(x + 126, ry, 48, 15).build()));
+            this.investButtons.add(this.addRenderableWidget(
+                    Button.builder(Component.literal("+10"), b -> sendInvest(cat, 10))
+                            .bounds(x + 178, ry, 50, 15).build()));
+        }
         this.creativeLvl1Button = this.addRenderableWidget(
             Button.builder(Component.literal("§d+1 Nv"), b -> sendCreativeBoost(1, 0))
                 .bounds(x + 170, y + 50, 28, 14)
@@ -173,12 +207,26 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         );
         this.creativeAgi5Button = this.addRenderableWidget(
             Button.builder(Component.literal("§b+5 Agi"), b -> sendCreativeBoost(0, 5))
-                .bounds(x + 178, y + 130, 50, 14)
+                .bounds(x + 178, y + 157, 50, 14)
                 .build()
+        );
+        this.openProgressionScreenButton = this.addRenderableWidget(
+            Button.builder(Component.literal("§eSubida de Nivel"), b -> {
+                if (this.minecraft != null && this.minecraft.gui != null) {
+                    this.minecraft.gui.setScreen(new ProgressionScreen(this));
+                }
+            }).bounds(x + 12, y + 175, 105, 17).build()
+        );
+        this.openAbilitiesScreenButton = this.addRenderableWidget(
+            Button.builder(Component.literal("§cHabilidades"), b -> {
+                if (this.minecraft != null && this.minecraft.gui != null) {
+                    this.minecraft.gui.setScreen(new AbilitiesScreen(this));
+                }
+            }).bounds(x + 123, y + 175, 105, 17).build()
         );
         this.resetBuildButton = this.addRenderableWidget(
             Button.builder(Component.translatable("gui.wereworld.prog.reset_btn", ClientProgressionData.resetCost), b -> sendResetBuild())
-                .bounds(x + 12, y + 192, 216, 18)
+                .bounds(x + 12, y + 195, 216, 17)
                 .build()
         );
 
@@ -187,6 +235,19 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
 
     private boolean isCreativeMode() {
         return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isCreative();
+    }
+
+    private boolean hasCerberusHeart() {
+        if (this.minecraft == null || this.minecraft.player == null) return false;
+        var heartItem = com.wereworld.registry.ModItems.CERBERUS_HEART.get();
+        var inv = this.minecraft.player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var st = inv.getItem(i);
+            if (!st.isEmpty() && st.is(heartItem)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void sendCreativeBoost(int progLvls, int agiLvls) {
@@ -230,21 +291,18 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         boolean showProg = (this.currentTab == 3);
         boolean hasPts = ClientProgressionData.skillPoints > 0;
         boolean creative = isCreativeMode();
-        this.investAtkButton.visible = showProg;
-        this.investDefButton.visible = showProg;
-        this.investLifeButton.visible = showProg;
+        for (Button btn : this.investButtons) {
+            btn.visible = showProg;
+            btn.active = showProg && hasPts;
+        }
+        this.openProgressionScreenButton.visible = showProg;
+        this.openAbilitiesScreenButton.visible = showProg;
+        this.openProgressionScreenButton.active = showProg;
+        this.openAbilitiesScreenButton.active = showProg;
         this.resetBuildButton.visible = showProg;
         this.creativeLvl1Button.visible = showProg && creative;
         this.creativeLvl10Button.visible = showProg && creative;
         this.creativeAgi5Button.visible = showProg && creative;
-
-        this.investAtkButton.setMessage(Component.literal(creative ? "+5% Atq" : "+1% Atq"));
-        this.investDefButton.setMessage(Component.literal(creative ? "+5% Def" : "+1% Def"));
-        this.investLifeButton.setMessage(Component.literal(creative ? "+5% Vida" : "+1% Vida"));
-
-        this.investAtkButton.active = showProg && hasPts;
-        this.investDefButton.active = showProg && hasPts;
-        this.investLifeButton.active = showProg && hasPts;
         this.creativeLvl1Button.active = showProg && creative && ClientProgressionData.progLevel < 100;
         this.creativeLvl10Button.active = showProg && creative && ClientProgressionData.progLevel < 100;
         this.creativeAgi5Button.active = showProg && creative;
@@ -253,6 +311,12 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         int xpLvl = (this.minecraft != null && this.minecraft.player != null) ? this.minecraft.player.experienceLevel : 0;
         this.resetBuildButton.setMessage(Component.translatable("gui.wereworld.prog.reset_btn", ClientProgressionData.resetCost));
         this.resetBuildButton.active = showProg && investedTotal > 0 && (creative || xpLvl >= ClientProgressionData.resetCost);
+
+        // Visibilidad Tab 0/1/2 accesos a ventanas dedicadas
+        this.openKarmaScreenButton.visible = (this.currentTab == 0);
+        this.openKarmaScreenButton.active = (this.currentTab == 0);
+        this.openDominationScreenButton.visible = (this.currentTab == 1);
+        this.openDominationScreenButton.active = (this.currentTab == 1);
 
         // Visibilidad Tab 1 (Dominación)
         boolean showDom = (this.currentTab == 1);
@@ -270,7 +334,10 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
 
         this.evolveAlphaButton.visible = showEvo && !isAlpha;
         this.evolveAlphaButton.active = showEvo && !isAlpha && (this.menu.getEvolutionPoints() >= 100 || (this.minecraft != null && this.minecraft.player != null && this.minecraft.player.isCreative()));
+        this.openAlphaStatsScreenButton.visible = showEvo && isAlpha;
+        this.openAlphaStatsScreenButton.active = showEvo && isAlpha;
 
+        boolean canAffordAlpha = isCreativeMode() || this.menu.getEvolutionPoints() >= 1 || hasCerberusHeart();
         this.statHpButton.visible = showEvo && isAlpha;
         this.statDefButton.visible = showEvo && isAlpha;
         this.statSpdButton.visible = showEvo && isAlpha;
@@ -278,11 +345,11 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         this.statAtkButton.visible = showEvo && isAlpha;
 
         if (showEvo && isAlpha) {
-            this.statHpButton.active = this.menu.getAlphaStat(0) < 20;
-            this.statDefButton.active = this.menu.getAlphaStat(1) < 20;
-            this.statSpdButton.active = this.menu.getAlphaStat(2) < 20;
-            this.statJumpButton.active = this.menu.getAlphaStat(3) < 20;
-            this.statAtkButton.active = this.menu.getAlphaStat(4) < 20;
+            this.statHpButton.active = this.menu.getAlphaStat(0) < 20 && canAffordAlpha;
+            this.statDefButton.active = this.menu.getAlphaStat(1) < 20 && canAffordAlpha;
+            this.statSpdButton.active = this.menu.getAlphaStat(2) < 20 && canAffordAlpha;
+            this.statJumpButton.active = this.menu.getAlphaStat(3) < 20 && canAffordAlpha;
+            this.statAtkButton.active = this.menu.getAlphaStat(4) < 20 && canAffordAlpha;
         }
 
         if (this.formToggleButton != null) {
@@ -389,48 +456,32 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
 
     private void renderDominationTab(GuiGraphicsExtractor extractor, int x, int y) {
         int playerXp = (this.minecraft != null && this.minecraft.player != null) ? this.minecraft.player.experienceLevel : 0;
-        extractor.text(this.font, "§eNivel de Experiencia Disponible: §f" + playerXp, x + 14, y + 52, 0xFFFFFFFF, true);
+        int karma = this.menu.getKarma();
+        extractor.text(this.font, "§eXP Disponible: §f" + playerXp, x + 14, y + 52, 0xFFFFFFFF, true);
+        String kNote = karma > 0 ? "§aKarma+: CONTROL x2" : (karma < 0 ? "§cKarma-: SALVAJE x2" : "§eNeutral: x1 ambas");
+        extractor.text(this.font, kNote, x + 226 - this.font.width(kNote), y + 52, 0xFFFFFFFF, true);
 
         // Columna Izquierda: RAMA CONTROL
         int col1X = x + 12;
         int ctrlLvl = this.menu.getControlLevel();
-        extractor.text(this.font, "§b§lRAMA CONTROL", col1X, y + 66, 0xFF55FFFF, true);
-        extractor.text(this.font, "Nivel: §f" + ctrlLvl + "§7 / 100", col1X, y + 78, 0xFFAAAAAA, false);
-
-        int cY = y + 90;
-        extractor.text(this.font, (ctrlLvl >= 5 ? "§a" : "§8") + "• +10% Salud hum. (Nv.5)", col1X, cY, 0xFFFFFFFF, false);
-        extractor.text(this.font, (ctrlLvl >= 10 ? "§a" : "§8") + "• -2% Daño hostil (Nv.10)", col1X, cY + 12, 0xFFFFFFFF, false);
-        extractor.text(this.font, (ctrlLvl >= 15 ? "§a" : "§8") + "• Regen HP < 10% (Nv.15)", col1X, cY + 24, 0xFFFFFFFF, false);
-        extractor.text(this.font, (ctrlLvl >= 20 ? "§a" : "§8") + "• Prot. solar (Nv.20)", col1X, cY + 36, 0xFFFFFFFF, false);
-        extractor.text(this.font, (ctrlLvl >= 25 ? "§a" : "§8") + "• Comer sin penal. (Nv.25)", col1X, cY + 48, 0xFFFFFFFF, false);
-        extractor.text(this.font, (ctrlLvl >= 50 ? "§a" : "§8") + "• +20% Suerte (Nv.50)", col1X, cY + 60, 0xFFFFFFFF, false);
-        if (ctrlLvl > 50) {
-            float extraHp = (ctrlLvl - 50) * 0.5F;
-            extractor.text(this.font, "§a• Extra: +" + extraHp + " HP", col1X, cY + 72, 0xFF55FF55, false);
-        } else {
-            extractor.text(this.font, "§8• +0.5 HP/nv (51-100)", col1X, cY + 72, 0xFF888888, false);
-        }
+        extractor.text(this.font, "§b§lCONTROL", col1X, y + 67, 0xFF55FFFF, true);
+        extractor.text(this.font, "Nv. §f" + ctrlLvl + "§7/100", col1X, y + 79, 0xFFAAAAAA, false);
+        int cY = y + 93;
+        extractor.text(this.font, (ctrlLvl >= 5 ? "§a" : "§8") + "• +Salud (Nv.5)", col1X, cY, 0xFFFFFFFF, false);
+        extractor.text(this.font, (ctrlLvl >= 10 ? "§a" : "§8") + "• -Daño host. (10)", col1X, cY + 12, 0xFFFFFFFF, false);
+        extractor.text(this.font, (ctrlLvl >= 20 ? "§a" : "§8") + "• Prot. hora (20)", col1X, cY + 24, 0xFFFFFFFF, false);
+        extractor.text(this.font, (ctrlLvl >= 50 ? "§a" : "§8") + "• +Suerte (Nv.50)", col1X, cY + 36, 0xFFFFFFFF, false);
 
         // Columna Derecha: RAMA SALVAJE
         int col2X = x + 124;
         int wildLvl = this.menu.getWildLevel();
-        extractor.text(this.font, "§c§lRAMA SALVAJE", col2X, y + 66, 0xFFFF5555, true);
-        extractor.text(this.font, "Nivel: §f" + wildLvl + "§7 / 100", col2X, y + 78, 0xFFAAAAAA, false);
-
-        int wY = y + 92;
-        extractor.text(this.font, (wildLvl >= 5 ? "§c" : "§8") + "• +8% Daño total (Nv.5)", col2X, wY, 0xFFFFFFFF, false);
-        extractor.text(this.font, (wildLvl >= 10 ? "§c" : "§8") + "• +2 Daño ataque (Nv.10)", col2X, wY + 13, 0xFFFFFFFF, false);
-        extractor.text(this.font, (wildLvl >= 15 ? "§c" : "§8") + "• 5% Robo de vida (Nv.15)", col2X, wY + 26, 0xFFFFFFFF, false);
-        extractor.text(this.font, (wildLvl >= 20 ? "§c" : "§8") + "• Curación veloz (Nv.20)", col2X, wY + 39, 0xFFFFFFFF, false);
-        extractor.text(this.font, (wildLvl >= 25 ? "§c" : "§8") + "• +1% Daño/% HP (Nv.25)", col2X, wY + 52, 0xFFFFFFFF, false);
-        extractor.text(this.font, (wildLvl >= 50 ? "§c" : "§8") + "• Dieta carnívora (Nv.50)", col2X, wY + 65, 0xFFFFFFFF, false);
-        if (wildLvl > 50) {
-            int extraPct = Math.min(99, wildLvl) - 50;
-            extractor.text(this.font, "§c• +" + extraPct + "% Daño Licán. (51-99)", col2X, wY + 77, 0xFFFF7777, false);
-        } else {
-            extractor.text(this.font, "§8• +1% Daño/nv (51-99)", col2X, wY + 77, 0xFF888888, false);
-        }
-        extractor.text(this.font, (wildLvl >= 100 ? "§c" : "§8") + "• Carrera Brutal [B] (Nv.100)", col2X, wY + 89, 0xFFFFFFFF, false);
+        extractor.text(this.font, "§c§lSALVAJE", col2X, y + 67, 0xFFFF5555, true);
+        extractor.text(this.font, "Nv. §f" + wildLvl + "§7/100", col2X, y + 79, 0xFFAAAAAA, false);
+        int wY = y + 93;
+        extractor.text(this.font, (wildLvl >= 5 ? "§c" : "§8") + "• +Daño tot. (Nv.5)", col2X, wY, 0xFFFFFFFF, false);
+        extractor.text(this.font, (wildLvl >= 10 ? "§c" : "§8") + "• +Daño atq (Nv.10)", col2X, wY + 12, 0xFFFFFFFF, false);
+        extractor.text(this.font, (wildLvl >= 15 ? "§c" : "§8") + "• Robo vida (Nv.15)", col2X, wY + 24, 0xFFFFFFFF, false);
+        extractor.text(this.font, (wildLvl >= 100 ? "§c" : "§8") + "• Brutal [B] (100)", col2X, wY + 36, 0xFFFFFFFF, false);
     }
 
     private void renderEvolutionTab(GuiGraphicsExtractor extractor, int x, int y) {
@@ -465,22 +516,22 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
             extractor.text(this.font, "§6Estadísticas Alfa Especiales (Máx. 20 c/u):", x + 14, y + 66, 0xFFFFAA00, false);
 
             renderAlphaStatRow(extractor, x, y + 78, "Vida (+1 HP)", this.menu.getAlphaStat(0));
-            renderAlphaStatRow(extractor, x, y + 100, "Defensa (+1 Armadura)", this.menu.getAlphaStat(1));
-            renderAlphaStatRow(extractor, x, y + 122, "Velocidad (+0.5 Lobo)", this.menu.getAlphaStat(2));
-            renderAlphaStatRow(extractor, x, y + 144, "Salto (+0.5 Lobo)", this.menu.getAlphaStat(3));
+            renderAlphaStatRow(extractor, x, y + 100, "Defensa (+1 Def)", this.menu.getAlphaStat(1));
+            renderAlphaStatRow(extractor, x, y + 122, "Velocidad (Lobo)", this.menu.getAlphaStat(2));
+            renderAlphaStatRow(extractor, x, y + 144, "Salto (Lobo)", this.menu.getAlphaStat(3));
             renderAlphaStatRow(extractor, x, y + 166, "Ataque (+1 Daño)", this.menu.getAlphaStat(4));
 
-            extractor.text(this.font, "§8(Velocidad y salto aplican solo en forma de Lobo)", x + 14, y + 192, 0xFF888888, false);
+            extractor.text(this.font, "§7Costo: 1 Pto Evol. o 1 Corazón Cerbero", x + 14, y + 183, 0xFFCBD5E1, false);
         }
     }
 
     private void renderAlphaStatRow(GuiGraphicsExtractor extractor, int x, int y, String label, int value) {
-        extractor.text(this.font, label + ": §f" + value + "/20", x + 16, y, 0xFFFFFFFF, false);
-        // Barra mini
-        int barWidth = (int) ((value / 20.0F) * 50.0F);
-        extractor.fill(x + 150, y + 1, x + 200, y + 7, 0xFF222228);
+        extractor.text(this.font, label + ": §f" + value + "/20", x + 14, y, 0xFFFFFFFF, false);
+        // Barra mini desplazada para no solapar texto
+        int barWidth = (int) ((value / 20.0F) * 44.0F);
+        extractor.fill(x + 156, y + 1, x + 200, y + 7, 0xFF222228);
         if (barWidth > 0) {
-            extractor.fill(x + 150, y + 1, x + 150 + barWidth, y + 7, 0xFFCC3333);
+            extractor.fill(x + 156, y + 1, x + 156 + barWidth, y + 7, 0xFFCC3333);
         }
     }
 
@@ -491,12 +542,13 @@ public class LycanthropeScreen extends AbstractContainerScreen<LycanthropeMenu> 
         extractor.text(this.font, "§aPuntos Disponibles: §f" + ClientProgressionData.skillPoints + " §7(3/nivel)", x + 12, y + 76, 0xFF88FF88, true);
         extractor.text(this.font, "§7Invertidos: §cAtq +" + ClientProgressionData.invAttack + "% §7| §bDef +" + ClientProgressionData.invDefense + "% §7| §aVida +" + ClientProgressionData.invLife + "%", x + 12, y + 90, 0xFFDDDDDD, true);
 
+        extractor.text(this.font, "§cAtaque", x + 14, y + 108, 0xFFF87171, true);
+        extractor.text(this.font, "§bDefensa", x + 14, y + 125, 0xFF38BDF8, true);
+        extractor.text(this.font, "§aVida", x + 14, y + 142, 0xFF4ADE80, true);
+
         int agi = ClientProgressionData.agilityLevel;
         String redStr = String.format("%.1f", Math.min(80.0, agi * 0.1));
-        extractor.text(this.font, "§bAgilidad: §f" + agi + " §7(-" + redStr + "% Caída/Expl.)", x + 12, y + 132, 0xFF7DD3FC, true);
-        extractor.text(this.font, "§7XP Entrenamiento: §f" + ClientProgressionData.trainingXp + " / " + ClientProgressionData.trainingXpNext, x + 12, y + 144, 0xFFCCCCCC, true);
-        extractor.text(this.font, (lvl >= 10 ? "§a✔" : "§8✖") + " Nv.10 Evasión Explosiones  " + (lvl >= 20 ? "§a✔" : "§8✖") + " Nv.20 Pared", x + 12, y + 160, 0xFFDDDDDD, true);
-        extractor.text(this.font, (lvl >= 40 ? "§a✔" : "§8✖") + " Nv.40 Combo Mazo 3D (Licántropo)", x + 12, y + 172, 0xFFDDDDDD, true);
+        extractor.text(this.font, "§bAgilidad: §f" + agi + " §7(-" + redStr + "% Caída/Expl.)", x + 12, y + 159, 0xFF7DD3FC, true);
     }
 
     @Override

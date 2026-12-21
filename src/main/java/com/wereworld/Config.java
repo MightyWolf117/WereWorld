@@ -92,6 +92,13 @@ public class Config {
     public static final ModConfigSpec.IntValue HUD_COLOR_HP;
     public static final ModConfigSpec.IntValue HUD_COLOR_DEFENSE;
     public static final ModConfigSpec.IntValue HUD_COLOR_HUNGER;
+    public static final ModConfigSpec.BooleanValue HUD_SHOW_PINNED_STATS;
+    public static final ModConfigSpec.ConfigValue<String> PINNED_STATS_ANCHOR;
+    public static final ModConfigSpec.IntValue PINNED_STATS_OFFSET_X;
+    public static final ModConfigSpec.IntValue PINNED_STATS_OFFSET_Y;
+    public static final ModConfigSpec.ConfigValue<String> PINNED_STAT_1;
+    public static final ModConfigSpec.ConfigValue<String> PINNED_STAT_2;
+    public static final ModConfigSpec.ConfigValue<String> PINNED_STAT_3;
 
     static {
         BUILDER.push("spawning");
@@ -247,13 +254,34 @@ public class Config {
                 .defineInRange("durabilityHudOffsetY", 0, -2000, 2000);
         HUD_COLOR_HP = BUILDER
                 .comment("RGB color (decimal) for the RPG Health Bar")
-                .defineInRange("hudColorHp", 0xEF4444, 0, 0xFFFFFF);
+                .defineInRange("hudColorHp", 0xDC2626, 0, 0xFFFFFF);
         HUD_COLOR_DEFENSE = BUILDER
                 .comment("RGB color (decimal) for the RPG Defense/Armor Bar")
-                .defineInRange("hudColorDefense", 0x38BDF8, 0, 0xFFFFFF);
+                .defineInRange("hudColorDefense", 0xA39E9B, 0, 0xFFFFFF);
         HUD_COLOR_HUNGER = BUILDER
                 .comment("RGB color (decimal) for the RPG Hunger Bar")
-                .defineInRange("hudColorHunger", 0xF59E0B, 0, 0xFFFFFF);
+                .defineInRange("hudColorHunger", 0xD97706, 0, 0xFFFFFF);
+        HUD_SHOW_PINNED_STATS = BUILDER
+                .comment("Show customizable 3-Stat RPG monitor panel on the HUD")
+                .define("hudShowPinnedStats", true);
+        PINNED_STATS_ANCHOR = BUILDER
+                .comment("Anchor preset for 3-Stat Monitor: TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, BOTTOM_CENTER, or CUSTOM")
+                .define("pinnedStatsAnchor", "TOP_LEFT");
+        PINNED_STATS_OFFSET_X = BUILDER
+                .comment("Horizontal offset for 3-Stat Monitor")
+                .defineInRange("pinnedStatsOffsetX", 6, -2000, 2000);
+        PINNED_STATS_OFFSET_Y = BUILDER
+                .comment("Vertical offset for 3-Stat Monitor")
+                .defineInRange("pinnedStatsOffsetY", 74, -2000, 2000);
+        PINNED_STAT_1 = BUILDER
+                .comment("First pinned RPG stat key")
+                .define("pinnedStat1", "attack");
+        PINNED_STAT_2 = BUILDER
+                .comment("Second pinned RPG stat key")
+                .define("pinnedStat2", "defense");
+        PINNED_STAT_3 = BUILDER
+                .comment("Third pinned RPG stat key")
+                .define("pinnedStat3", "crit_damage");
         BUILDER.pop();
 
         BUILDER.push("performance");

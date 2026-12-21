@@ -1,22 +1,32 @@
 package com.wereworld.client.gui;
 
+import com.unlimited.client.ui.UiRect;
+import com.wereworld.WereWorld;
 import com.wereworld.achievements.AchievementsManager;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 /**
- * Menú de Logros Retroactivos de WereWorld 2.0.
+ * Menú de Logros Retroactivos de WereWorld 2.0 sobre UnlimitedScreen.
  */
-public class AchievementsScreen extends Screen {
-
-    private final Screen parent;
+public class AchievementsScreen extends WereWorldScreen {
 
     public AchievementsScreen(Screen parent) {
-        super(Component.translatable("gui.wereworld.achievements.title"));
-        this.parent = parent;
+        super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "achievements"),
+                Component.translatable("gui.wereworld.achievements.title"), parent);
+    }
+
+    @Override
+    public void onWindowInit() {
+        int px = (this.width - 320) / 2;
+        int py = (this.height / 2) - 116;
+        this.addPanel(new GothicUiHelper.ChamferedRpgPanel(
+                Identifier.fromNamespaceAndPath(WereWorld.MODID, "achievements_main"),
+                UiRect.of(px, py, 320, 232), null, 0xFFF59E0B, 7.0F));
     }
 
     @Override
@@ -41,8 +51,6 @@ public class AchievementsScreen extends Screen {
         int panelH = 232;
         int px = cx - panelW / 2;
         int py = cy - 116;
-
-        GothicUiHelper.drawGothicWindow(g, px, py, panelW, panelH, 0xFFF59E0B);
 
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(this.font, this.title, cx, py + 8, 0xFFFFD54F);

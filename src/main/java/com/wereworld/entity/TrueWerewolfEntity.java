@@ -89,8 +89,14 @@ public class TrueWerewolfEntity extends PathfinderMob implements GeoEntity {
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                (target, lvl) -> isGuard() && target instanceof Player p && !p.isCreative() && !p.isSpectator()
-                        && p.getPersistentData().getIntOr("wereworld_karma", 0) < 0));
+                (target, lvl) -> {
+                    if (!isGuard() || !(target instanceof Player p) || p.isCreative() || p.isSpectator()) return false;
+                    var f = com.wereworld.faction.FactionManager.getFaction(p);
+                    if (f == com.wereworld.faction.FactionType.HUNTERS || f == com.wereworld.faction.FactionType.WILD_WEREWOLVES) {
+                        return true;
+                    }
+                    return p.getPersistentData().getIntOr("wereworld_karma", 0) < 0;
+                }));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, WerewolfEntity.class, true));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
                 (target, lvl) -> isGuard() && !(target instanceof TrueWerewolfEntity)));
@@ -102,8 +108,10 @@ public class TrueWerewolfEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
         int karma = sp.getPersistentData().getIntOr("wereworld_karma", 0);
-        if (karma < 0) {
-            sp.sendSystemMessage(Component.literal("§c[Licántropo Verdadero] ¡No comerciamos con seres de karma corrupto!"));
+        var faction = com.wereworld.faction.FactionManager.getFaction(sp);
+        if (karma < 0 || faction == com.wereworld.faction.FactionType.HUNTERS
+                || faction == com.wereworld.faction.FactionType.WILD_WEREWOLVES) {
+            sp.sendSystemMessage(Component.literal("§c[Licántropo Verdadero] ¡No comerciamos con enemigos de la Nación de los Lobos!"));
             if (isGuard()) {
                 this.setTarget(sp);
             }
@@ -114,10 +122,11 @@ public class TrueWerewolfEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
 
-        // Comerciante de la Nación de los Lobos: intercambia Esmeraldas / Plata por recursos nobles
+        // Comerciante de la Nación de los Lobos: 50% de descuento para ciudadanos de Licántropos Verdaderos
+        int cost = (faction == com.wereworld.faction.FactionType.TRUE_WEREWOLVES) ? 2 : 4;
         ItemStack held = sp.getMainHandItem();
-        if (held.is(Items.EMERALD) && held.getCount() >= 4) {
-            held.shrink(4);
+        if (held.is(Items.EMERALD) && held.getCount() >= cost) {
+            held.shrink(cost);
             ItemStack reward = switch (tradeIndex % 4) {
                 case 0 -> new ItemStack(ModItems.WOLFITE_INGOT.get(), 1);
                 case 1 -> new ItemStack(ModItems.SILVER_INGOT.get(), 3);
@@ -131,12 +140,12 @@ public class TrueWerewolfEntity extends PathfinderMob implements GeoEntity {
         } else {
             tradeIndex = (tradeIndex + 1) % 4;
             String offer = switch (tradeIndex) {
-                case 0 -> "4 Esmeraldas -> 1 Lingote de Wolfita";
-                case 1 -> "4 Esmeraldas -> 3 Lingotes de Plata";
-                case 2 -> "4 Esmeraldas -> 2 Carne de Licántropo";
-                default -> "4 Esmeraldas -> 1 Manzana Dorada";
+                case 0 -> cost + " Esmeraldas -> 1 Lingote de Wolfita";
+                case 1 -> cost + " Esmeraldas -> 3 Lingotes de Plata";
+                case 2 -> cost + " Esmeraldas -> 2 Carne de Licántropo";
+                default -> cost + " Esmeraldas -> 1 Manzana Dorada";
             };
-            sp.sendSystemMessage(Component.literal("§b[Comerciante Licántropo] §fOferta actual: §e" + offer + " §7(Haz clic con 4 Esmeraldas en mano)"));
+            sp.sendSystemMessage(Component.literal("§b[Comerciante Licántropo] §fOferta actual: §e" + offer + " §7(Haz clic con Esmeraldas en mano)"));
         }
         return InteractionResult.SUCCESS;
     }

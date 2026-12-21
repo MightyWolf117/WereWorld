@@ -37,19 +37,39 @@ public class KarmaHandler {
                 LivingEntity victim = event.getEntity();
                 int currentKarma = data.getIntOr("wereworld_karma", 0);
 
-                if (victim instanceof Enemy) {
-                    // Mob hostil eliminado: +2 karma
-                    int newKarma = currentKarma + 2;
-                    data.putInt("wereworld_karma", newKarma);
+                boolean unleashed = com.wereworld.worldgen.LunarPortalManager.isUnleashedBeastActive(player);
+                boolean inLunar = player.level().dimension().equals(com.wereworld.worldgen.ModDimensions.LUNAR_DEPTHS_LEVEL);
 
-                    // Contador de muertes para evolución
+                if (victim instanceof Enemy) {
+                    // Mob hostil eliminado: +2 karma (bloqueado en dimensión lunar o 10:1 si karma < 0 con Bestia Liberada)
+                    int gain = 2;
+                    if (unleashed && inLunar) {
+                        gain = 0;
+                    } else if (unleashed && currentKarma < 0) {
+                        gain = (player.getRandom().nextFloat() < 0.2F) ? 1 : 0; // 10:1 respecto a +2 (media +0.2)
+                    }
+                    int newKarma = currentKarma + gain;
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        LycanthropyManager.setKarma(sp, newKarma);
+                    } else {
+                        data.putInt("wereworld_karma", newKarma);
+                    }
+
+                    // Contador de muertes para evolución (incremental para no sobrescribir puntos gastados)
                     int kills = data.getIntOr("wereworld_kill_count", 0) + 1;
                     data.putInt("wereworld_kill_count", kills);
-                    data.putInt("wereworld_evolution_points", kills / 100);
+                    if (kills % 100 == 0) {
+                        data.putInt("wereworld_evolution_points", data.getIntOr("wereworld_evolution_points", 0) + 1);
+                    }
                 } else if (victim instanceof Animal || victim instanceof Villager) {
-                    // Mob pacífico/amistoso eliminado: -2 karma
-                    int newKarma = currentKarma - 2;
-                    data.putInt("wereworld_karma", newKarma);
+                    // Mob pacífico/amistoso eliminado: -2 karma (-20 si karma < 0 con Bestia Liberada)
+                    int loss = (unleashed && currentKarma < 0) ? 20 : 2;
+                    int newKarma = currentKarma - loss;
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        LycanthropyManager.setKarma(sp, newKarma);
+                    } else {
+                        data.putInt("wereworld_karma", newKarma);
+                    }
 
                     // Al tener Karma negativo (< -100): 20% probabilidad de obtener esmeraldas al matar aldeanos
                     if (victim instanceof Villager && newKarma < -100) {

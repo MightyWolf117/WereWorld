@@ -55,7 +55,8 @@ public class RpgStatsProfile {
             StatMod.CODEC.fieldOf("pierce_mod").forGetter(p -> new StatMod(p.flatPiercing, p.pctPiercing)),
             StatMod.CODEC.fieldOf("crit_chance_mod").forGetter(p -> new StatMod(p.flatCritChance, p.pctCritChance)),
             StatMod.CODEC.fieldOf("crit_dmg_mod").forGetter(p -> new StatMod(p.flatCritDamage, p.pctCritDamage)),
-            SkillProgress.CODEC.optionalFieldOf("skills", SkillProgress.EMPTY).forGetter(RpgStatsProfile::packSkills)
+            SkillProgress.CODEC.optionalFieldOf("skills", SkillProgress.EMPTY).forGetter(RpgStatsProfile::packSkills),
+            Codec.DOUBLE.optionalFieldOf("last_health", -1.0).forGetter(p -> p.lastSavedHealth)
     ).apply(instance, RpgStatsProfile::new));
 
     public final String playerUuid;
@@ -64,6 +65,7 @@ public class RpgStatsProfile {
     public double baseMaxHealth = 20.0;
     public double baseDefense = 0.0;
     public double baseAttack = 1.0;
+    public double lastSavedHealth = -1.0;
 
     // Bonos persistentes manuales
     public double flatMaxHealth = 0.0;
@@ -104,6 +106,7 @@ public class RpgStatsProfile {
     public transient double gearFlatPiercing = 0.0;
     public transient double gearFlatCritChance = 0.0;
     public transient double gearFlatCritDamage = 0.0;
+    public transient double gearFlatCritResistance = 0.0;
 
     public transient double gearPctMaxHealth = 0.0;
     public transient double gearPctDefense = 0.0;
@@ -112,6 +115,7 @@ public class RpgStatsProfile {
     public transient double gearPctPiercing = 0.0;
     public transient double gearPctCritChance = 0.0;
     public transient double gearPctCritDamage = 0.0;
+    public transient double gearPctCritResistance = 0.0;
 
     public transient double skillFlatMaxHealth = 0.0;
     public transient double skillFlatDefense = 0.0;
@@ -143,11 +147,13 @@ public class RpgStatsProfile {
             double baseMaxHealth, double baseDefense, double baseAttack,
             StatMod hpMod, StatMod defMod, StatMod atkMod,
             StatMod resMod, StatMod pierceMod, StatMod critChanceMod, StatMod critDmgMod,
-            SkillProgress skills) {
+            SkillProgress skills,
+            double lastSavedHealth) {
         this.playerUuid = playerUuid;
         this.baseMaxHealth = baseMaxHealth;
         this.baseDefense = baseDefense;
         this.baseAttack = baseAttack;
+        this.lastSavedHealth = lastSavedHealth;
         this.flatMaxHealth = hpMod.flat();
         this.pctMaxHealth = hpMod.pct();
         this.flatDefense = defMod.flat();
@@ -205,41 +211,58 @@ public class RpgStatsProfile {
         this.skillPctDamageTaken = b4.pctDamageTaken();
     }
 
+    public double applyPerfectUnityPct(double preUnityPct) {
+        if (this.perfectUnityBonusPct <= 0.0) return preUnityPct;
+        return Math.max(preUnityPct, Math.min(preUnityPct + this.perfectUnityBonusPct, 300.0));
+    }
+
+    public double applyPerfectUnity(double currentVal, double origVal) {
+        if (this.perfectUnityBonusPct <= 0.0 || currentVal <= 0.0) return currentVal;
+        double boosted = currentVal * (1.0 + this.perfectUnityBonusPct / 100.0);
+        double cap300 = origVal * 4.0; // Base 100% + 300% escalado máximo
+        return Math.max(currentVal, Math.min(boosted, cap300));
+    }
+
     public double getRawResistance() {
         return Math.max(0.0, (this.flatResistance + this.gearFlatResistance + this.skillFlatResistance + this.spiritMagicResistance)
-                * (1.0 + (this.pctResistance + this.gearPctResistance + this.skillPctAllStats) / 100.0));
+                * (1.0 + getPctBonusResistance() / 100.0));
     }
 
     public double getRawPiercing() {
-        return Math.max(0.0, (this.flatPiercing + this.gearFlatPiercing)
-                * (1.0 + (this.pctPiercing + this.gearPctPiercing + this.skillPctAllStats) / 100.0));
+        double v = Math.max(0.0, (this.flatPiercing + this.gearFlatPiercing)
+                * (1.0 + getPctBonusPiercing() / 100.0));
+        if (this.inexhaustibleVitalityActive) {
+            v *= 0.20; // Reduce el 80% de la perforación máxima
+        }
+        return v;
     }
 
     public double getRawCritChance() {
+        if (this.luckySevenActive) return 0.0;
         return Math.max(0.0, (DEFAULT_CRIT_CHANCE + this.flatCritChance + this.gearFlatCritChance + this.skillFlatCritChance)
-                * (1.0 + (this.pctCritChance + this.gearPctCritChance + this.skillPctAllStats) / 100.0));
+                * (1.0 + getPctBonusCritChance() / 100.0));
     }
 
     public double getFinalMaxHealth() {
         if (this.creativeOverride) return Math.max(1.0, this.creativeHp);
         return Math.max(1.0, (this.baseMaxHealth + this.flatMaxHealth + this.gearFlatMaxHealth + this.skillFlatMaxHealth)
-                * (1.0 + (this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats) / 100.0));
+                * (1.0 + getPctBonusMaxHealth() / 100.0));
     }
 
     public double getFinalDefense() {
         if (this.creativeOverride) return Math.max(0.0, this.creativeDef);
+        if (this.unleashedLycanthropyActive) return 0.0;
         double resOverflow = Math.max(0.0, getRawResistance() - 100.0);
-        double fortressPct = this.fortressDefenseStacks * 0.8;
         return Math.max(0.0, (this.baseDefense + this.flatDefense + this.gearFlatDefense + this.skillFlatDefense + this.spiritMagicDefense)
-                * (1.0 + (this.pctDefense + this.gearPctDefense + this.skillPctDefense + fortressPct + this.skillPctAllStats) / 100.0) + resOverflow);
+                * (1.0 + getPctBonusDefense() / 100.0) + resOverflow);
     }
 
     public double getFinalAttack() {
         if (this.creativeOverride) return this.creativeAtk;
-        double pierceOverflow = Math.max(0.0, getRawPiercing() - 100.0);
-        double consecutivePct = this.hasApexPassive ? (this.consecutiveCrits * 10.0) : 0.0;
+        if (this.armoredStrikeActive || this.inexhaustibleVitalityActive) return 0.0;
+        double pierceOverflow = this.diamondHardnessActive ? 0.0 : Math.max(0.0, getRawPiercing() - 100.0);
         return Math.max(0.5, (this.baseAttack + this.flatAttack + this.gearFlatAttack + this.skillFlatAttack)
-                * (1.0 + (this.pctAttack + this.gearPctAttack + consecutivePct + this.skillPctAllStats) / 100.0) + pierceOverflow);
+                * (1.0 + getPctBonusAttack() / 100.0) + pierceOverflow);
     }
 
     public double getFinalResistance() {
@@ -254,6 +277,7 @@ public class RpgStatsProfile {
 
     public double getFinalCritChance() {
         if (this.creativeOverride) return Math.clamp(this.creativeCc, 0.0, 100.0);
+        if (this.luckySevenActive) return 0.0;
         return Math.clamp(getRawCritChance(), 0.0, 100.0);
     }
 
@@ -261,7 +285,12 @@ public class RpgStatsProfile {
         if (this.creativeOverride) return Math.max(0.0, this.creativeCd);
         double critOverflow = Math.max(0.0, getRawCritChance() - 100.0);
         return Math.max(0.0, (DEFAULT_CRIT_DAMAGE + this.flatCritDamage + this.gearFlatCritDamage + this.skillFlatCritDamage)
-                * (1.0 + (this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats) / 100.0) + critOverflow);
+                * (1.0 + getPctBonusCritDamage() / 100.0) + critOverflow);
+    }
+
+    public double getFinalCritResistance() {
+        double v = Math.max(0.0, this.gearFlatCritResistance * (1.0 + applyPerfectUnityPct(this.gearPctCritResistance + this.skillPctAllStats) / 100.0));
+        return Math.clamp(v, 0.0, 95.0);
     }
 
     public transient boolean creativeOverride = false;
@@ -270,27 +299,44 @@ public class RpgStatsProfile {
     public transient double finalDeepWoundsPct = 0.0;
     public transient double finalDamageDealtPct = 0.0;
 
+    // Estados de sets de equipamiento especial (3.0+)
+    public transient int ironSetPieces = 0;
+    public transient int goldSetPieces = 0;
+    public transient int diamondSetPieces = 0;
+    public transient int netheriteSetPieces = 0;
+    public transient int wolfiteSetPieces = 0;
+    public transient int trueWolfiteSetPieces = 0;
+    public transient double gearFlatLuck = 0.0;
+    public transient boolean armoredStrikeActive = false;       // Hierro 2/4/6
+    public transient boolean luckySevenActive = false;          // Oro 2/4/6
+    public transient double luckySevenDropBonusPct = 0.0;
+    public transient boolean diamondHardnessActive = false;     // Diamante 2/4/6
+    public transient double diamondBonusRange = 0.0;
+    public transient boolean inexhaustibleVitalityActive = false; // Netherite 2/4/6
+    public transient boolean unleashedLycanthropyActive = false;  // Wolfita 2/4/6
+    public transient double perfectUnityBonusPct = 0.0;         // Wolfita Verdadera 2/4/6 (8/14/25%)
+
     public double getFlatBonusMaxHealth() { return this.flatMaxHealth + this.gearFlatMaxHealth + this.skillFlatMaxHealth; }
-    public double getPctBonusMaxHealth() { return this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats; }
+    public double getPctBonusMaxHealth() { return applyPerfectUnityPct(this.pctMaxHealth + this.gearPctMaxHealth + this.skillPctMaxHealth + this.skillPctAllStats); }
 
     public double getFlatBonusDefense() { return this.flatDefense + this.gearFlatDefense + this.skillFlatDefense + this.spiritMagicDefense; }
-    public double getPctBonusDefense() { return this.pctDefense + this.gearPctDefense + this.skillPctDefense + (this.fortressDefenseStacks * 0.8) + this.skillPctAllStats; }
+    public double getPctBonusDefense() { return applyPerfectUnityPct(this.pctDefense + this.gearPctDefense + this.skillPctDefense + (this.fortressDefenseStacks * 0.8) + this.skillPctAllStats); }
 
     public double getFlatBonusAttack() { return this.flatAttack + this.gearFlatAttack + this.skillFlatAttack; }
     public double getPctBonusAttack() {
         double consecutivePct = this.hasApexPassive ? (this.consecutiveCrits * 10.0) : 0.0;
-        return this.pctAttack + this.gearPctAttack + consecutivePct + this.skillPctAllStats;
+        return applyPerfectUnityPct(this.pctAttack + this.gearPctAttack + consecutivePct + this.skillPctAllStats);
     }
 
     public double getFlatBonusResistance() { return this.flatResistance + this.gearFlatResistance + this.skillFlatResistance + this.spiritMagicResistance; }
-    public double getPctBonusResistance() { return this.pctResistance + this.gearPctResistance + this.skillPctAllStats; }
+    public double getPctBonusResistance() { return applyPerfectUnityPct(this.pctResistance + this.gearPctResistance + this.skillPctAllStats); }
 
     public double getFlatBonusPiercing() { return this.flatPiercing + this.gearFlatPiercing; }
-    public double getPctBonusPiercing() { return this.pctPiercing + this.gearPctPiercing + this.skillPctAllStats; }
+    public double getPctBonusPiercing() { return applyPerfectUnityPct(this.pctPiercing + this.gearPctPiercing + this.skillPctAllStats); }
 
     public double getFlatBonusCritChance() { return this.flatCritChance + this.gearFlatCritChance + this.skillFlatCritChance; }
-    public double getPctBonusCritChance() { return this.pctCritChance + this.gearPctCritChance + this.skillPctAllStats; }
+    public double getPctBonusCritChance() { return applyPerfectUnityPct(this.pctCritChance + this.gearPctCritChance + this.skillPctAllStats); }
 
     public double getFlatBonusCritDamage() { return this.flatCritDamage + this.gearFlatCritDamage + this.skillFlatCritDamage; }
-    public double getPctBonusCritDamage() { return this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats; }
+    public double getPctBonusCritDamage() { return applyPerfectUnityPct(this.pctCritDamage + this.gearPctCritDamage + this.skillPctAllStats); }
 }

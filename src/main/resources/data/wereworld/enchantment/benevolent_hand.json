@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.wereworld.benevolent_hand"
   },
-  "supported_items": "#minecraft:enchantable/armor",
+  "supported_items": "#wereworld:enchantable/benevolent_hand",
   "weight": 2,
   "max_level": 1,
   "min_cost": {

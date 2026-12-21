@@ -41,3 +41,7 @@ repo/
 
 
 addon/
+
+*.env
+
+AGENTS.md

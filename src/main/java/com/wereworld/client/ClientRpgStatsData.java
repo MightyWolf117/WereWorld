@@ -14,10 +14,21 @@ public class ClientRpgStatsData {
     public static double finalPiercing = 0.0;
     public static double finalCritChance = RpgStatsProfile.DEFAULT_CRIT_CHANCE;
     public static double finalCritDamage = RpgStatsProfile.DEFAULT_CRIT_DAMAGE;
+    public static double finalCritResistance = 0.0;
     public static double finalLuck = 0.0;
     public static double finalLifesteal = 0.0;
     public static double finalDeepWounds = 0.0;
     public static double finalDamageDealt = 0.0;
+
+    // Sets de equipamiento especial (3.0+)
+    public static int ironSetPieces = 0;
+    public static int goldSetPieces = 0;
+    public static int diamondSetPieces = 0;
+    public static int netheriteSetPieces = 0;
+    public static int wolfiteSetPieces = 0;
+    public static int trueWolfiteSetPieces = 0;
+    public static double luckySevenDropBonusPct = 0.0;
+    public static double diamondBonusRange = 0.0;
 
     // Aumentos planos y porcentuales por estadística
     public static double flatHealth = 0.0, pctHealth = 0.0;

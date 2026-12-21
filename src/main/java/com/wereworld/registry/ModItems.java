@@ -77,6 +77,16 @@ public class ModItems {
     public static final DeferredItem<Item> SILVER_BOOTS = ITEMS.registerItem("silver_boots",
             props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.SILVER, net.minecraft.world.item.equipment.ArmorType.BOOTS)));
 
+    // Armadura de Plata Bendita (Orden de los Cazadores - reduce corrupción 80%)
+    public static final DeferredItem<Item> BLESSED_SILVER_HELMET = ITEMS.registerItem("blessed_silver_helmet",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.BLESSED_SILVER, net.minecraft.world.item.equipment.ArmorType.HELMET).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> BLESSED_SILVER_CHESTPLATE = ITEMS.registerItem("blessed_silver_chestplate",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.BLESSED_SILVER, net.minecraft.world.item.equipment.ArmorType.CHESTPLATE).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> BLESSED_SILVER_LEGGINGS = ITEMS.registerItem("blessed_silver_leggings",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.BLESSED_SILVER, net.minecraft.world.item.equipment.ArmorType.LEGGINGS).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> BLESSED_SILVER_BOOTS = ITEMS.registerItem("blessed_silver_boots",
+            props -> new Item(props.humanoidArmor(com.wereworld.item.ModArmorMaterials.BLESSED_SILVER, net.minecraft.world.item.equipment.ArmorType.BOOTS).rarity(net.minecraft.world.item.Rarity.RARE)));
+
     // ==========================================
     // HERRAMIENTAS DE ACERO (STEEL TOOLS)
     // ==========================================
@@ -473,7 +483,7 @@ public class ModItems {
             for (var slot : com.wereworld.item.RpgAccessoryItem.SlotType.values()) {
                 String regName = tier.id + "_" + slot.id;
                 RPG_ACCESSORIES.put(regName, ITEMS.registerItem(regName, props -> {
-                    var p = props;
+                    var p = props.durability(tier.maxDurability).enchantable(tier.enchantValue);
                     if (tier == com.wereworld.item.RpgAccessoryItem.Tier.TRUE_WOLFITE) {
                         p = p.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC);
                     } else if (tier == com.wereworld.item.RpgAccessoryItem.Tier.WOLFITE || tier == com.wereworld.item.RpgAccessoryItem.Tier.NETHERITE) {

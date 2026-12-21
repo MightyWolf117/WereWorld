@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["wereworld:enchanted_gold_block"],
+  "result": { "id": "wereworld:enchanted_gold", "count": 9 }
+}
