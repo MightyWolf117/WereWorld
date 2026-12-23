@@ -48,6 +48,15 @@ public class LycanthropyManager {
     }
 
     public static void executeTransformation(ServerPlayer player) {
+        var pData = player.getPersistentData();
+        // Blindaje idempotente: nunca reiniciar Karma, ramas Control/Salvaje, puntos ni bajas de un licántropo existente
+        if (isLycanthrope(player)) {
+            pData.remove("wereworld_pending_transformation");
+            player.removeEffect(com.wereworld.registry.ModMobEffects.LYCANTHROPY_INFECTION);
+            applyAttributes(player);
+            return;
+        }
+
         // 1. Ceguera a nivel máximo
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 255));
 
@@ -74,15 +83,14 @@ public class LycanthropyManager {
 
         player.teleportTo(targetX + 0.5, targetY, targetZ + 0.5);
 
-        // 3. Inicializar estado de licantropía
-        var pData = player.getPersistentData();
+        // 3. Inicializar estado de licantropía (conservando claves previas si existieran)
         pData.putBoolean("wereworld_lycanthrope", true);
         pData.putBoolean("wereworld_transformed", true);
-        pData.putInt("wereworld_karma", 0);
-        pData.putInt("wereworld_control_level", 0);
-        pData.putInt("wereworld_wild_level", 0);
-        pData.putInt("wereworld_evolution_points", 0);
-        pData.putInt("wereworld_kill_count", 0);
+        if (!pData.contains("wereworld_karma")) pData.putInt("wereworld_karma", 0);
+        if (!pData.contains("wereworld_control_level")) pData.putInt("wereworld_control_level", 0);
+        if (!pData.contains("wereworld_wild_level")) pData.putInt("wereworld_wild_level", 0);
+        if (!pData.contains("wereworld_evolution_points")) pData.putInt("wereworld_evolution_points", 0);
+        if (!pData.contains("wereworld_kill_count")) pData.putInt("wereworld_kill_count", 0);
         pData.remove("wereworld_pending_transformation");
 
         // 4. Efectos atmosféricos y mensajes

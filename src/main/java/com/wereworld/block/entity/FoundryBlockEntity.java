@@ -30,7 +30,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.MenuProvider;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +55,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class FoundryBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class FoundryBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private static final int[] SLOTS_UP = {3, 4, 5};
+    private static final int[] SLOTS_SIDE = {0, 1};
+    private static final int[] SLOTS_DOWN = {2, 6, 7};
     public static final int SOLID_FUEL_SLOT = 0;
     public static final int FLUID_IN_SLOT = 1;
     public static final int FLUID_OUT_SLOT = 2;
@@ -323,6 +328,10 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         return false;
     }
 
+    public static boolean isSolidFuel(ItemStack fuel) {
+        return !fuel.isEmpty() && !fuel.is(Items.LAVA_BUCKET) && getFuelBurnDuration(fuel) > 0;
+    }
+
     private static int getFuelBurnDuration(ItemStack fuel) {
         if (fuel.is(Items.COAL) || fuel.is(Items.CHARCOAL) || fuel.is(ModItems.BURNED_BIOMASS.get())) {
             return 1600; // 80s
@@ -332,9 +341,6 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
         }
         if (fuel.is(Items.BLAZE_ROD)) {
             return 2400; // 120s
-        }
-        if (fuel.is(Items.LAVA_BUCKET)) {
-            return 20000; // 1000s
         }
         return 0;
     }
@@ -396,6 +402,10 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
                     : match.experience;
             this.storedExperience += xpGain;
         }
+    }
+
+    public float getStoredExperience() {
+        return this.storedExperience;
     }
 
     public void awardStoredExperience(ServerPlayer player) {
@@ -475,6 +485,25 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
                                     list.get(i).shrink(2);
                                     list.get(j).shrink(1);
                                     list.get(k).shrink(5);
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Receta 2B: Oro Concentrado (8 Bloques de Oro + 64 Manzanas Doradas + 64 Zanahorias Doradas) -> 1 Oro Concentrado
+        for (int i : inputSlots) {
+            if (containsItem(this.items.get(i), Blocks.GOLD_BLOCK.asItem(), 8)) {
+                for (int j : inputSlots) {
+                    if (j != i && containsItem(this.items.get(j), Items.GOLDEN_APPLE, 64)) {
+                        for (int k : inputSlots) {
+                            if (k != i && k != j && containsItem(this.items.get(k), Items.GOLDEN_CARROT, 64)) {
+                                return new FoundryRecipeMatch(new ItemStack(ModItems.CONCENTRATED_GOLD.get(), 1), 5.0F, list -> {
+                                    list.get(i).shrink(8);
+                                    list.get(j).shrink(64);
+                                    list.get(k).shrink(64);
                                 });
                             }
                         }
@@ -617,7 +646,11 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ContainerHelper.removeItem(this.items, slot, amount);
+        ItemStack removed = ContainerHelper.removeItem(this.items, slot, amount);
+        if (!removed.isEmpty()) {
+            this.setChanged();
+        }
+        return removed;
     }
 
     @Override
@@ -632,6 +665,39 @@ public class FoundryBlockEntity extends BlockEntity implements Container, MenuPr
             stack.setCount(this.getMaxStackSize(stack));
         }
         this.setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        return switch (slot) {
+            case SOLID_FUEL_SLOT -> isSolidFuel(stack);
+            case FLUID_IN_SLOT -> stack.is(Items.LAVA_BUCKET);
+            case INPUT_1_SLOT, INPUT_2_SLOT, INPUT_3_SLOT ->
+                    !stack.has(DataComponents.FOOD) || stack.is(Items.GOLDEN_APPLE) || stack.is(Items.GOLDEN_CARROT);
+            default -> false;
+        };
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        if (side == Direction.DOWN) return false;
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (side == Direction.DOWN) {
+            return slot == FLUID_OUT_SLOT || slot == OUTPUT_1_SLOT || slot == OUTPUT_2_SLOT;
+        }
+        return false;
     }
 
     @Override

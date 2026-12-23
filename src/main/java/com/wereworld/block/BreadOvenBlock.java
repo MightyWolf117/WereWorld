@@ -72,6 +72,9 @@ public class BreadOvenBlock extends BaseEntityBlock {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof BreadOvenBlockEntity oven && !player.isCreative()) {
                 Containers.dropContents(level, pos, oven);
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    oven.dropStoredExperience(sl, pos);
+                }
                 oven.clearContent();
             }
         }

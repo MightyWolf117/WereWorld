@@ -82,6 +82,19 @@ public class ModPotions {
     public static final DeferredHolder<Potion, Potion> STRONG_MINING_HASTE = POTIONS.register("strong_mining_haste",
             () -> new Potion("mining_haste", new MobEffectInstance(MobEffects.HASTE, 4600, 7)));
 
+    // Suerte Mejorada (Infusión Azucarada + Pan Dulce cocinado en Mesa de Extracción)
+    // Estándar: +3 Suerte (amplificador 2) durante 8:00 min = 9600 ticks
+    public static final DeferredHolder<Potion, Potion> ENHANCED_LUCK = POTIONS.register("enhanced_luck",
+            () -> new Potion("enhanced_luck", new MobEffectInstance(MobEffects.LUCK, 9600, 2)));
+
+    // Extendida (Redstone, único modificador): +3 Suerte (amplificador 2) durante 16:00 min = 19200 ticks
+    public static final DeferredHolder<Potion, Potion> LONG_ENHANCED_LUCK = POTIONS.register("long_enhanced_luck",
+            () -> new Potion("enhanced_luck", new MobEffectInstance(MobEffects.LUCK, 19200, 2)));
+
+    // Potenciada (Glowstone solo sobre estándar): +6 Suerte (amplificador 5) durante 6:00 min = 7200 ticks
+    public static final DeferredHolder<Potion, Potion> STRONG_ENHANCED_LUCK = POTIONS.register("strong_enhanced_luck",
+            () -> new Potion("enhanced_luck", new MobEffectInstance(MobEffects.LUCK, 7200, 5)));
+
     public static void register(IEventBus eventBus) {
         POTIONS.register(eventBus);
     }

@@ -153,6 +153,8 @@ public class RpgGearManager {
         profile.wolfiteSetPieces = 0;
         profile.trueWolfiteSetPieces = 0;
         profile.gearFlatLuck = 0.0;
+        profile.gearPctLuck = 0.0;
+        profile.gearFlatLifesteal = 0.0;
         profile.armoredStrikeActive = false;
         profile.luckySevenActive = false;
         profile.luckySevenDropBonusPct = 0.0;
@@ -188,6 +190,7 @@ public class RpgGearManager {
                 switch (mineralId) {
                     case "iron" -> profile.gearFlatPiercing += 5.0;          // +5% perforación
                     case "gold" -> profile.gearFlatCritChance += 5.0;        // +5% prob. crítico
+                    case "copper" -> profile.gearPctLuck += 10.0;            // +10% suerte
                     case "steel" -> profile.gearPctDefense += 8.0;           // +8% defensa
                     case "diamond" -> profile.gearFlatAttack += 5.0;         // +5 ataque
                     case "emerald" -> profile.gearPctAttack += 2.0;          // +2% ataque
@@ -196,6 +199,7 @@ public class RpgGearManager {
                     case "silver" -> profile.gearFlatCritChance += 15.0;     // +15% prob. crítico
                     case "lead" -> profile.gearFlatResistance += 8.0;        // +8% resistencia
                     case "netherite" -> profile.gearFlatPiercing += 15.0;    // +15% perforación
+                    case "golden_magic_infusion" -> profile.gearFlatLifesteal += 1.0; // +1% robo de vida
                 }
             }
         }

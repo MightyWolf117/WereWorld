@@ -133,7 +133,7 @@ public class ExtractionTableMenu extends AbstractContainerMenu {
         return itemstack;
     }
 
-    private static boolean isPotionOrBottle(ItemStack stack) {
+    public static boolean isPotionOrBottle(ItemStack stack) {
         return stack.is(Items.POTION)
                 || stack.is(Items.SPLASH_POTION)
                 || stack.is(Items.LINGERING_POTION)

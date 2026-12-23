@@ -106,6 +106,16 @@ public final class WereWorldJeiRecipes {
                 new ItemStack(ModItems.GALENA_INGOT.get(), 1),
                 200, 3.5F, Component.translatable("jei.wereworld.foundry.alloy")));
 
+        list.add(new FoundryJeiRecipe(
+                id("/foundry/concentrated_gold"),
+                List.of(
+                        List.of(new ItemStack(Blocks.GOLD_BLOCK, 8)),
+                        List.of(new ItemStack(Items.GOLDEN_APPLE, 64)),
+                        List.of(new ItemStack(Items.GOLDEN_CARROT, 64))
+                ),
+                new ItemStack(ModItems.CONCENTRATED_GOLD.get(), 1),
+                200, 5.0F, Component.translatable("jei.wereworld.foundry.alloy")));
+
         // Azufre refinado
         list.add(new FoundryJeiRecipe(
                 id("/foundry/sulfur_dust"),
@@ -199,6 +209,11 @@ public final class WereWorldJeiRecipes {
                 List.of(new ItemStack(Items.SUGAR, 64)), water, new ItemStack(Items.HONEY_BLOCK),
                 potion(ModPotions.MINING_HASTE), 1, Component.translatable("jei.wereworld.extraction.direct_note")));
 
+        // Suerte Mejorada (Infusión Azucarada + Pan Dulce cocinado)
+        list.add(new ExtractionJeiRecipe(id("/extraction/enhanced_luck"),
+                List.of(new ItemStack(ModItems.SWEET_BREAD_ROLL.get())), potion(ModPotions.SUGAR_INFUSION), null,
+                potion(ModPotions.ENHANCED_LUCK), 1, null));
+
         // Modificador Glowstone
         list.add(new ExtractionJeiRecipe(id("/extraction/strong_lycan_res"),
                 List.of(new ItemStack(Items.GLOWSTONE_DUST)), potion(ModPotions.LYCANTHROPY_RESISTANCE), null,
@@ -215,6 +230,9 @@ public final class WereWorldJeiRecipes {
         list.add(new ExtractionJeiRecipe(id("/extraction/strong_mining_haste"),
                 List.of(new ItemStack(Items.GLOWSTONE_DUST)), potion(ModPotions.MINING_HASTE), null,
                 potion(ModPotions.STRONG_MINING_HASTE), 1, null));
+        list.add(new ExtractionJeiRecipe(id("/extraction/strong_enhanced_luck"),
+                List.of(new ItemStack(Items.GLOWSTONE_DUST)), potion(ModPotions.ENHANCED_LUCK), null,
+                potion(ModPotions.STRONG_ENHANCED_LUCK), 1, null));
 
         // Modificador Redstone
         list.add(new ExtractionJeiRecipe(id("/extraction/long_lycan_res"),
@@ -229,6 +247,9 @@ public final class WereWorldJeiRecipes {
         list.add(new ExtractionJeiRecipe(id("/extraction/long_mining_haste"),
                 List.of(new ItemStack(Items.REDSTONE)), potion(ModPotions.MINING_HASTE), null,
                 potion(ModPotions.LONG_MINING_HASTE), 1, null));
+        list.add(new ExtractionJeiRecipe(id("/extraction/long_enhanced_luck"),
+                List.of(new ItemStack(Items.REDSTONE)), potion(ModPotions.ENHANCED_LUCK), null,
+                potion(ModPotions.LONG_ENHANCED_LUCK), 1, null));
 
         // Modificador Pólvora (Splash)
         list.add(new ExtractionJeiRecipe(id("/extraction/splash_lycan_res"),
@@ -246,6 +267,9 @@ public final class WereWorldJeiRecipes {
         list.add(new ExtractionJeiRecipe(id("/extraction/splash_mining_haste"),
                 List.of(new ItemStack(Items.GUNPOWDER)), potion(ModPotions.MINING_HASTE), null,
                 splashPotion(ModPotions.MINING_HASTE), 1, splashNote));
+        list.add(new ExtractionJeiRecipe(id("/extraction/splash_enhanced_luck"),
+                List.of(new ItemStack(Items.GUNPOWDER)), potion(ModPotions.ENHANCED_LUCK), null,
+                splashPotion(ModPotions.ENHANCED_LUCK), 1, splashNote));
 
         // Modificador Aliento de Dragón (Lingering)
         list.add(new ExtractionJeiRecipe(id("/extraction/lingering_lycan_res"),
@@ -257,6 +281,9 @@ public final class WereWorldJeiRecipes {
         list.add(new ExtractionJeiRecipe(id("/extraction/lingering_canine_camo"),
                 List.of(new ItemStack(Items.DRAGON_BREATH)), splashPotion(ModPotions.CANINE_CAMOUFLAGE), null,
                 lingeringPotion(ModPotions.CANINE_CAMOUFLAGE), 1, lingeringNote));
+        list.add(new ExtractionJeiRecipe(id("/extraction/lingering_enhanced_luck"),
+                List.of(new ItemStack(Items.DRAGON_BREATH)), splashPotion(ModPotions.ENHANCED_LUCK), null,
+                lingeringPotion(ModPotions.ENHANCED_LUCK), 1, lingeringNote));
 
         return list;
     }
@@ -408,6 +435,8 @@ public final class WereWorldJeiRecipes {
                         new ItemStack(ModItems.RAW_TASTY_BREAD_ROLL.get()), new ItemStack(ModItems.TASTY_BREAD_ROLL.get(), 2), 200),
                 new BreadOvenJeiRecipe(id("/bread_oven/sweet_bread_roll"),
                         new ItemStack(ModItems.RAW_SWEET_BREAD_ROLL.get()), new ItemStack(ModItems.SWEET_BREAD_ROLL.get(), 2), 200),
+                new BreadOvenJeiRecipe(id("/bread_oven/satiating_bread"),
+                        new ItemStack(ModItems.RAW_SATIATING_BREAD_ROLL.get()), new ItemStack(ModItems.SATIATING_BREAD.get(), 2), 200),
                 new BreadOvenJeiRecipe(id("/bread_oven/baked_potato"),
                         new ItemStack(Items.POTATO), new ItemStack(Items.BAKED_POTATO, 2), 200)
         );
@@ -463,6 +492,7 @@ public final class WereWorldJeiRecipes {
         List<MinPair> minerals = List.of(
                 new MinPair("iron", Items.IRON_INGOT),
                 new MinPair("gold", Items.GOLD_INGOT),
+                new MinPair("copper", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("copper_block"))),
                 new MinPair("steel", ModItems.STEEL_INGOT.get()),
                 new MinPair("diamond", Items.DIAMOND),
                 new MinPair("emerald", Items.EMERALD),
@@ -470,7 +500,8 @@ public final class WereWorldJeiRecipes {
                 new MinPair("true_wolfite", ModItems.TRUE_WOLFITE_INGOT.get()),
                 new MinPair("silver", ModItems.SILVER_INGOT.get()),
                 new MinPair("lead", ModItems.LEAD_INGOT.get()),
-                new MinPair("netherite", Items.NETHERITE_INGOT)
+                new MinPair("netherite", Items.NETHERITE_INGOT),
+                new MinPair("golden_magic_infusion", ModItems.CONCENTRATED_GOLD.get())
         );
         for (MinPair mp : minerals) {
             var holder = ModItems.ENCHANTED_MINERALS.get(mp.id());

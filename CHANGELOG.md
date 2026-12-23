@@ -5,6 +5,86 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [3.1.0] - 2026-12-21
+
+### Manzana Dorada Encantada (Crafteo de Manzana de Notch)
+- **Nuevo ítem `energy_imbued_apple` ([ModItems.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/registry/ModItems.java), [ModCreativeModeTabs.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/registry/ModCreativeModeTabs.java), [ItemTooltipHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/ItemTooltipHandler.java))**:
+  - Registrada **Manzana Imbuida en Energía** (rareza `EPIC`, brillo de encantamiento, textura propia `textures/item/energy_imbued_apple.png` y tooltip con receta/uso).
+  - **Receta de crafteo** (`energy_imbued_apple.json`): `8` **Infusiones de Magia Dorada** (`wereworld:enchanted_golden_magic_infusion`) rodeando `1` **Manzana Dorada** normal (`minecraft:golden_apple`).
+  - **Recetas de cocción/fundición**: al pasarla por cualquier horno (`smelting`, `smoking`, `blasting`, `campfire_cooking`, además de **Horno de Pan** y **Fundidora** automáticamente) produce `1` **Manzana Dorada Encantada** (`minecraft:enchanted_golden_apple`) con `5.0 XP`.
+  - Añadidas traducciones en `en_us.json` y los 7 archivos `es_*.json`.
+
+### Limpieza Pre-Lanzamiento, Separación de Tooltips y Notas Técnicas
+- **Deduplicación de tooltips (`ItemTooltipEvent`)**:
+  - [ItemTooltipHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/ItemTooltipHandler.java) conserva las descripciones de efectos/mecánicas de pociones, bebidas, elixires, nuevos materiales y comidas RPG, más el origen de crafteo únicamente para ítems no cubiertos por [LycanthropeHudOverlay.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/LycanthropeHudOverlay.java).
+  - Eliminadas líneas duplicadas de origen para `mead_bottle`, `pure_liquor_bottle`, `distilled_spirit_bottle`, `antiseptic_alcohol`, `werewolf_blood_vial`, `satiating_bread` y la rama genérica de levaduras (`yeast_hint`), manteniendo intactos los tooltips detallados `tooltip.wereworld.acquire.*` (incluyendo los 4 específicos de levadura).
+- **Código muerto eliminado (notas técnicas)**:
+  - [RpgClientHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/RpgClientHandler.java): eliminada la antigua interfaz acoplada a `InventoryScreen` vanilla (`activeInvMode`, `statsCategoryTab`, `isStatsWindowOpen()`, `INV_UI_TEX`, `onScreenMousePre`, `onScreenRenderPost`, `renderStatsOverlay`, `renderRpgMenuSection`, `drawMenuCard`, `formatStatBonus`, `drawStatRow`, `drawSkillLine`), el listener vacío `onRenderGui` y el método no usado `findLookedAtEntity`. Se conservan intactos los hooks activos de `SmithingScreen` (recetas de Heridas Profundas) y `CreativeModeInventoryScreen` (botón al editor `CreativeStatsScreen`).
+  - [LycanthropeHudOverlay.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/LycanthropeHudOverlay.java): eliminados `leftPosField`/`topPosField`, `lastPreyScanTick`/`cachedPreyCount`, `getHunterBannerBounds`, `renderHunterSenseBanner`, `renderSaturationHud` y `onScreenRenderPost` (sustituidos por `WereWorldHudOverlays` y `WereWorldInventoryScreen`). Se conservan `onRenderGui` (viñeta de visión feral y marco de hotbar) y `onItemTooltip`.
+  - Eliminado `InventoryScreenMixin.java` y su entrada `"client.InventoryScreenMixin"` en [wereworld.mixins.json](file:///E:/Mods%20neoforge/WereWorld/src/main/resources/wereworld.mixins.json) (reemplazado por `WereWorldInventoryScreen` vía `VisualUiHandler.registerScreenReplacement`).
+  - Eliminados overrides redundantes (`super.extractBackground(...)`) en [CreativeStatsScreen.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/CreativeStatsScreen.java), [ExplorationJournalScreen.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/ExplorationJournalScreen.java) y [WereWorldCodexScreen.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/WereWorldCodexScreen.java).
+- **Texturas legacy eliminadas** (`src/main/resources/assets/wereworld/textures/gui/`):
+  - `rpg_hud.png`, `inventory_rpg_ui.png` y `container/{bread_oven,extraction_table,fermentation_barrel,food_processing_table,foundry}.png` (todas sustituidas por renderizado procedural con Unlimited API). Se conservan `lycanthrope_screen.png` y `sprites/mob_effect/*.png`.
+- **Compatibilidad conservada**:
+  - `Config.java` mantiene sin cambios sus claves legacy (`HUD_STATS_*`, `*_ANCHOR`/`*_OFFSET_*`, `HUNTER_BANNER_*`, `WEREWOLF_SPAWN_*`, `ALPHA_WEREWOLF_SPAWN_WEIGHT`, `RETROGEN_VERSION`) para preservar compatibilidad con archivos `wereworld-common.toml` existentes.
+  - Todas las claves de idioma de `en_us.json` y los 7 archivos `es_*.json` se mantienen intactas y validadas.
+
+### Luna Roja Renovada (Textura Carmesí Variada y Escala 5x en el Cielo)
+- **Reemplazo celestial durante el evento ([SkyRendererMixin.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/mixin/client/SkyRendererMixin.java), [wereworld.mixins.json](file:///E:/Mods%20neoforge/WereWorld/src/main/resources/wereworld.mixins.json))**:
+  - Durante `ClientRedMoonData.isRedMoonActive`, reemplaza la luna vanilla en `SkyRenderer.renderMoon` (sin importar la fase lunar) por `wereworld:textures/environment/red_moon.png` usando `RenderPipelines.END_SKY` (`BlendFunction.TRANSLUCENT`) para conservar los tonos rojos oscuros, burdeos, carmesí y escarlata sin lavado aditivo.
+  - Precargada la textura y el `GpuBuffer` en `SkyRenderer.<init>` (fuera de cualquier `RenderPass`) para corregir el crash `IllegalStateException: Close the existing render pass before performing additional commands` en RenderPearl.
+  - Escalada a **`5x`** el tamaño visible del disco lunar vanilla (`WEREWORLD_RED_MOON_SCALE = 36.0F` sobre disco de `71.9%` → `51.8` unidades a distancia `100.0F`), manteniéndose visible incluso con lluvia (`alpha >= 0.35F`).
+- **Nueva textura `red_moon.png` (`128x128`)**:
+  - Regenerada con mares lunares orgánicos en tonos vino/burdeos profundos, mesetas rojo sangre/carmín, relieves escarlata/bermellón, cráteres sutiles con rayos de eyección y corona carmesí difuminada sin bordes duros.
+
+### Barriles: Tolvas para Agua/Botellas e Indicador de Agua Cargada
+- **Inserción superior y lateral en barriles ([BeverageBarrelBlockEntity.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/entity/BeverageBarrelBlockEntity.java), [FermentationBarrelBlockEntity.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/entity/FermentationBarrelBlockEntity.java))**:
+  - Corregido `SLOTS_UP` en ambos barriles: añadido `SLOT_WATER` en **Barril de Fermentación** y `SLOT_WATER` + `SLOT_BOTTLE` en **Barril de Bebidas** (también en `SLOTS_SIDE`) para que tolvas superiores y laterales inserten cubos de agua, botellas de agua y botellas de cristal vacías.
+  - Añadido soporte completo para **Botellas de Agua** (`Potions.WATER`, `+1/3` por botella) y **Cubos de Agua** (`3/3 = 1000 mB`) en el **Barril de Bebidas** (`waterLevel` `0..3`, retrocompatible con `HasWater`), incluyendo extracción inferior de `Items.GLASS_BOTTLE` y `Items.BUCKET`, validación de `mayPlace` y `quickMoveStack` en [BeverageBarrelMenu.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/menu/BeverageBarrelMenu.java) y [FermentationBarrelMenu.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/menu/FermentationBarrelMenu.java).
+  - Protegido el consumo de envases de agua en ambos barriles para operar solo con envases individuales (`count == 1`).
+- **Indicador de agua cargada en interfaz ([BeverageBarrelScreen.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/BeverageBarrelScreen.java), [FermentationBarrelScreen.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/gui/FermentationBarrelScreen.java))**:
+  - Añadido medidor dedicado con barra cian inclinada mostrando cargas y volumen (`Agua: X/3 (YmB)`) en ambos barriles, además de un mini tanque vertical junto al slot de agua en el Barril de Fermentación (corrigiendo la baja visibilidad del texto azul anterior).
+  - Añadida clave `gui.wereworld.barrel.water_tank` en `en_us.json` y los 7 archivos `es_*.json`.
+
+### Fundidora, Poción de Suerte Mejorada, Pan Saciante, Nuevos Minerales Encantados y Tooltips
+- **Corrección de cubeta de lava en la Fundidora ([FoundryBlockEntity.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/entity/FoundryBlockEntity.java), [FoundryMenu.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/menu/FoundryMenu.java))**:
+  - Retirado `Items.LAVA_BUCKET` de `getFuelBurnDuration` y añadido `isSolidFuel(ItemStack)` para impedir que la cubeta de lava entre en el slot de combustible sólido (`0`), tanto por tolva (`canPlaceItem`) como de forma manual/Shift-clic.
+  - Restringido `FLUID_IN_SLOT` (`1`) a cubetas de lava y enrutado prioritario de Shift-clic directo hacia el tanque de fluido.
+- **Poción de Suerte Mejorada y acumulación inteligente ([ModPotions.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/registry/ModPotions.java), [ExtractionTableBlockEntity.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/entity/ExtractionTableBlockEntity.java), [LuckPotionHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/effect/LuckPotionHandler.java))**:
+  - Nueva receta en **Mesa de Extracción**: *Infusión Azucarada* + *Pan Dulce cocinado* (`sweet_bread_roll`) → **`enhanced_luck`** (`+3` Suerte, amplificador `2`, **`8:00`**).
+  - Modificadores: *Redstone* → **`long_enhanced_luck`** (`+3` Suerte, **`16:00`**); *Polvo de piedra brillante* (**solo sobre la versión estándar**) → **`strong_enhanced_luck`** (`+6` Suerte, amplificador `5`, **`6:00`**). Compatible con tolvas, Splash y Lingering.
+  - Acumulación en `LuckPotionHandler`: mismo nivel suma duración hasta un máximo de **`30:00`** (`36000` ticks); un nivel mayor reemplaza por completo nivel y duración (sin conservar `hiddenEffect` inferior); un nivel menor no degrada el activo.
+- **Bollo de Pan Saciante Crudo (`raw_satiating_bread_roll`)**:
+  - La receta en mesa de crafteo ahora produce **`wereworld:raw_satiating_bread_roll`**, que se cocina en **Horno de Pan (`x2`)**, *Horno*, *Ahumador* y *Fogata* para obtener `wereworld:satiating_bread`.
+- **Cobre Encantado (`enchanted_copper`) y Oro Concentrado / Infusión de Magia Dorada (`concentrated_gold`, `enchanted_golden_magic_infusion`)**:
+  - **Cobre Encantado**: encantado en la Mesa de Encantamientos usando `1` **Bloque de Cobre** (`-10 XP`); aporta **`+10%` Suerte** (`gearPctLuck`) al engarzarse, con su bloque de almacenamiento `3x3` (`enchanted_copper_block`).
+  - **Oro Concentrado**: nueva aleación en **Fundidora** (`8` Bloques de Oro + `64` Manzanas Doradas + `64` Zanahorias Doradas → `1` `concentrated_gold`, permitidas también por tolva); al encantarse (`-10 XP`) produce **`enchanted_golden_magic_infusion`** (**`+1%` Robo de Vida**, `gearFlatLifesteal`) y su bloque `3x3`.
+  - Añadidas texturas, modelos, blockstates, loot tables, recetas `3x3`, tag `mineable/pickaxe`, pestaña creativa e integración completa en JEI (`Foundry`, `Bread Oven`, `Extraction Table`, `World Infusion` y pociones extra).
+- **Tooltips dinámicos de pociones, bebidas y objetos clave ([ItemTooltipHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/ItemTooltipHandler.java))**:
+  - Nuevo manejador cliente (`ItemTooltipEvent`) que muestra efectos, duraciones, reglas de acumulación y estación/receta de crafteo en todas las pociones, licores, elixires, viales, nuevos materiales y panes/comidas RPG del mod.
+  - Traducciones añadidas en `en_us.json` y los 7 archivos `es_*.json`.
+
+### Compatibilidad Total con Tolvas y Panel de Recolección de XP (Unlimited API)
+- **Compatibilidad direccional (`WorldlyContainer` + `Capabilities.Item.BLOCK`) en las 8 estaciones ([ModCapabilities.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/registry/ModCapabilities.java), [FoundryBlock.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/FoundryBlock.java))**:
+  - Implementados `WorldlyContainer` (`getSlotsForFace`, `canPlaceItemThroughFace`, `canTakeItemThroughFace`) y `canPlaceItem` respetando las reglas de cada `*Menu` en: `FoundryBlockEntity`, `BreadOvenBlockEntity`, `ExtractionTableBlockEntity`, `FoodProcessingTableBlockEntity`, `FermentationBarrelBlockEntity`, `BeverageBarrelBlockEntity`, `CookingPotBlockEntity` y `LargeGlassJarBlockEntity`.
+  - Arriba (`UP`) acepta solo ingredientes principales; los lados (`NORTH/SOUTH/EAST/WEST`) aceptan combustible/azufre, agua y recipientes; abajo (`DOWN`) extrae únicamente salidas y envases vacíos retornables (`BUCKET`, `GLASS_BOTTLE`).
+  - Ambas mitades (`LEFT` y `RIGHT`) de la **Fundidora** (`2x1`) ahora exponen el `WorldlyContainerWrapper` maestro para tolvas y tuberías de mods.
+- **XP acumulada e interruptor de recolección sin retirar ítems ([ContainerXpHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/block/ContainerXpHandler.java), [ContainerXpClientHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/client/ContainerXpClientHandler.java), [SyncContainerXpPayload.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/network/SyncContainerXpPayload.java), [CollectContainerXpPayload.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/network/CollectContainerXpPayload.java))**:
+  - Añadido panel lateral sobre **Unlimited API / `GothicUiHelper`** en **Hornos vanilla** (*Horno*, *Alto Horno*, *Ahumador*), **Tolvas**, **Fundidora** y **Horno de Pan** con indicador en vivo de XP acumulada, barra inclinada y botón **`Recolectar XP`**.
+  - En tolvas, resuelve automáticamente la fuente de cocción arriba (atravesando hasta `6` tolvas apiladas) para recolectar la XP del horno/fundidora sin extraer los ítems cocinados.
+  - Añadido almacenamiento/entrega persistente de XP en `BreadOvenBlockEntity` (`StoredExperience`), accesores mixin (`AbstractFurnaceAccessor`, `AbstractFurnaceMenuAccessor`, `HopperMenuAccessor`) y claves `gui.wereworld.xp_panel_title`, `gui.wereworld.xp_no_source`, `gui.wereworld.collect_xp` y `message.wereworld.xp_collected` en `en_us.json` y los 7 archivos `es_*.json`.
+
+### Corrección Crítica de Reinicio de Licantropía en Dungeons
+- **Protección idempotente en transformación ([LycanthropyManager.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/lycanthropy/LycanthropyManager.java))**:
+  - `executeTransformation(ServerPlayer)` ahora comprueba si el jugador ya es licántropo (`isLycanthrope`); si lo es, limpia cualquier infección o transformación pendiente residual y recalcula atributos **sin** reiniciar `wereworld_karma`, `wereworld_control_level`, `wereworld_wild_level`, `wereworld_evolution_points` ni `wereworld_kill_count`, ni cegar/teletransportar al jugador.
+  - En transformaciones iniciales, los valores por defecto solo se escriben si la clave no existe previamente.
+- **Inmunidad a reinfección de licántropos existentes ([LycanthropyInfectionHandler.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/effect/LycanthropyInfectionHandler.java), [LycanthropyInfectionEffect.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/effect/LycanthropyInfectionEffect.java), [WerewolfEntity.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/entity/WerewolfEntity.java))**:
+  - Añadido `onEffectApplicable` (`MobEffectEvent.Applicable`) para bloquear `LYCANTHROPY_INFECTION` en jugadores que ya son licántropos (impidiendo reinfecciones por efectos aleatorios, pociones o terceros).
+  - En `onPlayerTick` y `onPlayerDeath`, los licántropos existentes ya no disparan `executeTransformation` ni sufren la penalización de durabilidad por muerte de la infección; cualquier residuo de `LYCANTHROPY_INFECTION` o `wereworld_pending_transformation` se purga automáticamente.
+  - Unificada la comprobación `!LycanthropyManager.isLycanthrope(player)` en `LycanthropyInfectionEffect` y `WerewolfEntity.doHurtTarget`.
+- **Filtro de efectos aleatorios en el Foso de los Caídos ([PitOfTheFallenManager.java](file:///E:/Mods%20neoforge/WereWorld/src/main/java/com/wereworld/dungeon/PitOfTheFallenManager.java))**:
+  - La Pasiva `10` (efecto aleatorio cada `30`s) ahora excluye `LYCANTHROPY_INFECTION` y los efectos estructurales/definitivos (`OKAMI_NO_KAMI`, `FORTRESS`, `LYCANTHROPIC_MAGIC`, `APEX_PREDATOR`, `ARCANE_OVERFLOW`) para evitar aplicar la infección o alterar progresión RPG desde la ruleta de la dungeon.
+
 ## [3.0.0] - 2026-12-13
 
 ### Corrección de Solapamiento en Códice y Pasivas Exclusivas de Portal Lunar

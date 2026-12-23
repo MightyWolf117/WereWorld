@@ -66,9 +66,34 @@ public class FermentationBarrelScreen extends UnlimitedContainerScreen<Fermentat
         // Cámara interior de fermentación
         UiShapes.fillChamferedPanel(g, x + 10.0F, y + 21.0F, 218.0F, 89.0F, 5.0F, 0xFF15201A, 0xFF0A110E, 0xFF334155);
 
-        // Estado Térmico e indicador de Agua
-        int water = this.menu.getWaterLevel();
-        g.text(this.font, Component.literal("§9Agua: " + water + "/3"), x + 18, y + 25, 0xFFFFFF, true);
+        // Campo dedicado de agua cargada (0/3 .. 3/3 y mB) + barra vertical junto al slot de Agua
+        int water = Math.clamp(this.menu.getWaterLevel(), 0, 3);
+        int waterMb = switch (water) {
+            case 1 -> 333;
+            case 2 -> 667;
+            case 3 -> 1000;
+            default -> 0;
+        };
+        float waterRatio = water / 3.0F;
+        int wBoxX = x + 18;
+        int wBoxY = y + 25;
+        int wBoxW = 128;
+        GothicUiHelper.drawSlantedMeter(g, wBoxX, wBoxY, wBoxW, 12.0F, 2.5F, waterRatio, 0.0F,
+                0xFF0EA5E9, 0xFF09131C, 0xFF38BDF8);
+        Component waterComp = Component.translatable("gui.wereworld.barrel.water_tank", water, 3, waterMb);
+        g.centeredText(this.font, waterComp, wBoxX + wBoxW / 2, wBoxY + 2, 0xFFFFFFFF);
+
+        // Mini tanque vertical de agua junto al slot de Agua (x=46, y=55)
+        int vtX = x + 26;
+        int vtY = y + 48;
+        int vtW = 10;
+        int vtH = 24;
+        UiShapes.fillChamferedPanel(g, vtX - 1.0F, vtY - 1.0F, vtW + 2.0F, vtH + 2.0F, 2.0F, 0xFF09131C, 0xFF05090E, 0xFF38BDF8);
+        int fillH = Math.round(vtH * waterRatio);
+        if (fillH > 0) {
+            g.fill(vtX, vtY + (vtH - fillH), vtX + vtW, vtY + vtH, 0xFF0EA5E9);
+            g.fill(vtX + 1, vtY + (vtH - fillH), vtX + vtW - 2, vtY + (vtH - fillH) + Math.min(2, fillH), 0xFF7DD3FC);
+        }
 
         int heat = this.menu.getHeatStatus();
         Component heatText = switch (heat) {

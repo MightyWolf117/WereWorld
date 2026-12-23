@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["MMM", "MMM", "MMM"],
+  "key": { "M": "wereworld:enchanted_copper" },
+  "result": { "id": "wereworld:enchanted_copper_block", "count": 1 }
+}

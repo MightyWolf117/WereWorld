@@ -91,12 +91,18 @@ public class FoundryBlock extends Block implements EntityBlock {
                 : null;
     }
 
+    public static BlockPos getMasterPos(BlockState state, BlockPos pos) {
+        FoundryPart part = state.getValue(PART);
+        if (part == FoundryPart.LEFT) {
+            return pos;
+        }
+        return pos.relative(state.getValue(FACING).getCounterClockWise());
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
-            FoundryPart part = state.getValue(PART);
-            Direction facing = state.getValue(FACING);
-            BlockPos masterPos = (part == FoundryPart.LEFT) ? pos : pos.relative(facing.getCounterClockWise());
+            BlockPos masterPos = getMasterPos(state, pos);
 
             BlockEntity be = level.getBlockEntity(masterPos);
             if (be instanceof FoundryBlockEntity foundry) {

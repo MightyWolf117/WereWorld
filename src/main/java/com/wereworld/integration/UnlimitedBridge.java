@@ -128,7 +128,7 @@ public final class UnlimitedBridge {
 
                     int karma = pd.getIntOr("wereworld_karma", 0);
                     int wildMult = (karma < 0) ? 2 : ((karma == 0) ? 1 : 0);
-                    double lifesteal = 0.0;
+                    double lifesteal = profile.gearFlatLifesteal;
                     int wildLevel = pd.getIntOr("wereworld_wild_level", 0);
                     if (wildLevel >= 15 && wildMult > 0) lifesteal += 5.0 * wildMult;
                     if (profile.lifestealExpireAt > now) lifesteal += 50.0;
@@ -176,6 +176,9 @@ public final class UnlimitedBridge {
                 (entity, sheet) -> {
                     if (!(entity instanceof ServerPlayer player)) return;
                     RpgStatsProfile profile = RpgStatsManager.getProfile(player);
+                    if (profile.gearPctLuck != 0.0 && profile.finalLuck > 0.0) {
+                        profile.finalLuck *= (1.0 + profile.gearPctLuck / 100.0);
+                    }
                     double origLuck = Math.max(0.0, sheet.get(STAT_LUCK, 0.0));
                     double origLifesteal = Math.max(0.0, sheet.get(EntityStatsHandler.STAT_LIFESTEAL, 0.0));
 

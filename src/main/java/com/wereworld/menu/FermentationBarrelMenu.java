@@ -36,9 +36,24 @@ public class FermentationBarrelMenu extends AbstractContainerMenu {
         this.data = data;
 
         // Slots del Barril
-        this.addSlot(new Slot(container, SLOT_WATER, 46, 55));
-        this.addSlot(new Slot(container, SLOT_CARB, 82, 55));
-        this.addSlot(new Slot(container, SLOT_YEAST, 118, 55));
+        this.addSlot(new Slot(container, SLOT_WATER, 46, 55) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return LargeGlassJarMenu.isWaterContainer(stack);
+            }
+        });
+        this.addSlot(new Slot(container, SLOT_CARB, 82, 55) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return FermentationBarrelBlockEntity.isCarbohydrate(stack);
+            }
+        });
+        this.addSlot(new Slot(container, SLOT_YEAST, 118, 55) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return FermentationBarrelBlockEntity.isYeastItem(stack);
+            }
+        });
         this.addSlot(new Slot(container, SLOT_OUTPUT, 184, 55) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -112,7 +127,7 @@ public class FermentationBarrelMenu extends AbstractContainerMenu {
                 }
             } else {
                 // Del inventario al barril
-                if (current.is(net.minecraft.world.item.Items.WATER_BUCKET) || current.is(net.minecraft.world.item.Items.POTION)) {
+                if (LargeGlassJarMenu.isWaterContainer(current)) {
                     if (!this.moveItemStackTo(current, SLOT_WATER, SLOT_WATER + 1, false)) {
                         return ItemStack.EMPTY;
                     }

@@ -114,6 +114,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.WOLFITE_BOOTS.get());
 
                         // Familia de la Wolfita Verdadera (Épica Indestructible)
+                        output.accept(ModItems.CONCENTRATED_GOLD.get());
+                        output.accept(ModItems.ENERGY_IMBUED_APPLE.get());
                         output.accept(ModItems.ARCANE_ENERGY_FRAGMENT.get());
                         output.accept(ModBlocks.TRUE_WOLFITE_BLOCK.get());
                         output.accept(ModItems.TRUE_WOLFITE_INGOT.get());
@@ -155,6 +157,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.RAW_TASTY_BREAD_ROLL.get());
                         output.accept(ModItems.TASTY_BREAD_ROLL.get());
                         output.accept(ModItems.ARTISAN_BREAD.get());
+                        output.accept(ModItems.RAW_SATIATING_BREAD_ROLL.get());
                         output.accept(ModItems.SATIATING_BREAD.get());
                         output.accept(ModItems.RAW_SWEET_BREAD_ROLL.get());
                         output.accept(ModItems.SWEET_BREAD_ROLL.get());
@@ -208,6 +211,10 @@ public class ModCreativeModeTabs {
 
                         output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.CANINE_CAMOUFLAGE));
                         output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.LONG_CANINE_CAMOUFLAGE));
+
+                        output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.ENHANCED_LUCK));
+                        output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.LONG_ENHANCED_LUCK));
+                        output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.STRONG_ENHANCED_LUCK));
 
                         // Poción de Infección de Licantropía (Normal y Rápida para pruebas)
                         output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, ModPotions.LYCANTHROPY_INFECTION));

@@ -170,6 +170,12 @@ public class ModItems {
     // ==========================================
     public static final DeferredItem<Item> ARCANE_ENERGY_FRAGMENT = ITEMS.registerItem("arcane_energy_fragment",
             props -> new Item(props.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> CONCENTRATED_GOLD = ITEMS.registerItem("concentrated_gold",
+            props -> new Item(props.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+    public static final DeferredItem<Item> ENERGY_IMBUED_APPLE = ITEMS.registerItem("energy_imbued_apple",
+            props -> new Item(props.rarity(net.minecraft.world.item.Rarity.EPIC)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
     public static final DeferredItem<Item> TRUE_WOLFITE_INGOT = ITEMS.registerItem("true_wolfite_ingot",
             props -> new Item(props.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
 
@@ -421,6 +427,7 @@ public class ModItems {
     public static final DeferredItem<Item> ARTISAN_BREAD = ITEMS.registerItem("artisan_bread",
             props -> new com.wereworld.item.ArtisanBreadItem(props.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH)));
 
+    public static final DeferredItem<Item> RAW_SATIATING_BREAD_ROLL = ITEMS.registerSimpleItem("raw_satiating_bread_roll");
     public static final DeferredItem<Item> SATIATING_BREAD = ITEMS.registerItem("satiating_bread",
             props -> new Item(props.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH)
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(18).saturationModifier(1.0F).build())));
@@ -464,15 +471,15 @@ public class ModItems {
             props -> new com.wereworld.item.GuideBookItem(props.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     // ==========================================
-    // MINERALES ENCANTADOS (10) & ACCESORIOS RPG (36)
+    // MINERALES ENCANTADOS (12) & ACCESORIOS RPG (36)
     // ==========================================
     public static final java.util.Map<String, DeferredItem<Item>> ENCHANTED_MINERALS = new java.util.LinkedHashMap<>();
     public static final java.util.Map<String, DeferredItem<Item>> RPG_ACCESSORIES = new java.util.LinkedHashMap<>();
 
     static {
         String[] mineralIds = {
-                "iron", "gold", "steel", "diamond", "emerald",
-                "wolfite", "true_wolfite", "silver", "lead", "netherite"
+                "iron", "gold", "copper", "steel", "diamond", "emerald",
+                "wolfite", "true_wolfite", "silver", "lead", "netherite", "golden_magic_infusion"
         };
         for (String id : mineralIds) {
             ENCHANTED_MINERALS.put(id, ITEMS.registerItem("enchanted_" + id,

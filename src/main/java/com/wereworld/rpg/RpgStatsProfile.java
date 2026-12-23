@@ -307,6 +307,8 @@ public class RpgStatsProfile {
     public transient int wolfiteSetPieces = 0;
     public transient int trueWolfiteSetPieces = 0;
     public transient double gearFlatLuck = 0.0;
+    public transient double gearPctLuck = 0.0;
+    public transient double gearFlatLifesteal = 0.0;
     public transient boolean armoredStrikeActive = false;       // Hierro 2/4/6
     public transient boolean luckySevenActive = false;          // Oro 2/4/6
     public transient double luckySevenDropBonusPct = 0.0;

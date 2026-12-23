@@ -4,13 +4,16 @@
   "package": "com.wereworld.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractFurnaceAccessor",
+    "AbstractFurnaceMenuAccessor",
     "EnchantmentMenuFuelSlotMixin",
     "EnchantmentMenuMixin",
     "EntityAccessor",
+    "HopperMenuAccessor",
     "PlayerCanEatMixin"
   ],
   "client": [
-    "client.InventoryScreenMixin"
+    "client.SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

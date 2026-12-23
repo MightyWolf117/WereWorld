@@ -69,14 +69,19 @@ public class WereWorldJeiPlugin implements IModPlugin {
                 WereWorldJeiRecipes.potion(ModPotions.MINING_HASTE),
                 WereWorldJeiRecipes.potion(ModPotions.LONG_MINING_HASTE),
                 WereWorldJeiRecipes.potion(ModPotions.STRONG_MINING_HASTE),
+                WereWorldJeiRecipes.potion(ModPotions.ENHANCED_LUCK),
+                WereWorldJeiRecipes.potion(ModPotions.LONG_ENHANCED_LUCK),
+                WereWorldJeiRecipes.potion(ModPotions.STRONG_ENHANCED_LUCK),
                 WereWorldJeiRecipes.splashPotion(ModPotions.LYCANTHROPY_RESISTANCE),
                 WereWorldJeiRecipes.splashPotion(ModPotions.SILVER_POISON),
                 WereWorldJeiRecipes.splashPotion(ModPotions.CANINE_CAMOUFLAGE),
                 WereWorldJeiRecipes.splashPotion(ModPotions.LYCANTHROPY_INFECTION),
                 WereWorldJeiRecipes.splashPotion(ModPotions.MINING_HASTE),
+                WereWorldJeiRecipes.splashPotion(ModPotions.ENHANCED_LUCK),
                 WereWorldJeiRecipes.lingeringPotion(ModPotions.LYCANTHROPY_RESISTANCE),
                 WereWorldJeiRecipes.lingeringPotion(ModPotions.SILVER_POISON),
-                WereWorldJeiRecipes.lingeringPotion(ModPotions.CANINE_CAMOUFLAGE)
+                WereWorldJeiRecipes.lingeringPotion(ModPotions.CANINE_CAMOUFLAGE),
+                WereWorldJeiRecipes.lingeringPotion(ModPotions.ENHANCED_LUCK)
         );
         registration.addExtraItemStacks(extraPotions);
     }

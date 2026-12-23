@@ -7,6 +7,7 @@ import com.wereworld.registry.ModBlockEntities;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -20,6 +21,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -37,7 +39,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class LargeGlassJarBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class LargeGlassJarBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private static final int[] SLOTS_UP = {LargeGlassJarMenu.SLOT_FOOD};
+    private static final int[] SLOTS_SIDE = {LargeGlassJarMenu.SLOT_WATER};
+    private static final int[] SLOTS_DOWN = {LargeGlassJarMenu.SLOT_WATER, LargeGlassJarMenu.SLOT_OUTPUT};
     public static final int CHECK_INTERVAL = 1200; // 1 minuto (60 segundos = 1200 ticks)
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
@@ -205,6 +210,33 @@ public class LargeGlassJarBlockEntity extends BlockEntity implements Container, 
         this.items.set(slot, stack);
         this.setChanged();
     }
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (slot == LargeGlassJarMenu.SLOT_WATER) return LargeGlassJarMenu.isWaterContainer(stack);
+        if (slot == LargeGlassJarMenu.SLOT_FOOD) return LargeGlassJarBlock.isCultureFood(stack);
+        return false;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return side != Direction.DOWN && canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (side != Direction.DOWN) return false;
+        if (slot == LargeGlassJarMenu.SLOT_OUTPUT) return true;
+        return slot == LargeGlassJarMenu.SLOT_WATER && (stack.is(Items.BUCKET) || stack.is(Items.GLASS_BOTTLE));
+    }
+
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
     @Override public void clearContent() { this.items.clear(); }
 

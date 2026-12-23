@@ -29,12 +29,14 @@
     "wereworld:enchanted_silver_block",
     "wereworld:enchanted_iron_block",
     "wereworld:enchanted_gold_block",
+    "wereworld:enchanted_copper_block",
     "wereworld:enchanted_steel_block",
     "wereworld:enchanted_diamond_block",
     "wereworld:enchanted_emerald_block",
     "wereworld:enchanted_wolfite_block",
     "wereworld:enchanted_true_wolfite_block",
     "wereworld:enchanted_lead_block",
-    "wereworld:enchanted_netherite_block"
+    "wereworld:enchanted_netherite_block",
+    "wereworld:enchanted_golden_magic_infusion_block"
   ]
 }

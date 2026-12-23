@@ -488,8 +488,8 @@ public class ModBlocks {
 
     static {
         String[] extraBlockIds = {
-                "iron", "gold", "steel", "diamond", "emerald",
-                "wolfite", "true_wolfite", "lead", "netherite"
+                "iron", "gold", "copper", "steel", "diamond", "emerald",
+                "wolfite", "true_wolfite", "lead", "netherite", "golden_magic_infusion"
         };
         for (String id : extraBlockIds) {
             ENCHANTED_MINERAL_BLOCKS.put(id, registerBlockWithItem("enchanted_" + id + "_block",

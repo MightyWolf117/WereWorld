@@ -10,6 +10,7 @@ import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModPotions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -33,13 +35,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class ExtractionTableBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class ExtractionTableBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
     public static final int SLOT_FUEL = 0;
     public static final int SLOT_INGREDIENT = 1;
     public static final int SLOT_BOTTLE_1 = 2;
     public static final int SLOT_BOTTLE_2 = 3;
     public static final int SLOT_BOTTLE_3 = 4;
     public static final int TOTAL_SLOTS = 5;
+
+    private static final int[] SLOTS_UP = {SLOT_INGREDIENT};
+    private static final int[] SLOTS_SIDE = {SLOT_FUEL, SLOT_BOTTLE_1, SLOT_BOTTLE_2, SLOT_BOTTLE_3};
+    private static final int[] SLOTS_DOWN = {SLOT_BOTTLE_1, SLOT_BOTTLE_2, SLOT_BOTTLE_3};
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(TOTAL_SLOTS, ItemStack.EMPTY);
 
@@ -261,6 +267,23 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
             return null;
         }
 
+        // Receta 6C: Poción de Suerte Mejorada (Pan Dulce cocinado + Infusión Azucarada -> Suerte +3, 8:00)
+        if (ingredient.is(ModItems.SWEET_BREAD_ROLL.get()) && this.fuel >= 1) {
+            if (hasAnySugarInfusion()) {
+                return new ExtractionRecipe(1, entity -> {
+                    entity.fuel--;
+                    entity.items.get(SLOT_INGREDIENT).shrink(1);
+                    for (int slot = SLOT_BOTTLE_1; slot <= SLOT_BOTTLE_3; slot++) {
+                        ItemStack b = entity.items.get(slot);
+                        if (isSugarInfusion(b)) {
+                            entity.items.set(slot, PotionContents.createItemStack(Items.POTION, ModPotions.ENHANCED_LUCK));
+                        }
+                    }
+                });
+            }
+            return null;
+        }
+
         // Modificador A: Glowstone Dust (Aumenta nivel hasta Nivel 3, consume 1 combustible)
         if (ingredient.is(Items.GLOWSTONE_DUST) && this.fuel >= 1) {
             boolean anyUpgraded = false;
@@ -427,12 +450,13 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         if (contents == null || contents.potion().isEmpty()) return false;
         Potion p = contents.potion().get().value();
-        // Solo aplica a resistencia licántropa (hasta nv 3), veneno de plata (hasta nv 3) y prisa minera base (único modificador)
+        // Solo aplica a resistencia licántropa (hasta nv 3), veneno de plata (hasta nv 3), prisa minera base y suerte mejorada estándar (no extendida)
         return p == ModPotions.LYCANTHROPY_RESISTANCE.get()
                 || p == ModPotions.STRONG_LYCANTHROPY_RESISTANCE.get()
                 || p == ModPotions.SILVER_POISON.get()
                 || p == ModPotions.STRONG_SILVER_POISON.get()
-                || p == ModPotions.MINING_HASTE.get();
+                || p == ModPotions.MINING_HASTE.get()
+                || p == ModPotions.ENHANCED_LUCK.get();
     }
 
     private static ItemStack applyGlowstoneUpgrade(ItemStack stack) {
@@ -448,6 +472,8 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
             target = ModPotions.STRONG_SILVER_POISON;
         } else if (p == ModPotions.MINING_HASTE.get()) {
             target = ModPotions.STRONG_MINING_HASTE;
+        } else if (p == ModPotions.ENHANCED_LUCK.get()) {
+            target = ModPotions.STRONG_ENHANCED_LUCK;
         } else {
             target = ModPotions.ULTRA_SILVER_POISON;
         }
@@ -468,7 +494,8 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
         return p == ModPotions.LYCANTHROPY_RESISTANCE.get()
                 || p == ModPotions.SILVER_POISON.get()
                 || p == ModPotions.CANINE_CAMOUFLAGE.get()
-                || p == ModPotions.MINING_HASTE.get();
+                || p == ModPotions.MINING_HASTE.get()
+                || p == ModPotions.ENHANCED_LUCK.get();
     }
 
     private static ItemStack applyRedstoneUpgrade(ItemStack stack) {
@@ -482,6 +509,8 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
             target = ModPotions.LONG_SILVER_POISON;
         } else if (p == ModPotions.MINING_HASTE.get()) {
             target = ModPotions.LONG_MINING_HASTE;
+        } else if (p == ModPotions.ENHANCED_LUCK.get()) {
+            target = ModPotions.LONG_ENHANCED_LUCK;
         } else {
             target = ModPotions.LONG_CANINE_CAMOUFLAGE;
         }
@@ -519,7 +548,8 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
         // Solo Nivel 1 base no afectado por redstone
         return p == ModPotions.LYCANTHROPY_RESISTANCE.get()
                 || p == ModPotions.SILVER_POISON.get()
-                || p == ModPotions.CANINE_CAMOUFLAGE.get();
+                || p == ModPotions.CANINE_CAMOUFLAGE.get()
+                || p == ModPotions.ENHANCED_LUCK.get();
     }
 
     private static ItemStack convertToLingering(ItemStack splash) {
@@ -563,7 +593,9 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ContainerHelper.removeItem(this.items, slot, amount);
+        ItemStack removed = ContainerHelper.removeItem(this.items, slot, amount);
+        if (!removed.isEmpty()) this.setChanged();
+        return removed;
     }
 
     @Override
@@ -578,6 +610,54 @@ public class ExtractionTableBlockEntity extends BlockEntity implements Container
             stack.setCount(this.getMaxStackSize(stack));
         }
         this.setChanged();
+    }
+
+    private static boolean isValidIngredient(ItemStack stack) {
+        return stack.is(ModItems.ALPHA_WEREWOLF_MEAT.get())
+                || stack.is(ModItems.WOLFSBANE.get())
+                || stack.is(ModItems.SILVER_INGOT.get())
+                || stack.is(ModItems.WEREWOLF_REMAINS.get())
+                || stack.is(ModItems.WEREWOLF_MEAT.get())
+                || stack.is(Items.SUGAR)
+                || stack.is(Items.HONEY_BLOCK)
+                || stack.is(ModItems.SWEET_BREAD_ROLL.get())
+                || stack.is(Items.GLOWSTONE_DUST)
+                || stack.is(Items.REDSTONE)
+                || stack.is(Items.GUNPOWDER)
+                || stack.is(Items.DRAGON_BREATH);
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (slot == SLOT_FUEL) return stack.is(ModItems.SULFUR_DUST.get());
+        if (slot == SLOT_INGREDIENT) return isValidIngredient(stack);
+        if (slot >= SLOT_BOTTLE_1 && slot <= SLOT_BOTTLE_3) {
+            return ExtractionTableMenu.isPotionOrBottle(stack);
+        }
+        return false;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @org.jspecify.annotations.Nullable Direction side) {
+        if (side == Direction.DOWN) return false;
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (side != Direction.DOWN || slot < SLOT_BOTTLE_1 || slot > SLOT_BOTTLE_3) {
+            return false;
+        }
+        // Solo extraer cuando terminó la destilación y no haya receta activa pendiente con poción base
+        return this.extractionProgress == 0 && !isAwkwardPotion(stack) && getMatchingRecipe() == null;
     }
 
     @Override

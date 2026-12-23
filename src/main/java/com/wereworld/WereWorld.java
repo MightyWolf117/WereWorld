@@ -192,6 +192,16 @@ public class WereWorld {
                 com.wereworld.network.SyncCorruptionPayload.STREAM_CODEC,
                 com.wereworld.network.SyncCorruptionPayload::handleOnClient
         );
+        registrar.playToClient(
+                com.wereworld.network.SyncContainerXpPayload.TYPE,
+                com.wereworld.network.SyncContainerXpPayload.STREAM_CODEC,
+                com.wereworld.network.SyncContainerXpPayload::handleOnClient
+        );
+        registrar.playToServer(
+                com.wereworld.network.CollectContainerXpPayload.TYPE,
+                com.wereworld.network.CollectContainerXpPayload.STREAM_CODEC,
+                com.wereworld.network.CollectContainerXpPayload::handleOnServer
+        );
         registrar.playToServer(
                 com.wereworld.network.InvestSkillPointPayload.TYPE,
                 com.wereworld.network.InvestSkillPointPayload.STREAM_CODEC,

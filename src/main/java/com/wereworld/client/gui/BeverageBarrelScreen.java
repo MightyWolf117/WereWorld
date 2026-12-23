@@ -53,10 +53,32 @@ public class BeverageBarrelScreen extends UnlimitedContainerScreen<BeverageBarre
         g.text(this.font, Component.translatable("gui.wereworld.slot.bottle"), x + 139, y + 33, 0xFFB0BEC5, false);
         g.text(this.font, Component.translatable("gui.wereworld.slot.out"), x + 178, y + 33, 0xFFFFFFFF, false);
 
-        // Estado superior: Agua + Receta seleccionada
-        Component waterComp = Component.translatable(
-                this.menu.hasWater() ? "gui.wereworld.status.water_yes" : "gui.wereworld.status.water_no");
-        g.text(this.font, waterComp, x + 14, y + 21, this.menu.hasWater() ? 0xFF55CCFF : 0xFFAAAAAA, true);
+        // Indicador dedicado de agua cargada (0/3 .. 3/3 y mB) + Receta seleccionada
+        int waterLvl = Math.clamp(this.menu.getWaterLevel(), 0, BeverageBarrelBlockEntity.MAX_WATER_LEVEL);
+        int waterMb = switch (waterLvl) {
+            case 1 -> 333;
+            case 2 -> 667;
+            case 3 -> 1000;
+            default -> 0;
+        };
+        float waterRatio = waterLvl / (float) BeverageBarrelBlockEntity.MAX_WATER_LEVEL;
+        int wBoxX = x + 12;
+        int wBoxY = y + 19;
+        int wBoxW = 98;
+        GothicUiHelper.drawSlantedMeter(g, wBoxX, wBoxY, wBoxW, 11.0F, 2.5F, waterRatio, 0.0F,
+                0xFF0EA5E9, 0xFF09131C, 0xFF38BDF8);
+        Component waterComp = Component.translatable("gui.wereworld.barrel.water_tank", waterLvl, BeverageBarrelBlockEntity.MAX_WATER_LEVEL, waterMb);
+        int wtw = this.font.width(waterComp);
+        if (wtw > wBoxW - 6) {
+            float scale = Math.max(0.65F, (wBoxW - 6.0F) / (float) wtw);
+            g.pose().pushMatrix();
+            g.pose().translate(wBoxX + wBoxW / 2.0F, wBoxY + 2.0F);
+            g.pose().scale(scale, scale);
+            g.centeredText(this.font, waterComp, 0, 0, 0xFFFFFFFF);
+            g.pose().popMatrix();
+        } else {
+            g.centeredText(this.font, waterComp, wBoxX + wBoxW / 2, wBoxY + 2, 0xFFFFFFFF);
+        }
 
         int prodCode = this.menu.getPortionsReady() > 0 ? this.menu.getReadyProductCode() : this.menu.getIngredientCode();
         Component recipeComp = switch (prodCode) {
@@ -64,7 +86,7 @@ public class BeverageBarrelScreen extends UnlimitedContainerScreen<BeverageBarre
             case 2 -> Component.translatable("gui.wereworld.barrel.recipe_liquor");
             default -> Component.translatable("gui.wereworld.barrel.recipe_none");
         };
-        g.text(this.font, recipeComp, x + 114, y + 21, prodCode == 1 ? 0xFFFFCA28 : (prodCode == 2 ? 0xFFE0F7FA : 0xFF9E9E9E), true);
+        g.text(this.font, recipeComp, x + 115, y + 21, prodCode == 1 ? 0xFFFFCA28 : (prodCode == 2 ? 0xFFE0F7FA : 0xFF9E9E9E), true);
 
         // Barra de fermentación
         int barX = x + 14;

@@ -10,6 +10,7 @@ import com.wereworld.registry.ModBlockEntities;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +23,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -38,7 +40,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class CookingPotBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class CookingPotBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private static final int[] SLOTS_UP = {CookingPotMenu.SLOT_RICE, CookingPotMenu.SLOT_EXTRA};
+    private static final int[] SLOTS_SIDE = {CookingPotMenu.SLOT_WATER, CookingPotMenu.SLOT_BOWL};
+    private static final int[] SLOTS_DOWN = {CookingPotMenu.SLOT_WATER, CookingPotMenu.SLOT_OUTPUT};
     public static final int COOK_TIME = 1200; // 1 minuto exacto (1200 ticks)
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
@@ -306,6 +311,37 @@ public class CookingPotBlockEntity extends BlockEntity implements Container, Men
         this.items.set(slot, stack);
         this.setChanged();
     }
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        return switch (slot) {
+            case CookingPotMenu.SLOT_WATER -> stack.is(Items.WATER_BUCKET);
+            case CookingPotMenu.SLOT_RICE -> stack.is(ModItems.RICE.get());
+            case CookingPotMenu.SLOT_EXTRA -> stack.has(DataComponents.FOOD) && !stack.is(ModItems.RICE.get());
+            case CookingPotMenu.SLOT_BOWL -> stack.is(Items.BOWL);
+            default -> false;
+        };
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return side != Direction.DOWN && canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (side != Direction.DOWN) return false;
+        if (slot == CookingPotMenu.SLOT_OUTPUT) return true;
+        return slot == CookingPotMenu.SLOT_WATER && stack.is(Items.BUCKET);
+    }
+
     @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
     @Override public void clearContent() { this.items.clear(); }
 

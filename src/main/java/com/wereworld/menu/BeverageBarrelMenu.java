@@ -41,7 +41,7 @@ public class BeverageBarrelMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(container, SLOT_WATER, 24, 44) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(Items.WATER_BUCKET);
+                return LargeGlassJarMenu.isWaterContainer(stack);
             }
         });
         this.addSlot(new Slot(container, SLOT_BASE, 62, 44) {
@@ -83,7 +83,8 @@ public class BeverageBarrelMenu extends AbstractContainerMenu {
         this.addDataSlots(data);
     }
 
-    public boolean hasWater() { return this.data.get(0) != 0; }
+    public int getWaterLevel() { return this.data.get(0); } // 0..3 cargas
+    public boolean hasWater() { return this.data.get(0) >= 3; }
     public int getIngredientCode() { return this.data.get(1); } // 0=ninguno, 1=miel, 2=azúcar
     public boolean hasYeast() { return this.data.get(2) != 0; }
     public int getProgress() { return this.data.get(3); }
@@ -102,7 +103,7 @@ public class BeverageBarrelMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (current.is(Items.WATER_BUCKET)) {
+                if (LargeGlassJarMenu.isWaterContainer(current)) {
                     if (!this.moveItemStackTo(current, SLOT_WATER, SLOT_WATER + 1, false)) return ItemStack.EMPTY;
                 } else if (current.is(Items.HONEY_BOTTLE) || current.is(Items.SUGAR)) {
                     if (!this.moveItemStackTo(current, SLOT_BASE, SLOT_BASE + 1, false)) return ItemStack.EMPTY;

@@ -4,6 +4,7 @@ import com.wereworld.block.entity.BreadOvenBlockEntity;
 import com.wereworld.registry.ModMenus;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -42,6 +43,15 @@ public class BreadOvenMenu extends AbstractContainerMenu {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                super.onTake(player, stack);
+                if (player instanceof ServerPlayer sp
+                        && BreadOvenMenu.this.container instanceof BreadOvenBlockEntity oven) {
+                    oven.awardStoredExperience(sp);
+                }
+            }
         });
 
         // Inventario del Jugador (3 filas x 9 cols)
@@ -76,6 +86,10 @@ public class BreadOvenMenu extends AbstractContainerMenu {
         int total = this.data.get(3);
         if (total == 0) total = 200;
         return (progress * 24) / total;
+    }
+
+    public Container getContainer() {
+        return this.container;
     }
 
     @Override

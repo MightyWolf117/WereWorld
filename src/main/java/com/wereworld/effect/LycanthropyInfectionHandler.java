@@ -1,5 +1,6 @@
 package com.wereworld.effect;
 
+import com.wereworld.lycanthropy.LycanthropyManager;
 import com.wereworld.registry.ModMobEffects;
 import com.wereworld.registry.ModPotions;
 
@@ -21,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = "wereworld")
@@ -60,9 +62,19 @@ public class LycanthropyInfectionHandler {
     }
 
     @SubscribeEvent
+    public static void onEffectApplicable(MobEffectEvent.Applicable event) {
+        if (event.getEntity() instanceof Player player
+                && LycanthropyManager.isLycanthrope(player)
+                && event.getEffectInstance().getEffect().value() == ModMobEffects.LYCANTHROPY_INFECTION.get()) {
+            // Un jugador que ya es licántropo es inmune a recibir nuevamente el efecto de infección
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
-            if (player.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
+            if (!LycanthropyManager.isLycanthrope(player) && player.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
                 int brokenPieces = 0;
 
                 // 1. Herramientas en la barra rápida (slots 0 a 8)
@@ -114,25 +126,33 @@ public class LycanthropyInfectionHandler {
 
         // 1. Manejo del final de la infección y transformación
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            // Caso A: El jugador tiene la transformación en espera y regresa al Overworld
-            if (serverPlayer.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                if (serverPlayer.getPersistentData().getBooleanOr("wereworld_pending_transformation", false)) {
-                    com.wereworld.lycanthropy.LycanthropyManager.executeTransformation(serverPlayer);
-                }
-            }
-
-            // Caso B: El efecto de infección llega a su fin (<= 2 ticks)
-            if (serverPlayer.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
-                MobEffectInstance inf = serverPlayer.getEffect(ModMobEffects.LYCANTHROPY_INFECTION);
-                if (inf != null && inf.getDuration() <= 2) {
+            // Si ya es licántropo, limpiar cualquier infección o transformación pendiente residual sin reiniciar progreso
+            if (LycanthropyManager.isLycanthrope(serverPlayer)) {
+                serverPlayer.getPersistentData().remove("wereworld_pending_transformation");
+                if (serverPlayer.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
                     serverPlayer.removeEffect(ModMobEffects.LYCANTHROPY_INFECTION);
+                }
+            } else {
+                // Caso A: El jugador tiene la transformación en espera y regresa al Overworld
+                if (serverPlayer.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+                    if (serverPlayer.getPersistentData().getBooleanOr("wereworld_pending_transformation", false)) {
+                        LycanthropyManager.executeTransformation(serverPlayer);
+                    }
+                }
 
-                    if (serverPlayer.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
-                        com.wereworld.lycanthropy.LycanthropyManager.executeTransformation(serverPlayer);
-                    } else {
-                        // En Nether o End: queda en espera
-                        serverPlayer.getPersistentData().putBoolean("wereworld_pending_transformation", true);
-                        serverPlayer.sendSystemMessage(Component.translatable("message.wereworld.curse_suppressed_dimension"));
+                // Caso B: El efecto de infección llega a su fin (<= 2 ticks)
+                if (serverPlayer.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
+                    MobEffectInstance inf = serverPlayer.getEffect(ModMobEffects.LYCANTHROPY_INFECTION);
+                    if (inf != null && inf.getDuration() <= 2) {
+                        serverPlayer.removeEffect(ModMobEffects.LYCANTHROPY_INFECTION);
+
+                        if (serverPlayer.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+                            LycanthropyManager.executeTransformation(serverPlayer);
+                        } else {
+                            // En Nether o End: queda en espera
+                            serverPlayer.getPersistentData().putBoolean("wereworld_pending_transformation", true);
+                            serverPlayer.sendSystemMessage(Component.translatable("message.wereworld.curse_suppressed_dimension"));
+                        }
                     }
                 }
             }

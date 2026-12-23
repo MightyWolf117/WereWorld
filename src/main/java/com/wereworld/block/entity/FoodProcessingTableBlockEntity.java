@@ -5,6 +5,7 @@ import com.wereworld.registry.ModBlockEntities;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,10 +26,13 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class FoodProcessingTableBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class FoodProcessingTableBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
     public static final int TOTAL_SLOTS = 2;
+
+    private static final int[] SLOTS_IN = {SLOT_INPUT};
+    private static final int[] SLOTS_OUT = {SLOT_OUTPUT};
 
     public static final int PROCESS_TIME = 30; // 1.5 segundos de procesado
 
@@ -145,7 +150,9 @@ public class FoodProcessingTableBlockEntity extends BlockEntity implements Conta
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
-        return ContainerHelper.removeItem(this.items, slot, amount);
+        ItemStack removed = ContainerHelper.removeItem(this.items, slot, amount);
+        if (!removed.isEmpty()) this.setChanged();
+        return removed;
     }
 
     @Override
@@ -160,6 +167,26 @@ public class FoodProcessingTableBlockEntity extends BlockEntity implements Conta
             stack.setCount(this.getMaxStackSize(stack));
         }
         this.setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == SLOT_INPUT && getProcessingResult(stack) != null;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return side == Direction.DOWN ? SLOTS_OUT : SLOTS_IN;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return side != Direction.DOWN && canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return side == Direction.DOWN && slot == SLOT_OUTPUT;
     }
 
     @Override

@@ -6,7 +6,9 @@ import com.wereworld.WereWorld;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +34,7 @@ public class MineralEnchantingHandler {
     public static String getMineralIdForBaseItem(Item item) {
         if (item == Items.IRON_INGOT) return "iron";
         if (item == Items.GOLD_INGOT) return "gold";
+        if (item == BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("copper_block"))) return "copper";
         if (item == ModItems.STEEL_INGOT.get()) return "steel";
         if (item == Items.DIAMOND) return "diamond";
         if (item == Items.EMERALD) return "emerald";
@@ -40,6 +43,7 @@ public class MineralEnchantingHandler {
         if (item == ModItems.SILVER_INGOT.get()) return "silver";
         if (item == ModItems.LEAD_INGOT.get()) return "lead";
         if (item == Items.NETHERITE_INGOT) return "netherite";
+        if (item == ModItems.CONCENTRATED_GOLD.get()) return "golden_magic_infusion";
         return null;
     }
 

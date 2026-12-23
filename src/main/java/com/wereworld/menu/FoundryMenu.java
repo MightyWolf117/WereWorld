@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class FoundryMenu extends AbstractContainerMenu {
     public static final int SOLID_FUEL_SLOT = 0;
@@ -47,8 +48,18 @@ public class FoundryMenu extends AbstractContainerMenu {
         // ==========================================
         // ÁREA 1: COMBUSTIBLE
         // ==========================================
-        this.addSlot(new Slot(container, SOLID_FUEL_SLOT, 59, 48));
-        this.addSlot(new Slot(container, FLUID_IN_SLOT, 37, 22));
+        this.addSlot(new Slot(container, SOLID_FUEL_SLOT, 59, 48) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return FoundryBlockEntity.isSolidFuel(stack);
+            }
+        });
+        this.addSlot(new Slot(container, FLUID_IN_SLOT, 37, 22) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(Items.LAVA_BUCKET);
+            }
+        });
         this.addSlot(new Slot(container, FLUID_OUT_SLOT, 37, 56) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -155,6 +166,10 @@ public class FoundryMenu extends AbstractContainerMenu {
         return this.data.get(5);
     }
 
+    public Container getContainer() {
+        return this.container;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
@@ -177,9 +192,22 @@ public class FoundryMenu extends AbstractContainerMenu {
                 }
             } else {
                 // Viene del inventario del jugador
-                if (!this.moveItemStackTo(slotStack, INPUT_1_SLOT, INPUT_3_SLOT + 1, false)
-                        && !this.moveItemStackTo(slotStack, SOLID_FUEL_SLOT, SOLID_FUEL_SLOT + 1, false)
-                        && !this.moveItemStackTo(slotStack, FLUID_IN_SLOT, FLUID_IN_SLOT + 1, false)) {
+                if (slotStack.is(Items.LAVA_BUCKET)) {
+                    if (!this.moveItemStackTo(slotStack, FLUID_IN_SLOT, FLUID_IN_SLOT + 1, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (FoundryBlockEntity.isSolidFuel(slotStack)) {
+                    if (!this.moveItemStackTo(slotStack, SOLID_FUEL_SLOT, SOLID_FUEL_SLOT + 1, false)
+                            && !this.moveItemStackTo(slotStack, INPUT_1_SLOT, INPUT_3_SLOT + 1, false)) {
+                        if (index >= 8 && index < 35) {
+                            if (!this.moveItemStackTo(slotStack, 35, 44, false)) {
+                                return ItemStack.EMPTY;
+                            }
+                        } else if (index >= 35 && index < 44 && !this.moveItemStackTo(slotStack, 8, 35, false)) {
+                            return ItemStack.EMPTY;
+                        }
+                    }
+                } else if (!this.moveItemStackTo(slotStack, INPUT_1_SLOT, INPUT_3_SLOT + 1, false)) {
                     if (index >= 8 && index < 35) {
                         if (!this.moveItemStackTo(slotStack, 35, 44, false)) {
                             return ItemStack.EMPTY;

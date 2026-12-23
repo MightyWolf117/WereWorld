@@ -1,45 +1,31 @@
 package com.wereworld.client.gui;
 
-import com.wereworld.Config;
 import com.wereworld.WereWorld;
 import com.wereworld.client.ClientLycanthropyData;
 import com.wereworld.registry.ModItems;
-import com.wereworld.registry.ModMobEffects;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-import java.lang.reflect.Field;
-
+/**
+ * Overlay de visión feral, marco bestial de la hotbar y tooltips de nutrición/obtención.
+ *
+ * Nota técnica (v3.1.0): eliminados los métodos muertos {@code renderHunterSenseBanner},
+ * {@code getHunterBannerBounds}, {@code renderSaturationHud} y el overlay sobre
+ * {@code InventoryScreen} vanilla (sustituidos por {@code WereWorldHudOverlays} y
+ * {@code WereWorldInventoryScreen}).
+ */
 @EventBusSubscriber(modid = WereWorld.MODID, value = Dist.CLIENT)
 public class LycanthropeHudOverlay {
-
-    private static Field leftPosField;
-    private static Field topPosField;
-
-    static {
-        try {
-            leftPosField = AbstractContainerScreen.class.getDeclaredField("leftPos");
-            leftPosField.setAccessible(true);
-            topPosField = AbstractContainerScreen.class.getDeclaredField("topPos");
-            topPosField.setAccessible(true);
-        } catch (Exception ignored) {}
-    }
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
@@ -49,7 +35,6 @@ public class LycanthropeHudOverlay {
         }
 
         GuiGraphicsExtractor g = event.getGuiGraphics();
-        Font font = mc.font;
         Player player = mc.player;
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
@@ -58,7 +43,7 @@ public class LycanthropeHudOverlay {
             return;
         }
 
-        // Visión feral + marco temático de hotbar (el banner Olfato Feral ahora corre como módulo en WereWorldHudOverlays)
+        // Visión feral + marco temático de hotbar (el banner Olfato Feral corre como módulo en WereWorldHudOverlays)
         if (ClientLycanthropyData.isTransformed) {
             renderBeastVisionVignette(g, screenWidth, screenHeight);
             renderHotbarBeastFrame(g, player, screenWidth, screenHeight);
@@ -98,73 +83,6 @@ public class LycanthropeHudOverlay {
         g.fill(width - cSize / 2, height - cSize, width, height, cCol);
     }
 
-    private static long lastPreyScanTick = -100L;
-    private static int cachedPreyCount = 0;
-
-    public static int[] getHunterBannerBounds(int screenWidth, int statsX, int statsY, int statsW, int statsH) {
-        String mode = Config.HUNTER_BANNER_MODE.get().toUpperCase();
-        int bannerWidth = 196;
-        int bannerHeight = 16;
-        int bx;
-        int by = Config.HUNTER_BANNER_Y.get();
-
-        if ("CUSTOM".equals(mode)) {
-            bx = Math.clamp(Config.HUNTER_BANNER_X.get(), 4, Math.max(4, screenWidth - bannerWidth - 4));
-            by = Math.clamp(by, 4, 2000);
-        } else if ("BELOW_STATS".equals(mode)) {
-            bx = statsX;
-            by = statsY + statsH + 4;
-            bannerWidth = statsW;
-        } else if ("TOP_RIGHT".equals(mode)) {
-            bx = screenWidth - bannerWidth - 6;
-        } else if ("TOP_CENTER".equals(mode)) {
-            bx = (screenWidth / 2) - (bannerWidth / 2);
-        } else {
-            int centerBx = (screenWidth / 2) - (bannerWidth / 2);
-            if (centerBx < statsX + statsW + 8) {
-                bx = statsX;
-                by = statsY + statsH + 4;
-                bannerWidth = statsW;
-            } else {
-                bx = centerBx;
-            }
-        }
-        return new int[]{bx, by, bannerWidth, bannerHeight};
-    }
-
-    private static void renderHunterSenseBanner(GuiGraphicsExtractor g, Font font, Minecraft mc, Player player, int screenWidth, int statsX, int statsY, int statsW, int statsH) {
-        String mode = Config.HUNTER_BANNER_MODE.get().toUpperCase();
-        if ("OFF".equals(mode)) {
-            return;
-        }
-
-        if (mc.level != null) {
-            long gameTime = mc.level.getGameTime();
-            if (gameTime - lastPreyScanTick >= 20L || gameTime < lastPreyScanTick) {
-                lastPreyScanTick = gameTime;
-                cachedPreyCount = mc.level.getEntitiesOfClass(
-                        Mob.class,
-                        player.getBoundingBox().inflate(200.0),
-                        m -> m.isAlive()
-                ).size();
-            }
-        }
-        int preyCount = cachedPreyCount;
-
-        int[] bounds = getHunterBannerBounds(screenWidth, statsX, statsY, statsW, statsH);
-        int bx = bounds[0];
-        int by = bounds[1];
-        int bannerWidth = bounds[2];
-        int bannerHeight = bounds[3];
-
-        int frameColor = ClientLycanthropyData.isAlpha ? 0xFFF59E0B : 0xFFE11D48;
-        GothicUiHelper.drawGothicBadge(g, bx, by, bannerWidth, bannerHeight, frameColor, 235);
-
-        Component senseText = Component.translatable("hud.wereworld.feral_smell", preyCount);
-        int textW = font.width(senseText);
-        g.text(font, senseText, bx + (bannerWidth / 2) - (textW / 2), by + 4, 0xFFFFFFFF, true);
-    }
-
     private static void renderHotbarBeastFrame(GuiGraphicsExtractor g, Player player, int screenWidth, int screenHeight) {
         int centerX = screenWidth / 2;
         int hotbarX = centerX - 91;
@@ -192,92 +110,6 @@ public class LycanthropeHudOverlay {
         int selX = hotbarX + (selectedSlot * 20);
         g.fill(selX + 7, hotbarY - 3, selX + 13, hotbarY - 1, highlight);
         g.fill(selX + 8, hotbarY - 2, selX + 12, hotbarY - 1, 0xFFFFFFFF);
-    }
-
-    // ========================================================
-    // 3. INTERFAZ DE INVENTARIO TEMÁTICA DE LICÁNTROPO
-    // ========================================================
-    @SubscribeEvent
-    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
-        if (!ClientLycanthropyData.isTransformed) {
-            return;
-        }
-
-        if (event.getScreen() instanceof InventoryScreen inv) {
-            GuiGraphicsExtractor g = event.getGuiGraphics();
-            Font font = Minecraft.getInstance().font;
-
-            int left = (inv.width - 176) / 2;
-            int top = (inv.height - 166) / 2;
-            if (leftPosField != null && topPosField != null) {
-                try {
-                    left = leftPosField.getInt(inv);
-                    top = topPosField.getInt(inv);
-                } catch (Exception ignored) {}
-            }
-
-            // 2. Bordes sutiles solo cuando está abierto el inventario normal
-            // (el marco Gótico Plateado completo ya lo dibuja InventoryScreenMixin)
-
-            // 3. Insignia compacta de forma centrada debajo del retrato circular (cabe dentro de los 76px sin invadir el inventario)
-            int accent = ClientLycanthropyData.isAlpha ? 0xFFFBBF24 : 0xFFE11D48;
-            Component tabTitle = Component.literal(ClientLycanthropyData.isAlpha ? "🐺 ALFA" : "🐺 FERAL");
-            int tabW = font.width(tabTitle) + 12;
-            int tabH = 14;
-            int portX = Math.max(4, left - 80);
-            int tabX = portX + (76 - tabW) / 2;
-            int tabY = top + 84;
-            GothicUiHelper.drawGothicBadge(g, tabX, tabY, tabW, tabH, accent, 240);
-            g.text(font, tabTitle, tabX + 6, tabY + 3, 0xFFF8FAFC, true);
-
-            // 4. Barra inferior de acceso directo a Licantropía
-            Component hintText = Component.translatable("hud.wereworld.inv_power_tree_hint");
-            int hintW = font.width(hintText);
-            int hintX = left + (176 / 2) - (hintW / 2);
-            int hintY = top + 170;
-            g.fill(hintX - 4, hintY - 2, hintX + hintW + 4, hintY + 10, 0xEE0B0F17);
-            g.fill(hintX - 5, hintY - 3, hintX + hintW + 5, hintY - 2, 0xFF94A3B8);
-            g.fill(hintX - 5, hintY + 10, hintX + hintW + 5, hintY + 11, 0xFF475569);
-            g.fill(hintX - 5, hintY - 2, hintX - 4, hintY + 10, accent);
-            g.fill(hintX + hintW + 4, hintY - 2, hintX + hintW + 5, hintY + 10, accent);
-            g.text(font, hintText, hintX, hintY, 0xFFE2E8F0, true);
-        }
-    }
-
-    private static void renderSaturationHud(GuiGraphicsExtractor g, Font font, Minecraft mc, Player player, int screenWidth, int screenHeight) {
-        if (mc.gui.hud.isHidden() || player.isCreative() || player.isSpectator()) {
-            return;
-        }
-
-        if (player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity) {
-            return;
-        }
-
-        float saturation = player.getFoodData().getSaturationLevel();
-        int centerX = screenWidth / 2;
-        int foodY = screenHeight - 39;
-
-        // Resaltado dorado sobre los muslos saturados
-        if (saturation > 0.0F) {
-            for (int i = 0; i < 10; i++) {
-                int drumX = centerX + 82 - (i * 8);
-                float drumSat = saturation - (i * 2);
-                if (drumSat >= 2.0F) {
-                    g.fill(drumX + 1, foodY + 1, drumX + 8, foodY + 8, 0x55FFD700);
-                    g.fill(drumX + 2, foodY + 2, drumX + 7, foodY + 7, 0x44FFE066);
-                } else if (drumSat > 0.0F) {
-                    g.fill(drumX + 1, foodY + 1, drumX + 5, foodY + 8, 0x55FFD700);
-                    g.fill(drumX + 2, foodY + 2, drumX + 4, foodY + 7, 0x44FFE066);
-                }
-            }
-        }
-
-        // Indicador numérico encima de la barra de hambre
-        String satText = String.format("§6⚡ §e%.1f", saturation);
-        int textW = font.width(Component.literal(satText));
-        int textX = centerX + 91 - textW;
-        int textY = foodY - 9;
-        g.text(font, Component.literal(satText), textX, textY, 0xFFFFFFFF, true);
     }
 
     @SubscribeEvent

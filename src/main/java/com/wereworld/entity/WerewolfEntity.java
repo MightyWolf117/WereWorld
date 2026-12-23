@@ -571,7 +571,7 @@ public class WerewolfEntity extends Monster implements GeoEntity {
             if (this.random.nextFloat() < this.infectionChance) {
                 // Verificar si tiene inmunidad conferida por la Poción de Resistencia
                 if (!player.hasEffect(ModMobEffects.LYCANTHROPY_RESISTANCE)
-                        && !player.getPersistentData().contains("wereworld_lycanthrope")) {
+                        && !com.wereworld.lycanthropy.LycanthropyManager.isLycanthrope(player)) {
                     if (!player.hasEffect(ModMobEffects.LYCANTHROPY_INFECTION)) {
                         player.addEffect(new MobEffectInstance(ModMobEffects.LYCANTHROPY_INFECTION, 18000, 0)); // 15
                                                                                                                 // min =

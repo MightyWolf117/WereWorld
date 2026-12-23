@@ -2,6 +2,7 @@ package com.wereworld.dungeon;
 
 import com.wereworld.WereWorld;
 import com.wereworld.lycanthropy.LycanthropyManager;
+import com.wereworld.registry.ModMobEffects;
 import com.wereworld.rpg.RpgStatsManager;
 
 import net.minecraft.core.BlockPos;
@@ -179,6 +180,15 @@ public class PitOfTheFallenManager {
         return true;
     }
 
+    private static boolean isExcludedFromRandomPitPool(MobEffect effect) {
+        return effect == ModMobEffects.LYCANTHROPY_INFECTION.get()
+                || effect == ModMobEffects.OKAMI_NO_KAMI.get()
+                || effect == ModMobEffects.FORTRESS.get()
+                || effect == ModMobEffects.LYCANTHROPIC_MAGIC.get()
+                || effect == ModMobEffects.APEX_PREDATOR.get()
+                || effect == ModMobEffects.ARCANE_OVERFLOW.get();
+    }
+
     private static PitInstance findNearestPit(BlockPos pos, double maxDist) {
         PitInstance best = null;
         double bestSq = maxDist * maxDist;
@@ -258,9 +268,11 @@ public class PitOfTheFallenManager {
                             }
                         }
                     }
-                    // Pasiva 10: Efecto/pasiva aleatorio cada 30s
+                    // Pasiva 10: Efecto aleatorio cada 30s (excluye infección de licantropía y efectos estructurales/definitivos)
                     if (pit.activePassive == 10 && overworld.getGameTime() % 600 == 20) {
-                        var effects = BuiltInRegistries.MOB_EFFECT.listElements().toList();
+                        var effects = BuiltInRegistries.MOB_EFFECT.listElements()
+                                .filter(holder -> !isExcludedFromRandomPitPool(holder.value()))
+                                .toList();
                         if (!effects.isEmpty()) {
                             var eff = effects.get(overworld.getRandom().nextInt(effects.size()));
                             sp.addEffect(new MobEffectInstance(eff, 600, 0));

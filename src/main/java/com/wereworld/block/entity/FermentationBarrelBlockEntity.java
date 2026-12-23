@@ -8,6 +8,7 @@ import com.wereworld.registry.ModBlocks;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -37,12 +39,16 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class FermentationBarrelBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class FermentationBarrelBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
     public static final int SLOT_WATER = 0;
     public static final int SLOT_CARB = 1;
     public static final int SLOT_YEAST_INPUT = 2;
     public static final int SLOT_OUTPUT = 3;
     public static final int TOTAL_SLOTS = 4;
+
+    private static final int[] SLOTS_UP = {SLOT_WATER, SLOT_CARB, SLOT_YEAST_INPUT};
+    private static final int[] SLOTS_SIDE = {SLOT_WATER, SLOT_CARB, SLOT_YEAST_INPUT};
+    private static final int[] SLOTS_DOWN = {SLOT_WATER, SLOT_OUTPUT};
 
     public static final int MAX_PROGRESS = 200; // 10 segundos por ciclo (200 ticks)
 
@@ -91,9 +97,9 @@ public class FermentationBarrelBlockEntity extends BlockEntity implements Contai
             entity.updateHeatStatus(level, pos);
         }
 
-        // 2. Carga de Agua desde el slot 0
+        // 2. Carga de Agua desde el slot 0 (solo consume envases individuales)
         ItemStack waterSlot = entity.items.get(SLOT_WATER);
-        if (entity.waterLevel < 3 && !waterSlot.isEmpty()) {
+        if (entity.waterLevel < 3 && !waterSlot.isEmpty() && waterSlot.getCount() == 1) {
             if (waterSlot.is(Items.WATER_BUCKET)) {
                 entity.waterLevel = 3;
                 entity.items.set(SLOT_WATER, new ItemStack(Items.BUCKET));
@@ -381,6 +387,34 @@ public class FermentationBarrelBlockEntity extends BlockEntity implements Contai
             stack.setCount(this.getMaxStackSize(stack));
         }
         this.setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (slot == SLOT_WATER) return com.wereworld.menu.LargeGlassJarMenu.isWaterContainer(stack);
+        if (slot == SLOT_CARB) return isCarbohydrate(stack);
+        if (slot == SLOT_YEAST_INPUT) return isYeastItem(stack);
+        return false;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return side != Direction.DOWN && canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (side != Direction.DOWN) return false;
+        if (slot == SLOT_OUTPUT) return true;
+        return slot == SLOT_WATER && (stack.is(Items.BUCKET) || stack.is(Items.GLASS_BOTTLE));
     }
 
     @Override

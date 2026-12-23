@@ -7,15 +7,20 @@ import com.wereworld.registry.ModBlocks;
 import com.wereworld.registry.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -35,9 +40,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class BreadOvenBlockEntity extends BlockEntity implements Container, MenuProvider {
+public class BreadOvenBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private static final int[] SLOTS_UP = {0};
+    private static final int[] SLOTS_SIDE = {1};
+    private static final int[] SLOTS_DOWN = {2};
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_FUEL = 1;
     public static final int SLOT_OUTPUT = 2;
@@ -49,6 +58,7 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
     private int litTime = 0;
     private int litDuration = 0;
     private int cookingProgress = 0;
+    private float storedExperience = 0.0F;
 
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -131,6 +141,7 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
                 } else {
                     output.grow(recipeOutput.getCount());
                 }
+                entity.storedExperience += entity.getRecipeExperience(level, input);
 
                 level.playSound(null, pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.8F, 1.0F);
                 changed = true;
@@ -227,6 +238,47 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
         return 0;
     }
 
+    private float getRecipeExperience(Level level, ItemStack input) {
+        if (input.is(Items.WHEAT)) return 0.35F;
+        if (level instanceof ServerLevel serverLevel) {
+            SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+            var match = serverLevel.recipeAccess().getRecipeFor(RecipeType.SMELTING, recipeInput, serverLevel);
+            if (match.isPresent()) {
+                return Math.max(0.0F, match.get().value().experience());
+            }
+        }
+        return 0.0F;
+    }
+
+    public float getStoredExperience() {
+        return this.storedExperience;
+    }
+
+    public void awardStoredExperience(ServerPlayer player) {
+        if (this.storedExperience <= 0.0F) return;
+        if (player.level() instanceof ServerLevel sl) {
+            dropExperienceAt(sl, player.position());
+        }
+    }
+
+    public void dropStoredExperience(ServerLevel sl, BlockPos pos) {
+        if (this.storedExperience <= 0.0F) return;
+        dropExperienceAt(sl, Vec3.atCenterOf(pos));
+    }
+
+    private void dropExperienceAt(ServerLevel sl, Vec3 pos) {
+        int xp = Mth.floor(this.storedExperience);
+        float frac = Mth.frac(this.storedExperience);
+        if (frac > 0.0F && sl.getRandom().nextFloat() < frac) {
+            xp++;
+        }
+        if (xp > 0) {
+            ExperienceOrb.award(sl, pos, xp);
+        }
+        this.storedExperience = 0.0F;
+        this.setChanged();
+    }
+
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.wereworld.bread_oven");
@@ -244,6 +296,7 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
         output.putInt("LitTime", this.litTime);
         output.putInt("LitDuration", this.litDuration);
         output.putInt("CookingProgress", this.cookingProgress);
+        output.putFloat("StoredExperience", this.storedExperience);
     }
 
     @Override
@@ -253,6 +306,7 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
         this.litTime = input.getIntOr("LitTime", 0);
         this.litDuration = input.getIntOr("LitDuration", 0);
         this.cookingProgress = input.getIntOr("CookingProgress", 0);
+        this.storedExperience = input.getFloatOr("StoredExperience", 0.0F);
     }
 
     @Override
@@ -292,6 +346,35 @@ public class BreadOvenBlockEntity extends BlockEntity implements Container, Menu
             stack.setCount(this.getMaxStackSize(stack));
         }
         this.setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (slot == SLOT_FUEL) return getFuelBurnDuration(stack) > 0;
+        if (slot == SLOT_INPUT) {
+            if (this.level != null) return getRecipeResult(this.level, stack) != null;
+            return isBakeryProduct(stack);
+        }
+        return false;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) return SLOTS_DOWN;
+        if (side == Direction.UP) return SLOTS_UP;
+        return SLOTS_SIDE;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        if (side == Direction.DOWN) return false;
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return side == Direction.DOWN && slot == SLOT_OUTPUT;
     }
 
     @Override

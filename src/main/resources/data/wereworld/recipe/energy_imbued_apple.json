@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IAI",
+    "III"
+  ],
+  "key": {
+    "I": "wereworld:enchanted_golden_magic_infusion",
+    "A": "minecraft:golden_apple"
+  },
+  "result": {
+    "id": "wereworld:energy_imbued_apple",
+    "count": 1
+  }
+}
