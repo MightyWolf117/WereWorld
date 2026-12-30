@@ -158,6 +158,7 @@ public class RpgGearManager {
         profile.armoredStrikeActive = false;
         profile.luckySevenActive = false;
         profile.luckySevenDropBonusPct = 0.0;
+        profile.luckySevenMitigationChancePct = 0.0;
         profile.diamondHardnessActive = false;
         profile.diamondBonusRange = 0.0;
         profile.inexhaustibleVitalityActive = false;
@@ -243,7 +244,7 @@ public class RpgGearManager {
         int trueWolfiteCount = tierCounts[RpgAccessoryItem.Tier.TRUE_WOLFITE.ordinal()];
         profile.trueWolfiteSetPieces = trueWolfiteCount;
         if (trueWolfiteCount >= 2) {
-            profile.perfectUnityBonusPct = (trueWolfiteCount >= 6 ? 25.0 : (trueWolfiteCount >= 4 ? 14.0 : 8.0));
+            profile.perfectUnityBonusPct = (trueWolfiteCount >= 6 ? 29.0 : (trueWolfiteCount >= 4 ? 18.0 : 12.0));
         }
     }
 

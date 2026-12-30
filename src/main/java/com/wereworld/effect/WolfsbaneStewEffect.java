@@ -1,9 +1,12 @@
 package com.wereworld.effect;
 
 import com.wereworld.registry.ModMobEffects;
+import com.wereworld.rpg.RpgStatsManager;
+import com.wereworld.rpg.RpgStatsProfile;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,9 +26,17 @@ public class WolfsbaneStewEffect extends MobEffect {
             // 1% Probabilidad: Absorción equivalente al 200% de la vida total del jugador
             float maxHealth = entity.getMaxHealth();
             float absorption = maxHealth * 2.0F;
+            ServerPlayer sp = entity instanceof ServerPlayer s ? s : null;
+            RpgStatsProfile profile = sp != null ? RpgStatsManager.getProfile(sp) : null;
+            if (profile != null) {
+                absorption = Math.min(absorption, (float) profile.getMaxAbsorptionCap());
+            }
             int absAmplifier = Math.max(0, (int) Math.ceil(absorption / 4.0F) - 1);
             entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 2400, absAmplifier));
             entity.setAbsorptionAmount(absorption);
+            if (sp != null) {
+                RpgStatsManager.enforceAbsorptionCap(sp, profile);
+            }
 
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                     entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),

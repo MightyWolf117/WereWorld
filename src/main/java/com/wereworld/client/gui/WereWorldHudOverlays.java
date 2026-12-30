@@ -376,7 +376,8 @@ public final class WereWorldHudOverlays {
             // Medidores inclinados vectoriales con surcos oscuros de hierro
             GothicUiHelper.drawSlantedMeter(g, x + 56, y + 10, 154, 12, 5.0F, hpRatio, hpGhost, hpColor, 0xDC08060A, 0xFF78716C);
             if (abs > 0.0F) {
-                float absFillW = Math.min(154.0F, Math.max(4.0F, (abs / maxHp) * 154.0F));
+                float maxAbsCap = preview ? 80.0F : (float) Math.max(1.0, ClientRpgStatsData.getMaxAbsorptionCap());
+                float absFillW = Math.min(154.0F, Math.max(4.0F, (abs / maxAbsCap) * 154.0F));
                 UiShapes.fillParallelogram(g, x + 56.0F, y + 20.0F, absFillW, 2.5F, 1.0F, 0xFFD97706, 0xFFFDE047);
             }
             GothicUiHelper.drawSlantedMeter(g, x + 56, y + 26, 140, 10, 4.0F, armorRatio, armorRatio, defColor, 0xDC08060A, 0xFF575055);

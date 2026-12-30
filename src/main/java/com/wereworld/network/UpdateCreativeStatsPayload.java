@@ -77,7 +77,7 @@ public record UpdateCreativeStatsPayload(
             if (payload.active()) {
                 pd.putDouble("wereworld_cs_hp", Math.clamp(payload.maxHp(), 1.0, 100000.0));
                 pd.putDouble("wereworld_cs_ls", Math.clamp(payload.lifesteal(), 0.0, 1000.0));
-                pd.putDouble("wereworld_cs_luck", Math.clamp(payload.luck(), -100.0, 1000.0));
+                pd.putDouble("wereworld_cs_luck", Math.clamp(payload.luck(), -100.0, 10000.0));
                 pd.putDouble("wereworld_cs_atk", Math.clamp(payload.attack(), 0.0, 100000.0));
                 pd.putDouble("wereworld_cs_pierce", Math.clamp(payload.piercing(), 0.0, 100.0));
                 pd.putDouble("wereworld_cs_cc", Math.clamp(payload.critChance(), 0.0, 100.0));

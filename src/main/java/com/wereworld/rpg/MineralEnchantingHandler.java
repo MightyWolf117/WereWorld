@@ -59,7 +59,7 @@ public class MineralEnchantingHandler {
         // 1. Pasiva [Magia Espiritual]: Botella de cristal vacía -> Botella de XP por 5 niveles
         if (held.is(Items.GLASS_BOTTLE) && player instanceof net.minecraft.server.level.ServerPlayer sp) {
             var profile = RpgStatsManager.getProfile(sp);
-            if (profile.hasSpiritMagic) {
+            if (profile.isSpiritMagicActive()) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
                 if (!sp.isCreative() && sp.experienceLevel < 5) {

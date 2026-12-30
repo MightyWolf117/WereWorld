@@ -271,14 +271,8 @@ public class EnchantmentEffectsHandler {
                 && arrow.getPersistentData().getBooleanOr("wereworld_true_shot", false)
                 && arrow.getOwner() instanceof ServerPlayer spShooter) {
             var profile = RpgStatsManager.getProfile(spShooter);
-            double critChance = profile.getFinalCritChance();
+            double critChance = Math.clamp(profile.getFinalCritChance(), 0.0, com.wereworld.rpg.RpgStatsProfile.MAX_CRIT_CHANCE);
             double critDmgPct = profile.getFinalCritDamage();
-            if (profile.hasApexPassive) {
-                double missingPct = Math.max(0.0, (1.0 - (spShooter.getHealth() / Math.max(1.0F, spShooter.getMaxHealth()))) * 100.0);
-                double steps = missingPct / 1.5;
-                critChance = Math.min(100.0, critChance + steps * 2.5);
-                critDmgPct += steps * 3.0;
-            }
             if (critChance > 0.0 && spShooter.getRandom().nextDouble() * 100.0 < critChance) {
                 double extraPct = (critDmgPct >= 100.0) ? (critDmgPct - 100.0) : (critDmgPct * 0.20);
                 double critMult = 1.0 + (critDmgPct / 100.0);

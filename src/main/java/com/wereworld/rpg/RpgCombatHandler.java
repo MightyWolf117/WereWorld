@@ -109,16 +109,8 @@ public class RpgCombatHandler {
 
         RpgStatsProfile profile = RpgStatsManager.getProfile(player);
         EntityStatSheet sheet = EntityStatsHandler.getStats(player);
-        double critChance = sheet.get(EntityStatsHandler.STAT_CRIT_CHANCE, profile.getFinalCritChance());
+        double critChance = Math.clamp(sheet.get(EntityStatsHandler.STAT_CRIT_CHANCE, profile.getFinalCritChance()), 0.0, RpgStatsProfile.MAX_CRIT_CHANCE);
         double critDamage = sheet.get(EntityStatsHandler.STAT_CRIT_DAMAGE, profile.getFinalCritDamage());
-
-        // Pasiva [Depredador APEX]: por cada 1.5% de vida faltante -> +2.5% prob. crítico y +3% daño crítico
-        if (profile.hasApexPassive) {
-            double missingPct = Math.max(0.0, (1.0 - (player.getHealth() / Math.max(1.0F, player.getMaxHealth()))) * 100.0);
-            double steps = missingPct / 1.5;
-            critChance = Math.min(100.0, critChance + steps * 2.5);
-            critDamage += steps * 3.0;
-        }
 
         if (critChance > 0.0 && player.getRandom().nextDouble() * 100.0 < critChance) {
             float mult = 1.0F + (float) (critDamage / 100.0);
@@ -126,7 +118,7 @@ public class RpgCombatHandler {
             event.setDamageMultiplier(mult);
             PENDING_CRIT_MAP.put(player.getUUID(), Boolean.TRUE);
             PENDING_CRIT_MULT_MAP.put(player.getUUID(), mult);
-            if (profile.hasApexPassive) {
+            if (profile.isApexActive()) {
                 profile.consecutiveCrits++;
             }
 
@@ -139,7 +131,7 @@ public class RpgCombatHandler {
         } else {
             PENDING_CRIT_MAP.remove(player.getUUID());
             PENDING_CRIT_MULT_MAP.put(player.getUUID(), 1.0F);
-            if (profile.hasApexPassive) {
+            if (profile.isApexActive()) {
                 profile.consecutiveCrits = 0;
             }
         }
@@ -250,7 +242,7 @@ public class RpgCombatHandler {
         long now = RpgStatsManager.getWorldNow(sl);
 
         // Ōkami no kami: prioridad final tras defensas/evasiones y Fortaleza para evitar falsos consumos
-        if (p.hasOkamiGod && player.hasEffect(ModMobEffects.OKAMI_NO_KAMI) && event.getAmount() >= player.getHealth()) {
+        if (p.isOkamiGodActive() && player.hasEffect(ModMobEffects.OKAMI_NO_KAMI) && event.getAmount() >= player.getHealth()) {
             event.setCanceled(true);
             player.removeEffect(ModMobEffects.OKAMI_NO_KAMI);
             player.setHealth(Math.max(1.0F, player.getMaxHealth() * 0.75F));
@@ -279,7 +271,7 @@ public class RpgCombatHandler {
         RpgStatsProfile p = RpgStatsManager.getProfile(player);
         long now = RpgStatsManager.getWorldNow(sl);
 
-        if (p.hasImmovableWall) {
+        if (p.isImmovableWallActive()) {
             if (player.hasEffect(ModMobEffects.FORTRESS)) {
                 // Primer golpe limitado al 25% de la vida máxima del jugador
                 float maxFirstHit = player.getMaxHealth() * 0.25F;
@@ -362,7 +354,7 @@ public class RpgCombatHandler {
                 damage *= (float) dmgDealtMult;
             }
 
-            if (atkProfile.hasApexPassive) {
+            if (atkProfile.isApexActive()) {
                 double remainingPct = Math.clamp((spAttacker.getHealth() / Math.max(1.0F, spAttacker.getMaxHealth())) * 100.0, 0.0, 100.0);
                 damage *= (float) (1.0 + remainingPct / 100.0);
             }
@@ -401,6 +393,28 @@ public class RpgCombatHandler {
             if (dietDr > 0.0) {
                 damage *= (float) (1.0 - dietDr);
             }
+
+            // 7 de la Suerte (Oro 2+): suerte sobrante sobre el tope de 200% drops -> prob. (máx 50%) de -45% daño final
+            // en explosiones y golpes que superen el 30% de la vida máxima.
+            if (damage > 0.0F && !event.getSource().is(DamageTypes.GENERIC_KILL)
+                    && vicProfile.luckySevenActive && vicProfile.luckySevenMitigationChancePct > 0.0) {
+                boolean isExplosion = event.getSource().is(DamageTypeTags.IS_EXPLOSION);
+                boolean isHeavyHit = damage > (spVictim.getMaxHealth() * (float) RpgStatsProfile.LUCKY_SEVEN_HEAVY_HIT_HP_RATIO);
+                if ((isExplosion || isHeavyHit)
+                        && spVictim.getRandom().nextDouble() * 100.0 < vicProfile.luckySevenMitigationChancePct) {
+                    float beforeDmg = damage;
+                    damage *= (float) (1.0 - RpgStatsProfile.LUCKY_SEVEN_DAMAGE_REDUCTION);
+                    if (spVictim.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                                spVictim.getX(), spVictim.getY() + 1.0, spVictim.getZ(), 10, 0.3, 0.4, 0.3, 0.08);
+                        sl.playSound(null, spVictim.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                                SoundSource.PLAYERS, 0.9F, 1.35F);
+                    }
+                    spVictim.sendSystemMessage(Component.translatable("message.wereworld.lucky_seven_mitigated",
+                            String.format(java.util.Locale.ROOT, "%.1f", beforeDmg),
+                            String.format(java.util.Locale.ROOT, "%.1f", damage)));
+                }
+            }
         }
 
         event.setNewDamage(Math.max(0.0F, VanillaSanitizer.finite(damage, 0.0F)));
@@ -416,7 +430,7 @@ public class RpgCombatHandler {
 
         if (event.getEntity() instanceof ServerPlayer victimPlayer) {
             RpgStatsProfile p = RpgStatsManager.getProfile(victimPlayer);
-            if (p.hasSpiritMagic) {
+            if (p.isSpiritMagicActive()) {
                 victimPlayer.addEffect(new MobEffectInstance(ModMobEffects.LYCANTHROPIC_MAGIC, 300, 0, false, true, true));
             }
             if (dmg >= 0.5F) {
@@ -444,17 +458,18 @@ public class RpgCombatHandler {
                 RpgGearManager.damageEquippedAccessories(attackerPlayer, 1, null);
             }
 
-            if (p.hasSpiritMagic) {
+            if (p.isSpiritMagicActive()) {
                 attackerPlayer.addEffect(new MobEffectInstance(ModMobEffects.LYCANTHROPIC_MAGIC, 300, 0, false, true, true));
             }
 
-            // Licantropía Desatada (Wolfita): >400% daño crítico -> 5% del daño infligido como Absorción (tope 300% de 20 PV vanilla = 60.0)
+            // Licantropía Desatada (Wolfita): >400% daño crítico -> 5% del daño infligido como Absorción (tope global: 300% base + 20% máx)
             double critDamage = atkSheet.get(EntityStatsHandler.STAT_CRIT_DAMAGE, p.getFinalCritDamage());
             if (p.unleashedLycanthropyActive && critDamage > 400.0) {
-                float equipMaxAbsorb = 60.0F;
+                float equipMaxAbsorb = (float) p.getMaxAbsorptionCap();
                 if (attackerPlayer.getAbsorptionAmount() < equipMaxAbsorb) {
                     float targetAbsorb = Math.min(equipMaxAbsorb, attackerPlayer.getAbsorptionAmount() + dmg * 0.05F);
                     EntityStatsHandler.setAbsorptionSafe(attackerPlayer, targetAbsorb);
+                    RpgStatsManager.enforceAbsorptionCap(attackerPlayer, p);
                 }
             }
 
@@ -513,7 +528,7 @@ public class RpgCombatHandler {
         ServerLevel sl = (ServerLevel) sp.level();
         RpgStatsProfile p = RpgStatsManager.getProfile(sp);
         long now = RpgStatsManager.getWorldNow(sl);
-        if (p.hasImmovableWall && p.fortressCooldownUntil > now) {
+        if (p.isImmovableWallActive() && p.fortressCooldownUntil > now) {
             // Reduce el cooldown de Fortaleza en 1:30 minutos (1,800 ticks)
             p.fortressCooldownUntil = Math.max(now, p.fortressCooldownUntil - 1800L);
             RpgStatsManager.getData(sl).setDirty();

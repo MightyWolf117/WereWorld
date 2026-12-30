@@ -23,8 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Códice, Bestiario 3D y Wiki Oficial de WereWorld v3.0.0 sobre UnlimitedScreen.
- * Utiliza renders 3D en vivo, radar pentagonal animado, anillos segmentados y medidores inclinados.
+ * Códice, Bestiario 3D y Wiki Oficial de WereWorld v3.2.0 sobre UnlimitedScreen.
+ * Utiliza renders 3D en vivo, radar pentagonal animado, anillos segmentados, medidores inclinados
+ * y desplazamiento vertical en el panel de detalles.
  */
 public class WereWorldCodexScreen extends WereWorldScreen {
 
@@ -33,6 +34,8 @@ public class WereWorldCodexScreen extends WereWorldScreen {
     private int currentTab = 0; // 0=Bestiario 3D, 1=Habilidades, 2=Sets/Recetas, 3=Mundo/Wiki
     private int selectedIndex = 0;
     private int listPage = 0;
+    private int detailScroll = 0;
+    private int maxDetailScroll = 0;
 
     private final Button[] tabButtons = new Button[4];
     private final Button[] listButtons = new Button[LIST_ROWS];
@@ -167,6 +170,8 @@ public class WereWorldCodexScreen extends WereWorldScreen {
     }
 
     private void onSelectionChanged() {
+        this.detailScroll = 0;
+        this.maxDetailScroll = 0;
         if (this.currentTab == 0) {
             int idx = Math.clamp(this.selectedIndex, 0, CodexData.BESTIARY.size() - 1);
             float[] targets = CodexData.BESTIARY.get(idx).radar5();
@@ -174,6 +179,26 @@ public class WereWorldCodexScreen extends WereWorldScreen {
                 this.radarAnim[i].setTarget(targets[i]);
             }
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int w = getCodexWidth();
+        int h = getCodexHeight();
+        int left = (this.width - w) / 2;
+        int top = (this.height - h) / 2;
+        int detailX = left + 124;
+        int detailY = top + 43;
+        int detailW = w - 134;
+        int detailH = h - 71;
+        if (this.maxDetailScroll > 0
+                && mouseX >= detailX && mouseX <= detailX + detailW
+                && mouseY >= detailY && mouseY <= detailY + detailH) {
+            int delta = scrollY > 0 ? -1 : 1;
+            this.detailScroll = Math.clamp(this.detailScroll + delta, 0, this.maxDetailScroll);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private void refreshNav() {
@@ -273,7 +298,7 @@ public class WereWorldCodexScreen extends WereWorldScreen {
 
         // Título principal y versión
         g.text(this.font, this.title, left + 12, top + 8, 0xFFFFD54F, true);
-        String verTag = "v3.0.0 · Unlimited 3D";
+        String verTag = "v3.2.0 · Unlimited 3D";
         CodexCanvasRenderer.drawScaledText(g, this.font, verTag,
                 left + w - 12 - Math.round(this.font.width(verTag) * 0.72F), top + 9.5F,
                 0.72F, 0xFF94A3B8, false);
@@ -397,9 +422,11 @@ public class WereWorldCodexScreen extends WereWorldScreen {
         int notesY = tagsY + 15;
         UiShapes.drawLine(g, x + 6, notesY - 2, x + w - 6, notesY - 2, 0.8F,
                 UiAnimator.withAlpha(accent, 0.45F), 0x33475569);
-        CodexCanvasRenderer.drawScaledWrappedLines(g, this.font,
+        this.maxDetailScroll = CodexCanvasRenderer.drawScaledWrappedLines(g, this.font,
                 es ? entry.detailsEs() : entry.detailsEn(),
-                x + 8, notesY + 1, w - 16, y + h - 4, 0.78F, 0xFFE2E8F0);
+                x + 8, notesY + 1, w - 16, y + h - 4, 0.78F, 0xFFE2E8F0,
+                this.detailScroll, accent);
+        this.detailScroll = Math.clamp(this.detailScroll, 0, this.maxDetailScroll);
     }
 
     private void renderWikiTopicDetail(
@@ -539,9 +566,11 @@ public class WereWorldCodexScreen extends WereWorldScreen {
         int textY = canvasY + canvasH + 7;
         UiShapes.drawLine(g, x + 6, textY - 3, x + w - 6, textY - 3, 0.8F,
                 UiAnimator.withAlpha(accent, 0.45F), 0x33475569);
-        CodexCanvasRenderer.drawScaledWrappedLines(g, this.font,
+        this.maxDetailScroll = CodexCanvasRenderer.drawScaledWrappedLines(g, this.font,
                 es ? topic.bulletsEs() : topic.bulletsEn(),
-                x + 8, textY + 1, w - 16, y + h - 4, 0.80F, 0xFFE2E8F0);
+                x + 8, textY + 1, w - 16, y + h - 4, 0.80F, 0xFFE2E8F0,
+                this.detailScroll, accent);
+        this.detailScroll = Math.clamp(this.detailScroll, 0, this.maxDetailScroll);
     }
 
     @Override

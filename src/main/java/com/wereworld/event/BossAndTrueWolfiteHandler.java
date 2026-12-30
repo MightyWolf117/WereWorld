@@ -13,6 +13,8 @@ import com.wereworld.entity.NyxarBossEntity;
 import com.wereworld.registry.ModBlocks;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
+import com.wereworld.rpg.RpgStatsManager;
+import com.wereworld.rpg.RpgStatsProfile;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -346,31 +349,41 @@ public class BossAndTrueWolfiteHandler {
                 float baseHeal = player.getMaxHealth() * 0.50F;
                 player.setHealth(Math.max(1.0F, baseHeal));
 
-                // 2. Elimina a todas las entidades hostiles en un radio de 50 bloques (300% de su vida máxima)
+                // 2. Golpea a todas las entidades hostiles en un radio de 50 bloques con 80% del Ataque + 20% de la Vida Máxima del jugador
+                RpgStatsProfile profile = RpgStatsManager.getProfile(player);
+                double playerAttack = Math.max(0.0D, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                double playerMaxHp = Math.max(1.0D, player.getMaxHealth());
+                float burstDmg = (float) Math.max(1.0D, (playerAttack * 0.80D) + (playerMaxHp * 0.20D));
+
                 List<LivingEntity> hostiles = sl.getEntitiesOfClass(
                         LivingEntity.class,
                         player.getBoundingBox().inflate(50.0),
                         e -> e.isAlive() && e != player && (e instanceof Enemy));
 
+                int hitCount = 0;
                 float totalDamageApplied = 0.0F;
                 for (LivingEntity hostile : hostiles) {
-                    float dmg = hostile.getMaxHealth() * 3.0F;
-                    hostile.hurtServer(sl, sl.damageSources().playerAttack(player), dmg);
-                    totalDamageApplied += dmg;
-                    sl.sendParticles(ParticleTypes.EXPLOSION, hostile.getX(), hostile.getY() + 1.0, hostile.getZ(), 2, 0.3, 0.3, 0.3, 0.05);
+                    if (hostile.hurtServer(sl, sl.damageSources().playerAttack(player), burstDmg)) {
+                        hitCount++;
+                        totalDamageApplied += burstDmg;
+                        sl.sendParticles(ParticleTypes.EXPLOSION, hostile.getX(), hostile.getY() + 1.0, hostile.getZ(), 2, 0.3, 0.3, 0.3, 0.05);
+                    }
                 }
 
                 // 3. Curar al jugador por el valor de daño aplicado; el excedente sobre la vida máxima se convierte
-                // en Absorción durante 10 minutos (12,000 ticks) al 50% de efectividad.
+                // en Absorción durante 10 minutos (12,000 ticks) al 50% de efectividad (respetando el tope global).
                 float missingHealth = Math.max(0.0F, player.getMaxHealth() - player.getHealth());
                 float directHeal = Math.min(missingHealth, totalDamageApplied);
                 player.heal(directHeal);
                 float overflowHeal = Math.max(0.0F, totalDamageApplied - directHeal);
                 if (overflowHeal > 0.0F) {
-                    float absorptionPoints = overflowHeal * 0.50F;
+                    float maxCap = (float) profile.getMaxAbsorptionCap();
+                    float absorptionPoints = Math.min(maxCap, overflowHeal * 0.50F);
                     int amplifier = Math.min(255, Math.max(0, (int) (absorptionPoints / 4.0F) - 1));
+                    RpgStatsManager.enforceAbsorptionCap(player, profile);
                     player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 12000, amplifier, false, true, true));
-                    player.setAbsorptionAmount(Math.min(1024.0F, absorptionPoints));
+                    player.setAbsorptionAmount(absorptionPoints);
+                    RpgStatsManager.enforceAbsorptionCap(player, profile);
                 }
 
                 // 4. Registrar Desbordamiento Arcano en el SavedData global del mundo por 30 minutos (36,000 ticks)
@@ -380,7 +393,7 @@ public class BossAndTrueWolfiteHandler {
                 // Efectos audiovisuales
                 sl.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.5F, 0.7F);
                 sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 60, 1.5, 1.5, 1.5, 0.15);
-                player.sendSystemMessage(Component.translatable("message.wereworld.apex_predator_triggered", hostiles.size()));
+                player.sendSystemMessage(Component.translatable("message.wereworld.apex_predator_triggered", hitCount));
             }
         }
     }

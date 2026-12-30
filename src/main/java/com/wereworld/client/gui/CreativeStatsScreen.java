@@ -72,11 +72,12 @@ public class CreativeStatsScreen extends WereWorldScreen {
         this.addRenderableWidget(Button.builder(getToggleText(), b -> {
                     creativeOverride = !creativeOverride;
                     b.setMessage(getToggleText());
+                    sendValues(creativeOverride);
                 })
                 .bounds(cx - 135, btnY, 130, 20)
                 .build());
 
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.wereworld.creative_stats.apply"), b -> sendValues(true))
+        this.addRenderableWidget(Button.builder(Component.translatable("gui.wereworld.creative_stats.apply"), b -> sendValues(this.creativeOverride))
                 .bounds(cx + 5, btnY, 130, 20)
                 .build());
 

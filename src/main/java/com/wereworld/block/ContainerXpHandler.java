@@ -38,7 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Rastrea, sincroniza y permite recolectar la XP acumulada en Hornos vanilla,
- * Fundidora, Horno de Pan y Tolvas conectadas hacia arriba (incluyendo cadenas verticales),
+ * Fundidora, Horno de Pan y Tolvas conectadas hacia arriba (incluyendo cadenas
+ * verticales),
  * sin necesidad de retirar el ítem cocinado.
  */
 @EventBusSubscriber(modid = WereWorld.MODID)
@@ -68,8 +69,10 @@ public final class ContainerXpHandler {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
-        if (sp.tickCount % 10 != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer sp))
+            return;
+        if (sp.tickCount % 10 != 0)
+            return;
         AbstractContainerMenu menu = sp.containerMenu;
         if (isSupportedMenu(menu)) {
             syncForOpenMenu(sp, menu, false);
@@ -84,7 +87,8 @@ public final class ContainerXpHandler {
     }
 
     private static void syncForOpenMenu(ServerPlayer sp, AbstractContainerMenu menu, boolean force) {
-        if (!(sp.level() instanceof ServerLevel sl) || !isSupportedMenu(menu)) return;
+        if (!(sp.level() instanceof ServerLevel sl) || !isSupportedMenu(menu))
+            return;
 
         BlockEntity source = resolveXpSource(sl, menu);
         boolean hasSource = source != null;
@@ -103,8 +107,10 @@ public final class ContainerXpHandler {
 
     public static void collectXpFromOpenMenu(ServerPlayer sp, int containerId) {
         AbstractContainerMenu menu = sp.containerMenu;
-        if (menu == null || menu.containerId != containerId || !isSupportedMenu(menu)) return;
-        if (!(sp.level() instanceof ServerLevel sl)) return;
+        if (menu == null || menu.containerId != containerId || !isSupportedMenu(menu))
+            return;
+        if (!(sp.level() instanceof ServerLevel sl))
+            return;
 
         BlockEntity source = resolveXpSource(sl, menu);
         if (source == null) {
@@ -127,7 +133,8 @@ public final class ContainerXpHandler {
             oven.awardStoredExperience(sp);
         } else if (source instanceof AbstractFurnaceBlockEntity furnace) {
             awarded = Mth.floor(stored);
-            furnace.getRecipesToAwardAndPopExperience(sl, sp.position());
+            furnace.awardUsedRecipesAndPopExperience(sp);
+            furnace.setChanged();
         }
 
         sp.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.0F + sp.getRandom().nextFloat() * 0.2F);
@@ -157,15 +164,18 @@ public final class ContainerXpHandler {
     }
 
     /**
-     * Sube desde una tolva (atravesando hasta {@link #MAX_HOPPER_CHAIN_UP} tolvas apiladas)
-     * para localizar un Horno vanilla, Fundidora (LEFT o RIGHT) u Horno de Pan alimentándola.
+     * Sube desde una tolva (atravesando hasta {@link #MAX_HOPPER_CHAIN_UP} tolvas
+     * apiladas)
+     * para localizar un Horno vanilla, Fundidora (LEFT o RIGHT) u Horno de Pan
+     * alimentándola.
      */
     private static @Nullable BlockEntity findXpSourceAbove(ServerLevel sl, BlockPos startPos) {
         BlockPos cur = startPos;
         for (int i = 0; i < MAX_HOPPER_CHAIN_UP; i++) {
             BlockPos above = cur.above();
             BlockEntity be = sl.getBlockEntity(above);
-            if (be instanceof AbstractFurnaceBlockEntity || be instanceof FoundryBlockEntity || be instanceof BreadOvenBlockEntity) {
+            if (be instanceof AbstractFurnaceBlockEntity || be instanceof FoundryBlockEntity
+                    || be instanceof BreadOvenBlockEntity) {
                 return be;
             }
             BlockState aboveState = sl.getBlockState(above);
@@ -193,11 +203,13 @@ public final class ContainerXpHandler {
         }
         if (source instanceof AbstractFurnaceBlockEntity furnace) {
             var map = ((AbstractFurnaceAccessor) furnace).wereworld$getRecipesUsed();
-            if (map == null || map.isEmpty()) return 0.0F;
+            if (map == null || map.isEmpty())
+                return 0.0F;
             float total = 0.0F;
             for (var entry : map.reference2IntEntrySet()) {
                 int count = entry.getIntValue();
-                if (count <= 0) continue;
+                if (count <= 0)
+                    continue;
                 var opt = sl.recipeAccess().byKey(entry.getKey());
                 if (opt.isPresent() && opt.get().value() instanceof AbstractCookingRecipe cooking) {
                     total += Math.max(0.0F, cooking.experience()) * count;

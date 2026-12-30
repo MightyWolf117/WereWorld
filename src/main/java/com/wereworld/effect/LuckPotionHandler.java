@@ -1,6 +1,7 @@
 package com.wereworld.effect;
 
 import com.wereworld.WereWorld;
+import com.wereworld.mixin.MobEffectInstanceAccessor;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -42,7 +43,7 @@ public class LuckPotionHandler {
         MobEffectInstance old = event.getOldEffectInstance();
         if (old == null || old.getEffect().value() != MobEffects.LUCK.value()) {
             if (!incoming.isInfiniteDuration() && incoming.getDuration() > MAX_LUCK_DURATION_TICKS) {
-                incoming.mapDuration(d -> MAX_LUCK_DURATION_TICKS);
+                ((MobEffectInstanceAccessor) incoming).wereworld$setDuration(MAX_LUCK_DURATION_TICKS);
             }
             return;
         }
@@ -51,15 +52,15 @@ public class LuckPotionHandler {
             if (!old.isInfiniteDuration() && !incoming.isInfiniteDuration()) {
                 int combined = (int) Math.min((long) MAX_LUCK_DURATION_TICKS,
                         (long) old.getDuration() + (long) incoming.getDuration());
-                incoming.mapDuration(d -> combined);
+                ((MobEffectInstanceAccessor) incoming).wereworld$setDuration(combined);
             }
         } else if (incoming.getAmplifier() > old.getAmplifier()) {
             if (!incoming.isInfiniteDuration() && incoming.getDuration() > MAX_LUCK_DURATION_TICKS) {
-                incoming.mapDuration(d -> MAX_LUCK_DURATION_TICKS);
+                ((MobEffectInstanceAccessor) incoming).wereworld$setDuration(MAX_LUCK_DURATION_TICKS);
             }
             // Evita que vanilla empuje el efecto de nivel menor a hiddenEffect si su duración era mayor
             if (!old.isInfiniteDuration() && !incoming.isInfiniteDuration() && incoming.getDuration() < old.getDuration()) {
-                old.mapDuration(d -> 0);
+                ((MobEffectInstanceAccessor) old).wereworld$setDuration(0);
             }
         }
     }

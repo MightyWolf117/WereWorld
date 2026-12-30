@@ -12,6 +12,7 @@ import com.unlimited.handler.EntityStatsHandler;
 import com.unlimited.handler.EntityStatsHandler.EntityStatSheet;
 import com.wereworld.WereWorld;
 import com.wereworld.integration.UnlimitedBridge;
+import com.wereworld.lycanthropy.LycanthropyManager;
 import com.wereworld.network.SyncRpgStatsPayload;
 import com.wereworld.registry.ModMobEffects;
 
@@ -23,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,12 +34,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -136,12 +140,22 @@ public class RpgStatsManager {
         double rawDef = VanillaSanitizer.nonNegative(defAttr != null ? defAttr.getValue() : 0.0, 0.0);
         double rawAtk = VanillaSanitizer.nonNegative(atkAttr != null ? atkAttr.getValue() : 1.0, 1.0);
 
+        double lycanHp = getModifierAmount(hpAttr, LycanthropyManager.HEALTH_MODIFIER_ID);
+        double lycanDef = getModifierAmount(defAttr, LycanthropyManager.ARMOR_MODIFIER_ID);
+        double lycanAtk = getModifierAmount(atkAttr, LycanthropyManager.ATTACK_MODIFIER_ID);
+
+        double vanillaDef = Math.max(0.0, rawDef - lycanDef);
+        double vanillaAtk = Math.max(0.0, rawAtk - lycanAtk);
+
         boolean changed = Math.abs(profile.baseMaxHealth - rawHp) > 0.0001
-                || Math.abs(profile.baseDefense - rawDef) > 0.0001
-                || Math.abs(profile.baseAttack - rawAtk) > 0.0001;
+                || Math.abs(profile.baseDefense - vanillaDef) > 0.0001
+                || Math.abs(profile.baseAttack - vanillaAtk) > 0.0001;
         profile.baseMaxHealth = rawHp;
-        profile.baseDefense = rawDef;
-        profile.baseAttack = rawAtk;
+        profile.baseDefense = vanillaDef;
+        profile.baseAttack = vanillaAtk;
+        profile.lycanFlatMaxHealth = lycanHp;
+        profile.lycanFlatDefense = lycanDef;
+        profile.lycanFlatAttack = lycanAtk;
         if (changed) {
             data.setDirty();
         }
@@ -149,8 +163,8 @@ public class RpgStatsManager {
         // Registrar snapshot base aislado y ejecutar todas las reglas en EntityStatsHandler
         EntityStatSheet sheet = EntityStatsHandler.getStats(player);
         sheet.recordBaseSnapshot(UnlimitedBridge.BASE_HP_SNAPSHOT, rawHp);
-        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_DEF_SNAPSHOT, rawDef);
-        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_ATK_SNAPSHOT, rawAtk);
+        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_DEF_SNAPSHOT, vanillaDef);
+        sheet.recordBaseSnapshot(UnlimitedBridge.BASE_ATK_SNAPSHOT, vanillaAtk);
         sheet = EntityStatsHandler.recalculate(player);
 
         // 2. Aplicar únicamente el delta sanitizado sobre los atributos vanilla/NeoForge
@@ -158,17 +172,14 @@ public class RpgStatsManager {
         double finalDef = sheet.get(UnlimitedBridge.STAT_DEFENSE, profile.getFinalDefense());
         double finalAtk = sheet.get(UnlimitedBridge.STAT_ATTACK, profile.getFinalAttack());
 
-        applyDeltaModifier(player, Attributes.MAX_HEALTH, RPG_MAX_HEALTH_ID, finalHp - rawHp, true);
+        applyDeltaModifier(player, Attributes.MAX_HEALTH, RPG_MAX_HEALTH_ID, finalHp - (rawHp + lycanHp), true);
         applyDeltaModifier(player, Attributes.ARMOR, RPG_DEFENSE_ID, finalDef - rawDef, false);
         applyDeltaModifier(player, Attributes.ATTACK_DAMAGE, RPG_ATTACK_ID, finalAtk - rawAtk, false);
         if (profile.diamondBonusRange > 0.0) {
             EntityStatsHandler.applyModifier(player, Attributes.ENTITY_INTERACTION_RANGE, RPG_DIAMOND_RANGE_ID,
                     Math.min(64.0, profile.diamondBonusRange), AttributeModifier.Operation.ADD_VALUE, false);
         }
-        if (profile.unleashedLycanthropyActive || player.getAbsorptionAmount() > 0.0F) {
-            EntityStatsHandler.applyModifier(player, Attributes.MAX_ABSORPTION, RPG_MAX_ABSORPTION_ID,
-                    Math.max(60.0, finalHp), AttributeModifier.Operation.ADD_VALUE, false);
-        }
+        enforceAbsorptionCap(player, profile);
 
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
@@ -176,6 +187,24 @@ public class RpgStatsManager {
 
         syncToClient(player, profile, now);
         com.wereworld.enchantment.EnchantmentEffectsHandler.syncCombatIndicators(player);
+    }
+
+    private static double getModifierAmount(AttributeInstance attr, Identifier id) {
+        if (attr == null) return 0.0;
+        AttributeModifier mod = attr.getModifier(id);
+        return mod != null ? mod.amount() : 0.0;
+    }
+
+    public static void enforceAbsorptionCap(ServerPlayer player, RpgStatsProfile profile) {
+        if (player == null || profile == null) return;
+        double maxAbsorbCap = VanillaSanitizer.nonNegative(profile.getMaxAbsorptionCap(), 60.0);
+        EntityStatsHandler.removeModifier(player, Attributes.MAX_ABSORPTION, RPG_MAX_ABSORPTION_ID);
+        AttributeInstance maxAbsAttr = player.getAttribute(Attributes.MAX_ABSORPTION);
+        double rawMaxAbs = maxAbsAttr != null ? maxAbsAttr.getValue() : 0.0;
+        applyDeltaModifier(player, Attributes.MAX_ABSORPTION, RPG_MAX_ABSORPTION_ID, maxAbsorbCap - rawMaxAbs, false);
+        if (player.getAbsorptionAmount() > (float) maxAbsorbCap) {
+            player.setAbsorptionAmount((float) maxAbsorbCap);
+        }
     }
 
     private static void applyDeltaModifier(ServerPlayer player, Holder<Attribute> attr, Identifier id, double delta, boolean persistent) {
@@ -189,7 +218,13 @@ public class RpgStatsManager {
         int flags = (p.hasApexPassive ? 1 : 0)
                 | (p.hasSpiritMagic ? 2 : 0)
                 | (p.hasImmovableWall ? 4 : 0)
-                | (p.hasOkamiGod ? 8 : 0);
+                | (p.hasOkamiGod ? 8 : 0)
+                | (p.isApexActive() ? 16 : 0)
+                | (p.isSpiritMagicActive() ? 32 : 0)
+                | (p.isImmovableWallActive() ? 64 : 0)
+                | (p.isOkamiGodActive() ? 128 : 0)
+                | (((p.activeSkillBranch + 1) & 0x7) << 8)
+                | (p.creativeOverride ? 2048 : 0);
         int fortCd = (int) Math.max(0L, p.fortressCooldownUntil - now);
         int okamiCd = (int) Math.max(0L, p.okamiCooldownUntil - now);
 
@@ -252,11 +287,30 @@ public class RpgStatsManager {
     }
 
     @SubscribeEvent
+    public static void onPlayerChangeGameMode(PlayerEvent.PlayerChangeGameModeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            if (event.getNewGameMode() != GameType.CREATIVE
+                    && sp.getPersistentData().getBooleanOr("wereworld_creative_stats_active", false)) {
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§e[Override Creativo Activo] §7Tus stats siguen fijadas manualmente para pruebas (desactívalo en Creativo)."));
+            }
+            recalculateAndApply(sp);
+        }
+    }
+
+    @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             recalculateAndApply(sp);
             }
         }
+
+    @SubscribeEvent
+    public static void onMobEffectAdded(MobEffectEvent.Added event) {
+        if (event.getEntity() instanceof ServerPlayer sp && event.getEffectInstance().is(MobEffects.ABSORPTION)) {
+            enforceAbsorptionCap(sp, getProfile(sp));
+        }
+    }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -275,7 +329,7 @@ public class RpgStatsManager {
         }
 
         // 1. Gestión de Mura Inamovible / Fortaleza
-        if (p.hasImmovableWall) {
+        if (p.isImmovableWallActive()) {
             if (now >= p.fortressCooldownUntil) {
                 if (!sp.hasEffect(ModMobEffects.FORTRESS)) {
                     sp.addEffect(new MobEffectInstance(ModMobEffects.FORTRESS, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
@@ -287,10 +341,13 @@ public class RpgStatsManager {
                     p.fortressDefenseStacks++;
                     }
                 }
-            }
+        } else if (sp.hasEffect(ModMobEffects.FORTRESS)) {
+            sp.removeEffect(ModMobEffects.FORTRESS);
+            p.fortressDefenseStacks = 0;
+        }
 
         // 2. Gestión de Ōkami no kami + curación diferida del excedente de robo de vida
-        if (p.hasOkamiGod) {
+        if (p.isOkamiGodActive()) {
             if (now >= p.okamiCooldownUntil && !sp.hasEffect(ModMobEffects.OKAMI_NO_KAMI)) {
                 sp.addEffect(new MobEffectInstance(ModMobEffects.OKAMI_NO_KAMI, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
                 }
@@ -302,10 +359,12 @@ public class RpgStatsManager {
                 data.setDirty();
                 sl.sendParticles(ParticleTypes.HEART, sp.getX(), sp.getY() + 1.2, sp.getZ(), 4, 0.3, 0.3, 0.3, 0.02);
                 }
-            }
+        } else if (sp.hasEffect(ModMobEffects.OKAMI_NO_KAMI)) {
+            sp.removeEffect(ModMobEffects.OKAMI_NO_KAMI);
+        }
 
         // 3. Magia Licántropa: consumir 1 Botella de XP cada 2s (40 ticks) en batalla y acumular 5x XP en enemigo cercano
-        if (p.hasSpiritMagic && sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC)) {
+        if (p.isSpiritMagicActive() && sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC)) {
             if (sp.tickCount % 40 == 0) {
                 consumeXpBottleInBattle(sp, sl, p);
                 }
@@ -316,10 +375,15 @@ public class RpgStatsManager {
             p.spiritMagicDefense = 0.0;
             }
 
-        // 4. Recálculo periódico cada 20 ticks
+        // 4. Recálculo periódico cada 20 ticks y tope estricto de absorción global
         if (sp.tickCount % 20 == 0) {
             recalculateAndApply(sp);
+        } else {
+            double maxAbsCap = p.getMaxAbsorptionCap();
+            if (sp.getAbsorptionAmount() > (float) maxAbsCap + 0.001F || sp.getMaxAbsorption() > (float) maxAbsCap + 0.01F) {
+                enforceAbsorptionCap(sp, p);
             }
+        }
 
         // 3. Regeneración forzada RPG (50/50): 1 saturación = 0.5 corazón (1.0 HP); sin saturación, 2 hambre = 0.5 corazón
         if (sp.getHealth() < sp.getMaxHealth() && sp.isAlive() && !sp.isCreative() && !sp.isSpectator()) {
@@ -384,7 +448,7 @@ public class RpgStatsManager {
      * +0.5% Resistencia -> al tope (100%), otorga hasta 50 Defensa -> por encima, repara 1% de herramientas/armadura.
      */
     public static void applySpiritMagicXpBonus(ServerPlayer sp, RpgStatsProfile p, int xpAmount) {
-        if (!p.hasSpiritMagic || !sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC) || xpAmount <= 0) {
+        if (!p.isSpiritMagicActive() || !sp.hasEffect(ModMobEffects.LYCANTHROPIC_MAGIC) || xpAmount <= 0) {
             return;
             }
         p.spiritMagicXpCounter += xpAmount;

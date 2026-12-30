@@ -17,6 +17,8 @@ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.Locale;
+
 public class LycanthropeScreen extends UnlimitedContainerScreen<LycanthropeMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(WereWorld.MODID, "textures/gui/lycanthrope_screen.png");
 
@@ -537,10 +539,12 @@ public class LycanthropeScreen extends UnlimitedContainerScreen<LycanthropeMenu>
 
     private void renderProgressionTab(GuiGraphicsExtractor extractor, int x, int y) {
         int lvl = ClientProgressionData.progLevel;
-        extractor.text(this.font, "§eNivel de Progresión: §f" + lvl + "/100 §7(+" + (lvl * 5) + "% Pasivo)", x + 12, y + 52, 0xFFFFFFFF, true);
+        extractor.text(this.font, "§eNivel de Progresión: §f" + lvl + "/100 §7(Hitos +15%: " + (lvl / 25) + "/4)", x + 12, y + 52, 0xFFFFFFFF, true);
         extractor.text(this.font, "§7XP Progresión: §f" + ClientProgressionData.progXp + " / " + ClientProgressionData.progXpNext, x + 12, y + 64, 0xFFCCCCCC, true);
         extractor.text(this.font, "§aPuntos Disponibles: §f" + ClientProgressionData.skillPoints + " §7(3/nivel)", x + 12, y + 76, 0xFF88FF88, true);
-        extractor.text(this.font, "§7Invertidos: §cAtq +" + ClientProgressionData.invAttack + "% §7| §bDef +" + ClientProgressionData.invDefense + "% §7| §aVida +" + ClientProgressionData.invLife + "%", x + 12, y + 90, 0xFFDDDDDD, true);
+        extractor.text(this.font, String.format(Locale.ROOT, "§7Invertidos: §cAtq +%.1f%% §7| §bDef +%.1f%% §7| §aVida +%.1f%%",
+                ClientProgressionData.invAttack * 0.2, ClientProgressionData.invDefense * 0.2, ClientProgressionData.invLife * 0.2),
+                x + 12, y + 90, 0xFFDDDDDD, true);
 
         extractor.text(this.font, "§cAtaque", x + 14, y + 108, 0xFFF87171, true);
         extractor.text(this.font, "§bDefensa", x + 14, y + 125, 0xFF38BDF8, true);

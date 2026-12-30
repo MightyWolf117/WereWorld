@@ -21,7 +21,15 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
     private Button[] tabButtons = new Button[4];
     private Button buy1Button;
     private Button buy5Button;
+    private Button activateBranchButton;
     private Button unlockUltButton;
+
+    private static final String[] TAB_KEYS = {
+            "gui.wereworld.skill.tab_predation",
+            "gui.wereworld.skill.tab_mysticism",
+            "gui.wereworld.skill.tab_dusk",
+            "gui.wereworld.skill.tab_okami"
+    };
 
     public RpgSkillTreeScreen(RpgSkillTreeMenu menu, Inventory playerInventory, Component title) {
         super(Identifier.fromNamespaceAndPath(WereWorld.MODID, "rpg_skill_tree"), menu, playerInventory, title, 340, 244);
@@ -44,35 +52,34 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
         int x = this.leftPos;
         int y = this.topPos;
 
-        String[] keys = {
-                "gui.wereworld.skill.tab_predation",
-                "gui.wereworld.skill.tab_mysticism",
-                "gui.wereworld.skill.tab_dusk",
-                "gui.wereworld.skill.tab_okami"
-        };
         int tabW = 78;
         for (int i = 0; i < 4; i++) {
             final int idx = i;
             this.tabButtons[i] = this.addRenderableWidget(
-                    Button.builder(Component.translatable(keys[i]), b -> switchTab(idx))
+                    Button.builder(Component.translatable(TAB_KEYS[i]), b -> switchTab(idx))
                             .bounds(x + 10 + i * (tabW + 3), y + 24, tabW, 18)
                             .build()
             );
         }
 
         this.buy1Button = this.addRenderableWidget(
-                Button.builder(Component.translatable("gui.wereworld.skill.buy1"), b -> clickBtn(this.currentTab))
-                        .bounds(x + 12, y + 114, 154, 18)
+                Button.builder(Component.translatable("gui.wereworld.skill.buy1_short"), b -> clickBtn(this.currentTab))
+                        .bounds(x + 12, y + 114, 96, 18)
                         .build()
         );
         this.buy5Button = this.addRenderableWidget(
-                Button.builder(Component.translatable("gui.wereworld.skill.buy5"), b -> clickBtn(10 + this.currentTab))
-                        .bounds(x + 174, y + 114, 154, 18)
+                Button.builder(Component.translatable("gui.wereworld.skill.buy5_short"), b -> clickBtn(10 + this.currentTab))
+                        .bounds(x + 112, y + 114, 96, 18)
+                        .build()
+        );
+        this.activateBranchButton = this.addRenderableWidget(
+                Button.builder(Component.translatable("gui.wereworld.skill.activate_branch"), b -> clickBtn(30 + this.currentTab))
+                        .bounds(x + 212, y + 114, 116, 18)
                         .build()
         );
         this.unlockUltButton = this.addRenderableWidget(
-                Button.builder(Component.translatable("gui.wereworld.skill.unlock_ult"), b -> clickBtn(20 + this.currentTab))
-                        .bounds(x + 60, y + 216, 220, 18)
+                Button.builder(Component.translatable("gui.wereworld.skill.unlock_ult"), b -> clickBtn(hasUlt(this.currentTab) ? 40 + this.currentTab : 20 + this.currentTab))
+                        .bounds(x + 40, y + 216, 260, 18)
                         .build()
         );
         refreshButtons();
@@ -92,9 +99,13 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
     private void refreshButtons() {
         for (int i = 0; i < 4; i++) {
             this.tabButtons[i].active = (i != this.currentTab);
+            boolean branchActive = (ClientRpgStatsData.activeSkillBranch == i);
+            Component base = Component.translatable(TAB_KEYS[i]);
+            this.tabButtons[i].setMessage(branchActive ? Component.literal("§a★ ").append(base) : base);
         }
         int steps = getSteps(this.currentTab);
         boolean unlockedUlt = hasUlt(this.currentTab);
+        boolean activeUlt = ClientRpgStatsData.isUltActive(this.currentTab);
         boolean okamiAllowed = this.currentTab != 3 || (ClientLycanthropyData.isLycanthrope
                 && ClientLycanthropyData.isAlpha
                 && ClientRpgStatsData.predationSteps >= 50
@@ -104,7 +115,31 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
 
         this.buy1Button.active = okamiAllowed && steps < 50;
         this.buy5Button.active = okamiAllowed && steps < 50;
-        this.unlockUltButton.active = okamiAllowed && !unlockedUlt;
+
+        boolean isThisBranchActive = (ClientRpgStatsData.activeSkillBranch == this.currentTab);
+        this.activateBranchButton.setMessage(Component.translatable(
+                isThisBranchActive ? "gui.wereworld.skill.deactivate_branch" : "gui.wereworld.skill.activate_branch"));
+        this.activateBranchButton.active = okamiAllowed && steps > 0;
+
+        if (!unlockedUlt) {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.unlock_ult"));
+            this.unlockUltButton.active = okamiAllowed;
+        } else if (activeUlt) {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.deactivate_ult"));
+            this.unlockUltButton.active = true;
+        } else if (this.currentTab == 3) {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.activate_ult_okami"));
+            this.unlockUltButton.active = okamiAllowed;
+        } else if (ClientRpgStatsData.activeOkamiGod) {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.ult_blocked_okami"));
+            this.unlockUltButton.active = false;
+        } else if (ClientRpgStatsData.getActiveUltCount() >= 2) {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.ult_limit_reached"));
+            this.unlockUltButton.active = false;
+        } else {
+            this.unlockUltButton.setMessage(Component.translatable("gui.wereworld.skill.activate_ult"));
+            this.unlockUltButton.active = true;
+        }
     }
 
     @Override
@@ -127,6 +162,11 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
         g.fill(x + 10, y + 46, x + 330, y + 108, 0xFF14101A);
         int steps = getSteps(this.currentTab);
         g.text(this.font, Component.translatable("gui.wereworld.skill.steps", steps, 50), x + 16, y + 51, 0xFFFFD54F, true);
+        boolean isThisBranchActive = (ClientRpgStatsData.activeSkillBranch == this.currentTab);
+        Component branchBadge = Component.translatable(
+                isThisBranchActive ? "gui.wereworld.skill.branch_active" : "gui.wereworld.skill.branch_inactive");
+        g.text(this.font, branchBadge, x + 322 - this.font.width(branchBadge), y + 51,
+                isThisBranchActive ? 0xFF4ADE80 : 0xFF94A3B8, true);
 
         // Barra de progreso 50 pasos
         int barW = 306;
@@ -145,23 +185,23 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
         switch (this.currentTab) {
             case 0 -> {
                 var b = SkillTreeData.getPredationTotal(steps);
-                summary1 = String.format("Ataque: +%.0f/30  |  Prob. Crít: +%.1f%%/40%%", b.flatAtk(), b.pctCritChance());
-                summary2 = String.format("Daño Crítico: +%.1f%%/50%%", b.pctCritDmg());
+                summary1 = String.format("Ataque: +%.0f/30  |  Crít base: +%.1f%%/40%%", b.flatAtk(), b.pctCritChance());
+                summary2 = String.format("Daño Crít base: +%.1f%%/50%%", b.pctCritDmg());
             }
             case 1 -> {
                 var b = SkillTreeData.getMysticismTotal(steps);
-                summary1 = String.format("Vida Máx: +%.1f/50  |  +%.1f%%/30%% HP", b.flatHp(), b.pctHp());
+                summary1 = String.format("Vida Máx: +%.1f/50  |  +%.1f%%/30%% HP base", b.flatHp(), b.pctHp());
                 summary2 = String.format("XP Obtenida: +%.0f%%/250%%", b.pctXpGain());
             }
             case 2 -> {
                 var b = SkillTreeData.getDuskTotal(steps);
-                summary1 = String.format("Defensa: +%.0f/40  |  +%.1f%%/40%% Def.", b.flatDef(), b.pctDef());
-                summary2 = String.format("Resistencia: +%.1f%%/20%%", b.pctRes());
+                summary1 = String.format("Defensa: +%.0f/40  |  +%.1f%%/40%% Def. base", b.flatDef(), b.pctDef());
+                summary2 = String.format("Resistencia base: +%.1f%%/20%%", b.pctRes());
             }
             case 3 -> {
                 var b = SkillTreeData.getOkamiTotal(steps);
-                summary1 = String.format("Todas las Stats: +%.1f%%/60%%", b.pctAllStats());
-                summary2 = String.format("Daño Recibido: +%.0f%%/250%%", b.pctDamageTaken());
+                summary1 = String.format("Todas las Stats (base): +%.1f%%/25%%", b.pctAllStats());
+                summary2 = String.format("Daño Recibido: +%.0f%%/60%%", b.pctDamageTaken());
                 boolean isLycan = ClientLycanthropyData.isLycanthrope;
                 boolean isAlpha = ClientLycanthropyData.isAlpha;
                 boolean all150 = ClientRpgStatsData.predationSteps >= 50
@@ -186,10 +226,12 @@ public class RpgSkillTreeScreen extends UnlimitedContainerScreen<RpgSkillTreeMen
         g.fill(x + 10, y + 137, x + 330, y + 212, 0xFF1A1324);
         String ultTitleKey = "gui.wereworld.skill.ult_title_" + this.currentTab;
         boolean hasUlt = hasUlt(this.currentTab);
-        g.text(this.font, Component.translatable(ultTitleKey), x + 16, y + 142, hasUlt ? 0xFF4ADE80 : 0xFFE9D5FF, true);
-        if (hasUlt) {
-            g.text(this.font, Component.translatable("gui.wereworld.skill.ult_owned"), x + 232, y + 142, 0xFF4ADE80, true);
-        }
+        boolean activeUlt = ClientRpgStatsData.isUltActive(this.currentTab);
+        g.text(this.font, Component.translatable(ultTitleKey), x + 16, y + 142,
+                activeUlt ? 0xFF4ADE80 : (hasUlt ? 0xFFFDE047 : 0xFFE9D5FF), true);
+        String ultRight = (hasUlt ? (activeUlt ? "§aACTIVA" : "§eINACTIVA") : "§7BLOQ.")
+                + " §7(" + ClientRpgStatsData.getActiveUltCount() + "/" + ClientRpgStatsData.getMaxActiveUlts() + ")";
+        g.text(this.font, ultRight, x + 322 - this.font.width(ultRight), y + 142, 0xFFE2E8F0, true);
 
         int ry = y + 155;
         var player = this.minecraft != null ? this.minecraft.player : null;

@@ -168,7 +168,7 @@ public class ProgressionScreen extends WereWorldScreen {
         int xp = ClientProgressionData.progXp;
         int xpNext = Math.max(1, ClientProgressionData.progXpNext);
         float xpRatio = lvl >= 100 ? 1.0F : Math.clamp((float) xp / xpNext, 0.0F, 1.0F);
-        g.text(this.font, String.format(Locale.ROOT, "Nivel %d / 100  (+%d%% Pasivo)", lvl, lvl * 5),
+        g.text(this.font, String.format(Locale.ROOT, "Nivel %d / 100  (Hitos +15%%: %d/4)", lvl, lvl / 25),
                 px + 16, py + 30, 0xFFFDE047, true);
         GothicUiHelper.drawSlantedMeter(g, px + 16, py + 44, WIN_W - 32, 9, 3.0F, xpRatio, xpRatio, 0xFFD97706, 0xDD0A070D, 0xFF78716C);
         g.centeredText(this.font, lvl >= 100 ? "NIVEL MÁXIMO" : (xp + " / " + xpNext + " XP Progresión"),
@@ -183,6 +183,13 @@ public class ProgressionScreen extends WereWorldScreen {
         drawCategoryRow(g, py + 82, "Ataque General", ClientProgressionData.invAttack, 0xFFF87171);
         drawCategoryRow(g, py + 106, "Defensa General", ClientProgressionData.invDefense, 0xFF38BDF8);
         drawCategoryRow(g, py + 130, "Vida General", ClientProgressionData.invLife, 0xFF4ADE80);
+
+        String h25 = (lvl >= 25 ? "§a" : "§8") + "Nv25:+15%HP";
+        String h50 = (lvl >= 50 ? "§c" : "§8") + "Nv50:+15%Atq";
+        String h75 = (lvl >= 75 ? "§b" : "§8") + "Nv75:+15%Def";
+        String h100 = (lvl >= 100 ? "§6" : "§8") + "Nv100:+15%Daño";
+        g.centeredText(this.font, h25 + " §7· " + h50 + " §7· " + h75 + " §7· " + h100,
+                px + WIN_W / 2, py + 150, 0xFFE2E8F0);
 
         // Bloque inferior: Agilidad y entrenamiento
         int agi = ClientProgressionData.agilityLevel;
@@ -200,7 +207,7 @@ public class ProgressionScreen extends WereWorldScreen {
     private void drawCategoryRow(GuiGraphicsExtractor g, int ry, String label, int invested, int accent) {
         UiShapes.fillChamferedPanel(g, px + 14, ry, 156, 18, 3.0F, 0xEE14101A, 0xF509070D, accent);
         g.text(this.font, label, px + 22, ry + 5, 0xFFF5ECE6, true);
-        String val = "+" + invested + "%";
+        String val = String.format(Locale.ROOT, "+%.1f%%", invested * 0.2);
         g.text(this.font, val, px + 164 - this.font.width(val), ry + 5, accent, true);
     }
 }

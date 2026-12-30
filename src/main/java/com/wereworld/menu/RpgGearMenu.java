@@ -6,8 +6,10 @@ import com.wereworld.registry.ModDataComponents;
 import com.wereworld.registry.ModDataComponents.AccessoryData;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMenus;
+import com.wereworld.rpg.RpgStatsManager;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -129,6 +131,9 @@ public class RpgGearMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         this.clearContainer(player, this.workContainer);
+        if (player instanceof ServerPlayer sp) {
+            RpgStatsManager.recalculateAndApply(sp);
+        }
     }
 
     @Override

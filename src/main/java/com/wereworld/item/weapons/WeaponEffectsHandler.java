@@ -2,6 +2,7 @@ package com.wereworld.item.weapons;
 
 import com.wereworld.WereWorld;
 import com.wereworld.entity.WerewolfEntity;
+import com.wereworld.item.HuntingBagItem;
 import com.wereworld.lycanthropy.LycanthropyManager;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMobEffects;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +38,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -256,11 +260,7 @@ public class WeaponEffectsHandler {
         for (ItemEntity drop : event.getDrops()) {
             ItemStack stack = drop.getItem();
             if (!stack.isEmpty()) {
-                net.minecraft.nbt.CompoundTag tag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                        net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
-                tag.putBoolean("wereworld_mob_drop", true);
-                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                        net.minecraft.world.item.component.CustomData.of(tag));
+                HuntingBagItem.registerObservedMobDrop(stack.getItem());
             }
         }
         if (event.getSource().getEntity() instanceof ServerPlayer sp) {
@@ -278,6 +278,37 @@ public class WeaponEffectsHandler {
                 }
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        boolean changed = false;
+        var inv = sp.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (HuntingBagItem.stripLegacyMobDropTag(inv.getItem(i))) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            inv.setChanged();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (!(event.getEntity() instanceof ServerPlayer)) return;
+        for (Slot slot : event.getContainer().slots) {
+            if (HuntingBagItem.stripLegacyMobDropTag(slot.getItem())) {
+                slot.setChanged();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemPickupPre(ItemEntityPickupEvent.Pre event) {
+        if (event.getPlayer().level().isClientSide()) return;
+        HuntingBagItem.stripLegacyMobDropTag(event.getItemEntity().getItem());
     }
 
     @SubscribeEvent

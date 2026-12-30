@@ -23,15 +23,17 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import java.util.Locale;
 
 /**
- * Panel lateral construido sobre Unlimited API ({@link GothicUiHelper}) para Hornos vanilla,
- * Fundidora, Horno de Pan y Tolvas: muestra la XP acumulada y permite recolectarla con un clic
+ * Panel lateral construido sobre Unlimited API ({@link GothicUiHelper}) para
+ * Hornos vanilla,
+ * Fundidora, Horno de Pan y Tolvas: muestra la XP acumulada y permite
+ * recolectarla con un clic
  * sin extraer el ítem cocinado.
  */
 @EventBusSubscriber(modid = WereWorld.MODID, value = Dist.CLIENT)
 public final class ContainerXpClientHandler {
 
-    private static final int PANEL_W = 94;
-    private static final int PANEL_H = 74;
+    public static final int PANEL_W = 94;
+    public static final int PANEL_H = 74;
 
     private static int activeContainerId = -1;
     private static float activeStoredXp = 0.0F;
@@ -55,10 +57,10 @@ public final class ContainerXpClientHandler {
                 || screen instanceof BreadOvenScreen;
     }
 
-    private static int[] getPanelBounds(AbstractContainerScreen<?> screen) {
+    public static int[] getPanelBounds(AbstractContainerScreen<?> screen) {
         int panelX = Math.min(screen.width - PANEL_W - 4, screen.getLeftPos() + screen.getImageWidth() + 6);
         int panelY = Math.max(6, Math.min(screen.height - PANEL_H - 6, screen.getTopPos() + 8));
-        return new int[]{panelX, panelY};
+        return new int[] { panelX, panelY };
     }
 
     @SubscribeEvent
@@ -106,7 +108,8 @@ public final class ContainerXpClientHandler {
 
         if (!hasSource) {
             String noSrc = Component.translatable("gui.wereworld.xp_no_source").getString();
-            CodexCanvasRenderer.drawCenteredScaledText(g, font, noSrc, px + PANEL_W * 0.5F, py + 24.0F, 0.70F, 0xFF94A3B8, false);
+            CodexCanvasRenderer.drawCenteredScaledText(g, font, noSrc, px + PANEL_W * 0.5F, py + 24.0F, 0.70F,
+                    0xFF94A3B8, false);
             GothicUiHelper.drawSlantedMeter(g, px + 8.0F, py + 37.0F, PANEL_W - 16.0F, 7.0F, 2.0F, 0.0F, 0.0F,
                     0xFF22C55E, 0xDD0A0C12, 0xFF475569);
             return;

@@ -107,13 +107,13 @@ public class SkillTreeData {
 
     /**
      * Rama 4: Ōkami no kami (50 pasos)
-     * - Máx por paso: +1% todas las estadísticas, +5% daño recibido.
-     * - Totales exactos al paso 50: +60% todas las estadísticas, +250% daño recibido.
+     * - Por paso: +0.5% todas las estadísticas (base), +1.2% daño recibido.
+     * - Totales exactos al paso 50: +25% todas las estadísticas (base), +60% daño recibido.
      */
     public static BranchBonus getOkamiTotal(int steps) {
         int s = Math.clamp(steps, 0, MAX_STEPS);
-        double allStats = (s == MAX_STEPS) ? 60.0 : (s * 1.2); // 50 * 1.2 = 60%
-        double dmgTaken = s * 5.0;                             // 50 * 5% = 250%
+        double allStats = (s == MAX_STEPS) ? 25.0 : (s * 0.5); // 50 * 0.5 = 25%
+        double dmgTaken = (s == MAX_STEPS) ? 60.0 : (s * 1.2); // 50 * 1.2 = 60%
         return new BranchBonus(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, dmgTaken, allStats);
     }
 }

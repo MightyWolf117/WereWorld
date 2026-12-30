@@ -174,6 +174,12 @@ public record SyncRpgStatsPayload(
             ClientRpgStatsData.hasSpiritMagic = (f & 2) != 0;
             ClientRpgStatsData.hasImmovableWall = (f & 4) != 0;
             ClientRpgStatsData.hasOkamiGod = (f & 8) != 0;
+            ClientRpgStatsData.activeApexPassive = (f & 16) != 0;
+            ClientRpgStatsData.activeSpiritMagic = (f & 32) != 0;
+            ClientRpgStatsData.activeImmovableWall = (f & 64) != 0;
+            ClientRpgStatsData.activeOkamiGod = (f & 128) != 0;
+            ClientRpgStatsData.activeSkillBranch = ((f >> 8) & 0x7) - 1;
+            ClientRpgStatsData.creativeStatsActive = (f & 2048) != 0;
             ClientRpgStatsData.fortressCooldownTicks = payload.fortressCooldownTicks();
             ClientRpgStatsData.okamiCooldownTicks = payload.okamiCooldownTicks();
             ClientRpgStatsData.ironSetPieces = payload.ironSetPieces();

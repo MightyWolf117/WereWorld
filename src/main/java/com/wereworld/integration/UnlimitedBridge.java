@@ -68,6 +68,7 @@ public final class UnlimitedBridge {
 
         AttributeLimitHandler.setBounds(Attributes.MAX_HEALTH, 1.0D, 1_000_000.0D);
         AttributeLimitHandler.setBounds(Attributes.ATTACK_DAMAGE, 0.0D, 1_000_000.0D);
+        AttributeLimitHandler.setBounds(Attributes.MAX_ABSORPTION, 0.0D, 1_000_000.0D);
         AttributeLimitHandler.unlimit(Attributes.ARMOR);
         AttributeLimitHandler.unlimit(Attributes.ARMOR_TOUGHNESS);
         AttributeLimitHandler.unlimit(Attributes.LUCK);
@@ -104,9 +105,9 @@ public final class UnlimitedBridge {
 
                     var resEffect = player.getEffect(MobEffects.RESISTANCE);
                     if (resEffect != null) {
-                        profile.gearPctResistance += (resEffect.getAmplifier() + 1) * 20.0;
+                        profile.gearFlatResistance += (resEffect.getAmplifier() + 1) * 20.0;
                     }
-                    if (profile.hasApexPassive || player.hasEffect(ModMobEffects.APEX_PREDATOR)) {
+                    if (profile.isApexActive() || player.hasEffect(ModMobEffects.APEX_PREDATOR)) {
                         double maxHpNow = Math.max(1.0, player.getMaxHealth());
                         double hpPctRemaining = Math.clamp(player.getHealth() / maxHpNow, 0.0, 1.0) * 100.0;
                         double hpPctMissing = Math.max(0.0, 100.0 - hpPctRemaining);
@@ -117,7 +118,7 @@ public final class UnlimitedBridge {
 
                     double lifeMult = 1.0 + NutritionManager.getDietLifeBonusMultiplier(player)
                             + (ProgressionManager.getInvestedLifeCategoryPct(player) / 100.0);
-                    double okamiLuck = (profile.hasOkamiGod ? 30.0 : 0.0) + profile.gearFlatLuck;
+                    double okamiLuck = (profile.isOkamiGodActive() ? 30.0 : 0.0) + profile.gearFlatLuck;
                     AttributeInstance luckAttr = player.getAttribute(Attributes.LUCK);
                     if (luckAttr != null && okamiLuck > 0.0) {
                         EntityStatsHandler.applyModifier(player, Attributes.LUCK, RpgStatsManager.RPG_LUCK_ID,
@@ -145,6 +146,9 @@ public final class UnlimitedBridge {
                     profile.finalDamageDealtPct = (isWerewolf && wildLevel >= 51 && wildMult > 0)
                             ? (Math.min(99, wildLevel) - 50) * (double) wildMult
                             : 0.0;
+                    if (profile.progLevel >= 100) {
+                        profile.finalDamageDealtPct += 15.0;
+                    }
 
                     sheet.setBase(EntityStatsHandler.STAT_LIFESTEAL, lifesteal);
                     sheet.setBase(STAT_LUCK, baseLuck);
@@ -195,8 +199,14 @@ public final class UnlimitedBridge {
                         }
                     }
 
-                    if (profile.luckySevenActive && profile.finalLuck > 30.0) {
-                        profile.luckySevenDropBonusPct += Math.floor((profile.finalLuck - 30.0) / 2.0) * 3.0;
+                    if (profile.luckySevenActive) {
+                        if (profile.finalLuck > 30.0) {
+                            profile.luckySevenDropBonusPct += Math.floor((profile.finalLuck - 30.0) / 2.0) * 3.0;
+                        }
+                        profile.luckySevenDropBonusPct = Math.min(RpgStatsProfile.LUCKY_SEVEN_MAX_DROP_PCT,
+                                profile.luckySevenDropBonusPct);
+                        profile.luckySevenMitigationChancePct = RpgStatsProfile.computeLuckySevenMitigationChance(
+                                profile.goldSetPieces, profile.finalLuck);
                     }
 
                     if (profile.diamondHardnessActive) {
@@ -218,7 +228,7 @@ public final class UnlimitedBridge {
                         profile.finalLuck = VanillaSanitizer.finite(cpd.getDoubleOr("wereworld_cs_luck", 0.0), 0.0);
                         profile.creativeAtk = VanillaSanitizer.nonNegative(cpd.getDoubleOr("wereworld_cs_atk", 1.0), 1.0);
                         profile.creativePierce = VanillaSanitizer.clampFinite(cpd.getDoubleOr("wereworld_cs_pierce", 0.0), 0.0, 100.0, 0.0);
-                        profile.creativeCc = VanillaSanitizer.clampFinite(cpd.getDoubleOr("wereworld_cs_cc", 5.0), 0.0, 100.0, 5.0);
+                        profile.creativeCc = VanillaSanitizer.clampFinite(cpd.getDoubleOr("wereworld_cs_cc", 5.0), 0.0, RpgStatsProfile.MAX_CRIT_CHANCE, 5.0);
                         profile.creativeCd = VanillaSanitizer.nonNegative(cpd.getDoubleOr("wereworld_cs_cd", 50.0), 50.0);
                         profile.creativeDef = VanillaSanitizer.nonNegative(cpd.getDoubleOr("wereworld_cs_def", 0.0), 0.0);
                         profile.creativeRes = VanillaSanitizer.clampFinite(cpd.getDoubleOr("wereworld_cs_res", 0.0), 0.0, 95.0, 0.0);
@@ -248,7 +258,7 @@ public final class UnlimitedBridge {
                     double finalAtk = VanillaSanitizer.clampFinite(profile.getFinalAttack(), 0.0, 1_000_000.0, 1.0);
                     double finalRes = VanillaSanitizer.clampFinite(profile.getFinalResistance(), 0.0, 100.0, 0.0);
                     double finalPierce = VanillaSanitizer.clampFinite(profile.getFinalPiercing(), 0.0, 100.0, 0.0);
-                    double finalCc = VanillaSanitizer.clampFinite(profile.getFinalCritChance(), 0.0, 100.0, 5.0);
+                    double finalCc = VanillaSanitizer.clampFinite(profile.getFinalCritChance(), 0.0, RpgStatsProfile.MAX_CRIT_CHANCE, 5.0);
                     double finalCd = VanillaSanitizer.nonNegative(profile.getFinalCritDamage(), 50.0);
                     double finalCritRes = VanillaSanitizer.clampFinite(profile.getFinalCritResistance(), 0.0, 95.0, 0.0);
 
@@ -308,7 +318,9 @@ public final class UnlimitedBridge {
     }
 
     public static void ensureMaxAbsorptionAttribute(LivingEntity entity) {
-        if (entity != null) {
+        if (entity instanceof ServerPlayer sp) {
+            EntityStatsHandler.ensureAttribute(sp, Attributes.MAX_ABSORPTION, RpgStatsManager.getProfile(sp).getMaxAbsorptionCap());
+        } else if (entity != null) {
             EntityStatsHandler.ensureAttribute(entity, Attributes.MAX_ABSORPTION, Math.max(20.0D, entity.getMaxHealth()));
         }
     }

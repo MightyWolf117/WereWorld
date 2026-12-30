@@ -46,7 +46,7 @@ public class RpgAccessoryItem extends Item {
         DIAMOND("diamond", 0, 8, 0, 0, 0, 580, 12),
         NETHERITE("netherite", 15, 0, 0, 0, 0, 860, 15),
         WOLFITE("wolfite", 0, 0, 0, 0, 50, 1080, 18),
-        TRUE_WOLFITE("true_wolfite", 10, 10, 10, 0, 0, 1450, 22);
+        TRUE_WOLFITE("true_wolfite", 8, 8, 8, 0, 0, 1450, 22);
 
         public final String id;
         public final int baseHp;

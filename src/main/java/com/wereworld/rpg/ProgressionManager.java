@@ -25,6 +25,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ProgressionManager {
 
     public static final int MAX_LEVEL = 100;
+    public static final double SKILL_POINT_PCT = 0.2;
+    public static final int MAX_RESET_COST = 50;
     public static final String TAG_LEVEL = "wereworld_prog_level";
     public static final String TAG_XP = "wereworld_prog_xp";
     public static final String TAG_POINTS = "wereworld_skill_points";
@@ -42,8 +44,8 @@ public class ProgressionManager {
     }
 
     public static int getResetCost(ServerPlayer sp) {
-        int resets = sp.getPersistentData().getIntOr(TAG_RESETS, 0);
-        return 50 + resets * 10;
+        int resets = Math.max(0, sp.getPersistentData().getIntOr(TAG_RESETS, 0));
+        return Math.min(MAX_RESET_COST, 10 + resets * 2);
     }
 
     public static void grantProgressionXp(ServerPlayer sp, int amount) {
@@ -159,42 +161,31 @@ public class ProgressionManager {
 
     public static void applyProgressionBonuses(ServerPlayer sp, RpgStatsProfile profile) {
         var pd = sp.getPersistentData();
-        int level = getLevel(sp);
+        profile.progLevel = getLevel(sp);
 
-        // Cada nivel de progresión aumenta un +5% las bonificaciones, EXCEPTO Robo de Vida y Resistencia
-        if (level > 0) {
-            double lvlPct = level * 5.0;
-            profile.gearPctAttack += lvlPct;
-            profile.gearPctPiercing += lvlPct;
-            profile.gearPctCritChance += lvlPct;
-            profile.gearPctCritDamage += lvlPct;
-            profile.gearPctDefense += lvlPct;
-            profile.gearPctMaxHealth += lvlPct;
+        // Puntos invertidos por categoría general: +0.2% de los valores base a TODAS las stats de esa categoría
+        double invAtkPct = pd.getIntOr(TAG_INV_ATK, 0) * SKILL_POINT_PCT;
+        if (invAtkPct > 0.0) {
+            profile.gearPctAttack += invAtkPct;
+            profile.gearPctPiercing += invAtkPct;
+            profile.gearPctCritChance += invAtkPct;
+            profile.gearPctCritDamage += invAtkPct;
         }
 
-        // Puntos invertidos por categoría general: +1% a TODAS las stats de esa categoría
-        int invAtk = pd.getIntOr(TAG_INV_ATK, 0);
-        if (invAtk > 0) {
-            profile.gearPctAttack += invAtk;
-            profile.gearPctPiercing += invAtk;
-            profile.gearPctCritChance += invAtk;
-            profile.gearPctCritDamage += invAtk;
+        double invDefPct = pd.getIntOr(TAG_INV_DEF, 0) * SKILL_POINT_PCT;
+        if (invDefPct > 0.0) {
+            profile.gearPctDefense += invDefPct;
+            profile.gearPctResistance += invDefPct;
         }
 
-        int invDef = pd.getIntOr(TAG_INV_DEF, 0);
-        if (invDef > 0) {
-            profile.gearPctDefense += invDef;
-            profile.gearPctResistance += invDef;
-        }
-
-        int invLife = pd.getIntOr(TAG_INV_LIFE, 0);
-        if (invLife > 0) {
-            profile.gearPctMaxHealth += invLife;
+        double invLifePct = pd.getIntOr(TAG_INV_LIFE, 0) * SKILL_POINT_PCT;
+        if (invLifePct > 0.0) {
+            profile.gearPctMaxHealth += invLifePct;
         }
     }
 
     public static double getInvestedLifeCategoryPct(ServerPlayer sp) {
-        return sp.getPersistentData().getIntOr(TAG_INV_LIFE, 0);
+        return sp.getPersistentData().getIntOr(TAG_INV_LIFE, 0) * SKILL_POINT_PCT;
     }
 
     public static void syncTo(ServerPlayer sp) {

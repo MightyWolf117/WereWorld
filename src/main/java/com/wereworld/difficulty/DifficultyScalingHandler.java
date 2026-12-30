@@ -2,6 +2,8 @@ package com.wereworld.difficulty;
 
 import com.wereworld.WereWorld;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +20,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -160,11 +167,20 @@ public class DifficultyScalingHandler {
         WorldDifficultyData data = WorldDifficultyData.get(sl);
         double dropMult = data.isCustomEnabled() ? data.getDropMultiplier() : 1.0;
 
-        // 7 de la Suerte (Oro 2/4/6): aumenta drops de todos los mobs (incluidos jefes)
+        List<ItemEntity> original = new ArrayList<>(event.getDrops());
+
+        // 7 de la Suerte (Oro 2/4/6): paralelo a Saqueo y solo sobre el drop base (tope 200%)
+        double goldBonusPct = 0.0;
+        int attackerLooting = 0;
         if (event.getSource() != null && event.getSource().getEntity() instanceof ServerPlayer killer) {
-            double luckBonus = com.wereworld.rpg.RpgStatsManager.getProfile(killer).luckySevenDropBonusPct;
-            if (luckBonus > 0.0) {
-                dropMult *= (1.0 + luckBonus / 100.0);
+            goldBonusPct = Math.min(com.wereworld.rpg.RpgStatsProfile.LUCKY_SEVEN_MAX_DROP_PCT,
+                    com.wereworld.rpg.RpgStatsManager.getProfile(killer).luckySevenDropBonusPct);
+            var enchReg = sl.registryAccess().lookup(Registries.ENCHANTMENT).orElse(null);
+            if (enchReg != null) {
+                var lootingHolder = enchReg.get(Enchantments.LOOTING).orElse(null);
+                if (lootingHolder != null) {
+                    attackerLooting = killer.getMainHandItem().getEnchantmentLevel(lootingHolder);
+                }
             }
         }
 
@@ -173,9 +189,9 @@ public class DifficultyScalingHandler {
             Player nearest = sl.getNearestPlayer(victim, 48.0);
             if (nearest != null && com.wereworld.faction.FactionQuestManager.hasDropPenalty(nearest)) {
                 int lootingLvl = 0;
-                var enchReg = sl.registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).orElse(null);
+                var enchReg = sl.registryAccess().lookup(Registries.ENCHANTMENT).orElse(null);
                 if (enchReg != null) {
-                    var lootingHolder = enchReg.get(net.minecraft.world.item.enchantment.Enchantments.LOOTING).orElse(null);
+                    var lootingHolder = enchReg.get(Enchantments.LOOTING).orElse(null);
                     if (lootingHolder != null) {
                         lootingLvl = nearest.getMainHandItem().getEnchantmentLevel(lootingHolder);
                     }
@@ -184,30 +200,49 @@ public class DifficultyScalingHandler {
                     dropMult /= (1.0 + lootingLvl * 0.5);
                 }
                 dropMult *= 0.25;
+                goldBonusPct *= 0.25;
             }
         }
 
-        if (Math.abs(dropMult - 1.0) < 0.01) return;
-
-        if (dropMult < 1.0) {
+        if (dropMult < 0.99) {
             final double fMult = dropMult;
             event.getDrops().removeIf(itemEntity -> sl.getRandom().nextDouble() > fMult);
-            return;
+        } else if (dropMult > 1.01) {
+            int extraCopies = (int) Math.floor(dropMult - 1.0);
+            double frac = (dropMult - 1.0) - extraCopies;
+            for (ItemEntity drop : original) {
+                ItemStack baseStack = drop.getItem();
+                if (baseStack.isEmpty()) continue;
+
+                int copies = extraCopies + (sl.getRandom().nextDouble() < frac ? 1 : 0);
+                for (int i = 0; i < copies; i++) {
+                    ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), baseStack.copy());
+                    clone.setDefaultPickUpDelay();
+                    event.getDrops().add(clone);
+                }
+            }
         }
 
-        int extraCopies = (int) Math.floor(dropMult - 1.0);
-        double frac = (dropMult - 1.0) - extraCopies;
+        if (goldBonusPct > 0.0) {
+            double extraFactor = goldBonusPct / 100.0;
+            double lootingNorm = attackerLooting > 0 ? (1.0 + attackerLooting * 0.5) : 1.0;
+            for (ItemEntity drop : original) {
+                ItemStack baseStack = drop.getItem();
+                if (baseStack.isEmpty()) continue;
 
-        List<ItemEntity> original = new ArrayList<>(event.getDrops());
-        for (ItemEntity drop : original) {
-            ItemStack baseStack = drop.getItem();
-            if (baseStack.isEmpty()) continue;
-
-            int copies = extraCopies + (sl.getRandom().nextDouble() < frac ? 1 : 0);
-            for (int i = 0; i < copies; i++) {
-                ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), baseStack.copy());
-                clone.setDefaultPickUpDelay();
-                event.getDrops().add(clone);
+                double baseCount = Math.max(1.0, baseStack.getCount() / lootingNorm);
+                double exactExtra = baseCount * extraFactor;
+                int extraCount = (int) Math.floor(exactExtra)
+                        + (sl.getRandom().nextDouble() < (exactExtra - Math.floor(exactExtra)) ? 1 : 0);
+                int maxStack = Math.max(1, baseStack.getMaxStackSize());
+                while (extraCount > 0) {
+                    int chunk = Math.min(maxStack, extraCount);
+                    ItemStack bonusStack = baseStack.copyWithCount(chunk);
+                    ItemEntity clone = new ItemEntity(sl, drop.getX(), drop.getY(), drop.getZ(), bonusStack);
+                    clone.setDefaultPickUpDelay();
+                    event.getDrops().add(clone);
+                    extraCount -= chunk;
+                }
             }
         }
     }
@@ -256,13 +291,65 @@ public class DifficultyScalingHandler {
         }
     }
 
+    /**
+     * Calcula los drops base del mineral sin Fortuna y añade el bono del set de Oro en paralelo (tope 200%).
+     */
+    public static void appendParallelBaseOreDrops(
+            ServerLevel sl,
+            net.neoforged.neoforge.event.level.BlockDropsEvent event,
+            ServerPlayer sp,
+            double expectedExtraMultiplier) {
+        double clampedMult = Math.min(2.0, expectedExtraMultiplier);
+        if (clampedMult <= 0.0) return;
+        if (!isEligibleOreBlock(event.getState(), sl, event.getTool())) return;
+
+        ItemStack baseTool = event.getTool().copy();
+        if (!baseTool.isEmpty()) {
+            var enchReg = sl.registryAccess().lookup(Registries.ENCHANTMENT).orElse(null);
+            if (enchReg != null) {
+                var fortuneHolder = enchReg.get(Enchantments.FORTUNE).orElse(null);
+                if (fortuneHolder != null) {
+                    ItemEnchantments existing = baseTool.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                    if (existing.getLevel(fortuneHolder) > 0) {
+                        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(existing);
+                        mutable.set(fortuneHolder, 0);
+                        baseTool.set(DataComponents.ENCHANTMENTS, mutable.toImmutable());
+                    }
+                }
+            }
+        }
+
+        Vec3 center = Vec3.atCenterOf(event.getPos());
+        LootParams.Builder lootBuilder = new LootParams.Builder(sl)
+                .withParameter(LootContextParams.ORIGIN, center)
+                .withParameter(LootContextParams.TOOL, baseTool)
+                .withOptionalParameter(LootContextParams.THIS_ENTITY, sp)
+                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, event.getBlockEntity());
+
+        List<ItemStack> baseDrops = event.getState().getDrops(lootBuilder);
+        var selfBlockItem = event.getState().getBlock().asItem();
+        int extraCopies = (int) Math.floor(clampedMult);
+        double frac = clampedMult - extraCopies;
+
+        for (ItemStack baseStack : baseDrops) {
+            if (baseStack.isEmpty() || baseStack.is(selfBlockItem)) continue;
+            int copies = extraCopies + (sl.getRandom().nextDouble() < frac ? 1 : 0);
+            for (int i = 0; i < copies; i++) {
+                ItemEntity clone = new ItemEntity(sl, center.x, center.y, center.z, baseStack.copy());
+                clone.setDefaultPickUpDelay();
+                event.getDrops().add(clone);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onBlockDrops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof ServerPlayer sp) || !(event.getLevel() instanceof ServerLevel sl)) return;
-        double bonusPct = com.wereworld.rpg.RpgStatsManager.getProfile(sp).luckySevenDropBonusPct;
+        double bonusPct = Math.min(com.wereworld.rpg.RpgStatsProfile.LUCKY_SEVEN_MAX_DROP_PCT,
+                com.wereworld.rpg.RpgStatsManager.getProfile(sp).luckySevenDropBonusPct);
         if (bonusPct <= 0.0) return;
         if (isEligibleOreBlock(event.getState(), sl, event.getTool())) {
-            appendBonusOreDrops(sl, event, bonusPct / 100.0);
+            appendParallelBaseOreDrops(sl, event, sp, bonusPct / 100.0);
             if (sl.getRandom().nextDouble() < 0.25) {
                 com.wereworld.rpg.RpgGearManager.damageEquippedAccessories(sp, 1, com.wereworld.item.RpgAccessoryItem.Tier.GOLD);
             }

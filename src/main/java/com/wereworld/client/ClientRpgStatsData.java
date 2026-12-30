@@ -48,6 +48,30 @@ public class ClientRpgStatsData {
     public static boolean hasSpiritMagic = false;
     public static boolean hasImmovableWall = false;
     public static boolean hasOkamiGod = false;
+    public static int activeSkillBranch = -1;
+    public static boolean activeApexPassive = false;
+    public static boolean activeSpiritMagic = false;
+    public static boolean activeImmovableWall = false;
+    public static boolean activeOkamiGod = false;
+
+    public static boolean isUltActive(int branch) {
+        return switch (branch) {
+            case 0 -> activeApexPassive;
+            case 1 -> activeSpiritMagic;
+            case 2 -> activeImmovableWall;
+            case 3 -> activeOkamiGod;
+            default -> false;
+        };
+    }
+
+    public static int getActiveUltCount() {
+        return (activeApexPassive ? 1 : 0) + (activeSpiritMagic ? 1 : 0)
+                + (activeImmovableWall ? 1 : 0) + (activeOkamiGod ? 1 : 0);
+    }
+
+    public static int getMaxActiveUlts() {
+        return activeOkamiGod ? 1 : 2;
+    }
 
     public static int fortressCooldownTicks = 0;
     public static int okamiCooldownTicks = 0;
@@ -69,4 +93,10 @@ public class ClientRpgStatsData {
     public static int nyxarX = 0;
     public static int nyxarY = 0;
     public static int nyxarZ = 0;
+
+    public static double getMaxAbsorptionCap() {
+        double baseHp = Math.max(1.0, baseMaxHealth);
+        double maxHp = Math.max(baseHp, finalMaxHealth);
+        return (baseHp * 3.0) + (maxHp * 0.20);
+    }
 }

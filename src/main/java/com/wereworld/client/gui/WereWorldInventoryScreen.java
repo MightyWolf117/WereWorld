@@ -471,6 +471,10 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
         switch (statsCategoryTab) {
             case 0 -> {
                 g.text(this.font, Component.translatable("gui.wereworld.stats_group.life"), px + 8, y, 0xFFFF8A80, true);
+                if (ClientRpgStatsData.creativeStatsActive) {
+                    String tag = "§e[Creativo]";
+                    g.text(this.font, tag, px + panelW - 8 - this.font.width(tag), y, 0xFFFDE047, true);
+                }
                 y += 16;
                 drawStatRow(g, px, panelW, y, Component.translatable("stat.wereworld.max_health"),
                         formatStatBonus(ClientRpgStatsData.finalMaxHealth, ClientRpgStatsData.flatHealth, ClientRpgStatsData.pctHealth, false), 0xFFFF5555);
@@ -483,11 +487,15 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
                 y += step + 4;
                 if (player != null && player.getAbsorptionAmount() > 0.05F) {
                     drawStatRow(g, px, panelW, y, Component.literal("Absorción"),
-                            String.format(Locale.ROOT, "%.1f / 60.0", player.getAbsorptionAmount()), 0xFFFACC15);
+                            String.format(Locale.ROOT, "%.1f / %.1f", player.getAbsorptionAmount(), ClientRpgStatsData.getMaxAbsorptionCap()), 0xFFFACC15);
                 }
             }
             case 1 -> {
                 g.text(this.font, Component.translatable("gui.wereworld.stats_group.attack"), px + 8, y, 0xFFFFB74D, true);
+                if (ClientRpgStatsData.creativeStatsActive) {
+                    String tag = "§e[Creativo]";
+                    g.text(this.font, tag, px + panelW - 8 - this.font.width(tag), y, 0xFFFDE047, true);
+                }
                 y += 16;
                 drawStatRow(g, px, panelW, y, Component.translatable("stat.wereworld.attack"),
                         formatStatBonus(ClientRpgStatsData.finalAttack, ClientRpgStatsData.flatAttack, ClientRpgStatsData.pctAttack, false), 0xFFFF9800);
@@ -506,6 +514,10 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
             }
             case 2 -> {
                 g.text(this.font, Component.translatable("gui.wereworld.stats_group.defense"), px + 8, y, 0xFF81D4FA, true);
+                if (ClientRpgStatsData.creativeStatsActive) {
+                    String tag = "§e[Creativo]";
+                    g.text(this.font, tag, px + panelW - 8 - this.font.width(tag), y, 0xFFFDE047, true);
+                }
                 y += 16;
                 drawStatRow(g, px, panelW, y, Component.translatable("stat.wereworld.defense"),
                         formatStatBonus(ClientRpgStatsData.finalDefense, ClientRpgStatsData.flatDefense, ClientRpgStatsData.pctDefense, false), 0xFF55CCFF);
@@ -535,15 +547,24 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
             }
             case 3 -> renderActiveSetsSection(g, player, px, y, step);
             case 4 -> {
-                g.text(this.font, Component.translatable("gui.wereworld.stats_skills_header"), px + 8, y, 0xFFE1BEE7, true);
+                String activeBr = switch (ClientRpgStatsData.activeSkillBranch) {
+                    case 0 -> "Depred.";
+                    case 1 -> "Mistic.";
+                    case 2 -> "Anocher.";
+                    case 3 -> "Ōkami";
+                    default -> "Ninguna";
+                };
+                g.text(this.font, Component.literal("§eRama: §f" + activeBr + " §7| Pas: §a"
+                        + ClientRpgStatsData.getActiveUltCount() + "/" + ClientRpgStatsData.getMaxActiveUlts()),
+                        px + 8, y, 0xFFE1BEE7, true);
                 y += 16;
-                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_apex"), ClientRpgStatsData.hasApexPassive, 0);
+                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_apex"), ClientRpgStatsData.activeApexPassive, 0);
                 y += step;
-                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_spirit"), ClientRpgStatsData.hasSpiritMagic, 0);
+                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_spirit"), ClientRpgStatsData.activeSpiritMagic, 0);
                 y += step;
-                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_wall"), ClientRpgStatsData.hasImmovableWall, ClientRpgStatsData.fortressCooldownTicks);
+                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_wall"), ClientRpgStatsData.activeImmovableWall, ClientRpgStatsData.fortressCooldownTicks);
                 y += step;
-                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_okami"), ClientRpgStatsData.hasOkamiGod, ClientRpgStatsData.okamiCooldownTicks);
+                drawSkillLine(g, px, panelW, y, Component.translatable("gui.wereworld.skill.short_okami"), ClientRpgStatsData.activeOkamiGod, ClientRpgStatsData.okamiCooldownTicks);
             }
             default -> renderBeastAndCorruptionTab(g, player, px, panelW, y, step);
         }
@@ -667,7 +688,9 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
             int n = ClientRpgStatsData.goldSetPieces;
             g.text(this.font, String.format(Locale.ROOT, "Oro %d/6: 7 de la Suerte", n), px + 8, y, 0xFFFACC15, true);
             y += 10;
-            g.text(this.font, String.format(Locale.ROOT, " +%.0f%% Drops | Crit=0", ClientRpgStatsData.luckySevenDropBonusPct), px + 8, y, 0xFFFDE047, false);
+            double mitChance = com.wereworld.rpg.RpgStatsProfile.computeLuckySevenMitigationChance(n, ClientRpgStatsData.finalLuck);
+            g.text(this.font, String.format(Locale.ROOT, " +%.0f%%/200%% Drops | Def %.1f%%",
+                    ClientRpgStatsData.luckySevenDropBonusPct, mitChance), px + 8, y, 0xFFFDE047, false);
             y += 13;
         }
         if (ClientRpgStatsData.diamondSetPieces >= 2) {
@@ -699,7 +722,7 @@ public class WereWorldInventoryScreen extends UnlimitedContainerScreen<Inventory
         if (ClientRpgStatsData.trueWolfiteSetPieces >= 2) {
             any = true;
             int n = ClientRpgStatsData.trueWolfiteSetPieces;
-            int pct = n >= 6 ? 25 : (n >= 4 ? 14 : 8);
+            int pct = n >= 6 ? 29 : (n >= 4 ? 18 : 12);
             g.text(this.font, String.format(Locale.ROOT, "Wolfita V. %d/6: Unidad", n), px + 8, y, 0xFFC084FC, true);
             y += 10;
             g.text(this.font, String.format(Locale.ROOT, " +%d%% Todas Stats (Máx 300%%)", pct), px + 8, y, 0xFFE9D5FF, false);

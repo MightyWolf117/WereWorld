@@ -3,6 +3,7 @@ package com.wereworld.menu;
 import com.wereworld.registry.ModBlocks;
 import com.wereworld.registry.ModItems;
 import com.wereworld.registry.ModMenus;
+import com.wereworld.registry.ModMobEffects;
 import com.wereworld.rpg.RpgStatsManager;
 import com.wereworld.rpg.RpgStatsProfile;
 import com.wereworld.rpg.SkillTreeData;
@@ -23,10 +24,13 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Menú del Árbol de Habilidades RPG (4 Ramas de 50 pasos + 4 Pasivas Definitivas).
+ * Solo 1 rama puede estar activa a la vez; máximo 2 pasivas definitivas activas (1 si Ōkami está activo).
  * Botones:
- *  0..3  = +1 Paso en Rama 0..3 (10 XP c/u)
+ *  0..3   = +1 Paso en Rama 0..3 (10 XP c/u)
  *  10..13 = +5 Pasos en Rama 0..3 (50 XP c/u)
  *  20..23 = Desbloquear Pasiva Definitiva de Rama 0..3
+ *  30..33 = Activar/Desactivar Rama 0..3 (exclusiva)
+ *  40..43 = Activar/Desactivar Pasiva Definitiva 0..3 (máx 2, o 1 si Ōkami)
  */
 public class RpgSkillTreeMenu extends AbstractContainerMenu {
 
@@ -53,6 +57,12 @@ public class RpgSkillTreeMenu extends AbstractContainerMenu {
         }
         if (id >= 20 && id <= 23) {
             return unlockUltimate(sp, p, data, id - 20);
+        }
+        if (id >= 30 && id <= 33) {
+            return toggleBranch(sp, p, data, id - 30);
+        }
+        if (id >= 40 && id <= 43) {
+            return toggleUltimate(sp, p, data, id - 40);
         }
         return super.clickMenuButton(player, id);
     }
@@ -81,10 +91,81 @@ public class RpgSkillTreeMenu extends AbstractContainerMenu {
             case 2 -> p.duskSteps += toBuy;
             case 3 -> p.okamiSteps += toBuy;
         }
+        if (p.activeSkillBranch < 0) {
+            p.activeSkillBranch = branch;
+        }
         data.setDirty();
         RpgStatsManager.recalculateAndApply(sp);
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.2F);
         return true;
+    }
+
+    private boolean toggleBranch(ServerPlayer sp, RpgStatsProfile p, RpgStatsManager.RpgStatsSavedData data, int branch) {
+        if (branch == 3 && !canUnlockOkamiBranch(sp, p)) {
+            sp.sendSystemMessage(Component.translatable("message.wereworld.skill_okami_locked"));
+            return false;
+        }
+        if (getBranchSteps(p, branch) <= 0) {
+            return false;
+        }
+        p.activeSkillBranch = (p.activeSkillBranch == branch) ? -1 : branch;
+        data.setDirty();
+        RpgStatsManager.recalculateAndApply(sp);
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.7F,
+                p.activeSkillBranch == branch ? 1.25F : 0.85F);
+        return true;
+    }
+
+    private boolean toggleUltimate(ServerPlayer sp, RpgStatsProfile p, RpgStatsManager.RpgStatsSavedData data, int branch) {
+        if (!p.isUltimateUnlocked(branch)) {
+            return false;
+        }
+        int bit = 1 << branch;
+        if ((p.activeUltimateMask & bit) != 0) {
+            p.activeUltimateMask &= ~bit;
+            cleanupDeactivatedUltimate(sp, p, branch);
+        } else if (branch == 3) {
+            for (int i = 0; i < 3; i++) {
+                if ((p.activeUltimateMask & (1 << i)) != 0) {
+                    cleanupDeactivatedUltimate(sp, p, i);
+                }
+            }
+            p.activeUltimateMask = 8; // Ōkami exclusivo (1/1)
+        } else {
+            if (p.isOkamiGodActive()) {
+                sp.sendSystemMessage(Component.translatable("message.wereworld.skill_ult_okami_exclusive"));
+                return false;
+            }
+            if (p.getActiveUltimateCount() >= 2) {
+                sp.sendSystemMessage(Component.translatable("message.wereworld.skill_ult_max_two"));
+                return false;
+            }
+            p.activeUltimateMask |= bit;
+        }
+        p.activeUltimateMask = p.sanitizeActiveUltimateMask(p.activeUltimateMask);
+        data.setDirty();
+        RpgStatsManager.recalculateAndApply(sp);
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.8F,
+                (p.activeUltimateMask & bit) != 0 ? 1.3F : 0.8F);
+        return true;
+    }
+
+    private static void cleanupDeactivatedUltimate(ServerPlayer sp, RpgStatsProfile p, int branch) {
+        switch (branch) {
+            case 0 -> p.consecutiveCrits = 0;
+            case 1 -> {
+                sp.removeEffect(ModMobEffects.LYCANTHROPIC_MAGIC);
+                p.spiritMagicXpCounter = 0;
+                p.spiritMagicResistance = 0.0;
+                p.spiritMagicDefense = 0.0;
+            }
+            case 2 -> {
+                sp.removeEffect(ModMobEffects.FORTRESS);
+                p.fortressDefenseStacks = 0;
+            }
+            case 3 -> sp.removeEffect(ModMobEffects.OKAMI_NO_KAMI);
+            default -> {}
+        }
     }
 
     private boolean unlockUltimate(ServerPlayer sp, RpgStatsProfile p, RpgStatsManager.RpgStatsSavedData data, int branch) {
@@ -154,6 +235,18 @@ public class RpgSkillTreeMenu extends AbstractContainerMenu {
         } else {
             return false;
         }
+
+        if (branch == 3) {
+            for (int i = 0; i < 3; i++) {
+                if ((p.activeUltimateMask & (1 << i)) != 0) {
+                    cleanupDeactivatedUltimate(sp, p, i);
+                }
+            }
+            p.activeUltimateMask = 8;
+        } else if (!p.isOkamiGodActive() && p.getActiveUltimateCount() < 2) {
+            p.activeUltimateMask |= (1 << branch);
+        }
+        p.activeUltimateMask = p.sanitizeActiveUltimateMask(p.activeUltimateMask);
 
         data.setDirty();
         RpgStatsManager.recalculateAndApply(sp);

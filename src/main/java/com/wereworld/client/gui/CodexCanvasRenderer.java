@@ -430,27 +430,74 @@ public final class CodexCanvasRenderer {
             float scale,
             int defaultColor
     ) {
-        if (lines == null || lines.isEmpty() || maxW <= 8) {
-            return y;
+        return drawScaledWrappedLines(g, font, lines, x, y, maxW, maxY, scale, defaultColor, 0, 0xFFD97706);
+    }
+
+    /**
+     * Variante con desplazamiento vertical (scroll) y barra lateral automática si el contenido excede [y..maxY].
+     *
+     * @return Número máximo de líneas desplazables ({@code 0} si todo cabe sin scroll).
+     */
+    public static int drawScaledWrappedLines(
+            GuiGraphicsExtractor g,
+            Font font,
+            List<String> lines,
+            int x,
+            int y,
+            int maxW,
+            int maxY,
+            float scale,
+            int defaultColor,
+            int scrollLines,
+            int accentColor
+    ) {
+        if (lines == null || lines.isEmpty() || maxW <= 8 || maxY <= y) {
+            return 0;
         }
-        int wrapW = Math.max(24, (int) (maxW / scale));
         int lineStep = Math.max(6, Math.round(9.5F * scale));
-        int curY = y;
+        int visibleRows = Math.max(1, (maxY - y) / lineStep);
+
+        // Primer paso con ancho completo para saber si hace falta scrollbar
+        int fullWrapW = Math.max(24, (int) (maxW / scale));
+        java.util.ArrayList<FormattedCharSequence> allLines = new java.util.ArrayList<>();
         for (String line : lines) {
-            List<FormattedCharSequence> split = font.split(Component.literal(line), wrapW);
-            for (FormattedCharSequence seq : split) {
-                if (curY + lineStep > maxY) {
-                    return curY;
-                }
-                g.pose().pushMatrix();
-                g.pose().translate(x, curY);
-                g.pose().scale(scale, scale);
-                g.text(font, seq, 0, 0, defaultColor, false);
-                g.pose().popMatrix();
-                curY += lineStep;
+            allLines.addAll(font.split(Component.literal(line), fullWrapW));
+        }
+
+        boolean needsScroll = allLines.size() > visibleRows;
+        if (needsScroll) {
+            int narrowWrapW = Math.max(24, (int) ((maxW - 7) / scale));
+            allLines.clear();
+            for (String line : lines) {
+                allLines.addAll(font.split(Component.literal(line), narrowWrapW));
             }
         }
-        return curY;
+
+        int maxScroll = Math.max(0, allLines.size() - visibleRows);
+        int start = Math.clamp(scrollLines, 0, maxScroll);
+        int end = Math.min(allLines.size(), start + visibleRows);
+
+        int curY = y;
+        for (int i = start; i < end; i++) {
+            g.pose().pushMatrix();
+            g.pose().translate(x, curY);
+            g.pose().scale(scale, scale);
+            g.text(font, allLines.get(i), 0, 0, defaultColor, false);
+            g.pose().popMatrix();
+            curY += lineStep;
+        }
+
+        if (maxScroll > 0) {
+            int trackX = x + maxW - 3;
+            int trackH = Math.max(12, visibleRows * lineStep - 2);
+            g.fill(trackX, y, trackX + 2, y + trackH, 0x55292524);
+            float ratio = (float) visibleRows / allLines.size();
+            int thumbH = Math.max(10, Math.round(trackH * ratio));
+            float scrollFrac = (float) start / maxScroll;
+            int thumbY = y + Math.round((trackH - thumbH) * scrollFrac);
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, UiAnimator.withAlpha(accentColor, 0.90F));
+        }
+        return maxScroll;
     }
 
     public static void drawScaledText(
